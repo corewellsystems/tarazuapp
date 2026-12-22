@@ -19,13 +19,13 @@ const pictureTypes = [
 /** Signs a request to the private storage and sends it. */
 async function askStorage(key: string, options: { method: "GET" | "PUT"; type?: string; bytes?: Uint8Array<ArrayBuffer> }): Promise<Response> {
   const client = new AwsClient({
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-    region: process.env.AWS_REGION,
+    accessKeyId: process.env.S3_ACCESS_KEY_ID!,
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
+    region: process.env.S3_REGION,
     service: "s3",
   });
   const { method, type, bytes } = options;
-  const address = `${process.env.AWS_ENDPOINT_URL_S3}/${process.env.S3_BUCKET}/${key}`;
+  const address = `${process.env.S3_ENDPOINT}/${process.env.S3_BUCKET}/${key}`;
   const signed = await client.sign(address, { method, body: bytes, headers: type ? { "Content-Type": type } : {} });
   // The bytes are given again here. Sending the signed request itself would
   // stream them without a size, which the storage refuses.
