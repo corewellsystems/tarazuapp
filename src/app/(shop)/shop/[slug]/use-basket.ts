@@ -1,16 +1,18 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { useState } from "react";
 import type { PublicItem, PublicStore } from "@/server/services/store";
 import { billTotals } from "@/shared/money";
+import { saveCounts, savedCounts, useSavedCounts } from "./basket-memory";
 
 /** What the visitor has chosen, and what it will cost with tax and delivery. */
 export function useBasket(store: PublicStore) {
-  const [counts, setCounts] = useState<Record<string, number>>({});
+  const counts = useSavedCounts(store.slug);
+  // The basket may be from last week, so never more than what is in stock today.
+  const countOf = (item: PublicItem) => Math.min(counts[item.id] ?? 0, item.available === null ? Infinity : Math.floor(item.available / 1000));
 
   const lines = store.items.flatMap((item) => {
-    const count = counts[item.id] ?? 0;
+    const count = countOf(item);
     return count > 0 ? [{ item, count, quantity: count * 1000 }] : [];
   });
   const forBill = lines.map(({ item, quantity }) => ({ unitPrice: item.price, quantity, taxRate: item.taxRate }));
@@ -27,9 +29,11 @@ export function useBasket(store: PublicStore) {
     /** How much more to buy before the order can be placed, and before delivery is free. */
     toMinimum: Math.max(store.minimumOrder - itemsTotal, 0),
     toFree: store.freeDeliveryFrom !== null && store.deliveryFee > 0 ? Math.max(store.freeDeliveryFrom - itemsTotal, 0) : 0,
-    countOf: (itemId: string) => counts[itemId] ?? 0,
-    set: (itemId: string, count: number) => setCounts((old) => ({ ...old, [itemId]: Math.max(count, 0) })),
-    clear: () => setCounts({}),
+    /** Delivery would cost something, but this order is large enough. */
+    isFree: isFree && store.deliveryFee > 0,
+    countOf,
+    set: (itemId: string, count: number) => saveCounts(store.slug, { ...savedCounts(store.slug), [itemId]: Math.max(count, 0) }),
+    clear: () => saveCounts(store.slug, {}),
   };
 }
 
@@ -38,5 +42,5 @@ export type BasketState = ReturnType<typeof useBasket>;
 /** The Urdu name on the Urdu page, if the shop wrote one. */
 export function useItemName() {
   const locale = useLocale();
-  return (item: PublicItem) => (locale === "ur" ? (item.nameUr ?? item.name) : item.name);
+  return (item: Pick<PublicItem, "name" | "nameUr">) => (locale === "ur" ? (item.nameUr ?? item.name) : item.name);
 }

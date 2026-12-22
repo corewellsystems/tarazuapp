@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { siteUrl } from "@/lib/site";
 import { openStore } from "@/server/services/store";
+import { signedInCustomer } from "@/server/services/store-customers";
 import { StoreFront } from "./store-front";
 
 /** Read once for both the page and its search tags. */
@@ -24,7 +25,8 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
 }
 
 export default async function ShopPage({ params }: PageProps<"/shop/[slug]">) {
-  const store = await openOnce((await params).slug);
+  const { slug } = await params;
+  const [store, customer] = await Promise.all([openOnce(slug), signedInCustomer(slug)]);
   if (!store) notFound();
-  return <StoreFront store={store} />;
+  return <StoreFront store={store} customer={customer} />;
 }

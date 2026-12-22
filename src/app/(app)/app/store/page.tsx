@@ -31,7 +31,7 @@ export default async function StoreOrdersPage() {
   const cards = (list: typeof orders) => (
     <ul className="grid gap-4 lg:grid-cols-2">
       {list.map((order) => (
-        <OrderCard key={order.id} order={order} methods={methods} shopName={store.name} isReadOnly={context.isReadOnly} />
+        <OrderCard key={order.id} order={order} methods={methods} slug={store.slug} shopName={store.name} isReadOnly={context.isReadOnly} />
       ))}
     </ul>
   );

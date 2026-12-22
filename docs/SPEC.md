@@ -383,7 +383,7 @@ Every shop table has `business_id`. IDs are UUIDv7, created by the device. The I
 | Accounts | `custom_accounts`, `journal_entries`, `journal_lines` |
 | Staff | `employees`, `attendance`, `payslips` |
 | Delivery | `bookings`, `booking_items`, `loads` |
-| Online store | `stores`, `online_orders`, `online_order_items` |
+| Online store | `stores`, `store_customers`, `online_orders`, `online_order_items` |
 | Safety | `audit_log` |
 
 - **`payments` holds every rupee in and out**, linked to a sale, purchase, khata, expense or other income. The cash drawer, khata and cash book all read from it.
@@ -473,6 +473,13 @@ Logins will be listed in `docs/DEMO.md` when they are created.
 - **Later:** it will answer by calling our own report functions with the user's own permissions. It will never write its own database queries, so it cannot see another shop's data, and its numbers will match the reports.
 
 ---
+
+### Customer logins in the online store
+
+- A login is optional. It is a mobile number and password, and belongs to one shop's store only.
+- Every order also has a private link that shows its status, without the person's name, mobile or address.
+- A forgotten password is replaced by the shop, from Store settings, and sent to that number on WhatsApp.
+- The menu shows how many online orders are new. It checks every 45 seconds while the page is open.
 
 ## 14. Build order
 

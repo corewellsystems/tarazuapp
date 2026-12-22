@@ -64,6 +64,9 @@ export const errors = {
   booking_taken: ["One of these orders is already on another vehicle. Reload the page.", "ان میں سے ایک آرڈر دوسری گاڑی پر جا چکا ہے۔ صفحہ دوبارہ کھولیں۔"],
   order_finished: ["This order is already finished.", "یہ آرڈر مکمل ہو چکا ہے۔"],
   order_too_small: ["Your order is smaller than the shop’s minimum.", "آپ کا آرڈر دکان کی کم از کم حد سے کم ہے۔"],
+  phone_used: ["This mobile number already has a login here. Sign in, or ask the shop for a new password.", "اس موبائل نمبر کا لاگ ان پہلے سے ہے۔ لاگ ان کریں، یا دکان سے نیا پاس ورڈ لیں۔"],
+  wrong_customer_login: ["The mobile number or password is wrong.", "موبائل نمبر یا پاس ورڈ غلط ہے۔"],
+  no_customer_login: ["This number has no login in your store.", "اس نمبر کا آپ کے اسٹور میں لاگ ان نہیں ہے۔"],
   same_branch: ["Choose two different branches.", "دو الگ برانچیں چنیں۔"],
   bot_check: ["The safety check did not finish. Reload the page and try again.", "حفاظتی جانچ مکمل نہیں ہوئی۔ صفحہ دوبارہ کھولیں۔"],
 } satisfies Texts;

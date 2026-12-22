@@ -5,6 +5,7 @@ import type { Permission } from "@/shared/permissions";
 import type { Plan } from "@/shared/plans";
 import { menuFor, phoneLinks } from "./nav";
 import { NavLink } from "./nav-link";
+import { NewOrdersBadge } from "./new-orders";
 
 type MenuProps = { permissions: Permission[]; plan: Plan };
 
@@ -26,6 +27,7 @@ export function Menu({ permissions, plan }: MenuProps) {
                 >
                   <link.icon size={20} className="shrink-0" />
                   <span className="flex-1">{t(link.text)}</span>
+                  {link.href === "/app/store" && <NewOrdersBadge />}
                   {link.isLocked && <LockSimpleIcon size={16} weight="bold" aria-label={t("locked")} className="text-soft" />}
                 </NavLink>
               </li>
@@ -58,8 +60,9 @@ export function PhoneBar({ permissions }: { permissions: Permission[] }) {
 
   const item = (link: (typeof links)[number]) => (
     <li key={link.href} className="flex-1">
-      <NavLink href={link.href} className="flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs text-soft" activeClassName="font-semibold text-ink!">
+      <NavLink href={link.href} className="relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs text-soft" activeClassName="font-semibold text-ink!">
         <link.icon size={24} />
+        {link.href === "/app/more" && <NewOrdersBadge className="absolute start-1/2 top-1" />}
         <span className="max-w-20 truncate">{t(link.text)}</span>
       </NavLink>
     </li>

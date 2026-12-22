@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Panel } from "@/components/ui/layout";
 import { pageContext } from "@/server/page";
 import { getStore, storeColours } from "@/server/services/store";
+import { CustomerPassword } from "./customer-password";
 import { StoreForm } from "./store-form";
 
 export default async function StoreSettingsPage() {
@@ -16,8 +17,11 @@ export default async function StoreSettingsPage() {
     isOpen: true,
   };
   return (
-    <Panel className="max-w-2xl p-5">
-      <StoreForm initial={initial} colours={[...storeColours]} />
-    </Panel>
+    <>
+      <Panel className="max-w-2xl p-5">
+        <StoreForm initial={initial} colours={[...storeColours]} />
+      </Panel>
+      {store && <CustomerPassword />}
+    </>
   );
 }

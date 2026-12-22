@@ -2,6 +2,7 @@
 
 import { CheckCircleIcon, WhatsappLogoIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useState } from "react";
 import { uuidv7 } from "uuidv7";
 import { BotCheck } from "@/components/auth/bot-check";
@@ -11,30 +12,35 @@ import { callApi, useErrorText, type ApiError } from "@/lib/api";
 import { whatsappLink } from "@/lib/whatsapp";
 import type { PublicStore } from "@/server/services/store";
 import { formatMoney } from "@/shared/money";
+import type { StoreCustomer } from "@/server/services/store-customers";
+import { CustomerLogin } from "./customer-login";
 import { Stepper } from "./stepper";
+import { Totals } from "./totals";
 import { useItemName, type BasketState } from "./use-basket";
 
 const mainButton = "flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-(--shop) px-5 text-lg font-semibold text-white disabled:bg-line disabled:text-soft";
 
-type BasketProps = { store: PublicStore; basket: BasketState; hideTitle?: boolean };
+type BasketProps = { store: PublicStore; basket: BasketState; customer: StoreCustomer | null; hideTitle?: boolean };
+type Placed = { id: string; number: number; name: string; phone: string };
 
 /** The basket, then the customer's details, then the order number. */
-export function Basket({ store, basket, hideTitle = false }: BasketProps) {
+export function Basket({ store, basket, customer, hideTitle = false }: BasketProps) {
   const t = useTranslations("Shopfront");
   const nameOf = useItemName();
   const [isCheckingOut, setCheckingOut] = useState(false);
-  const [orderNumber, setOrderNumber] = useState<number | null>(null);
+  const [placed, setPlaced] = useState<Placed | null>(null);
 
-  if (orderNumber !== null) return <Done store={store} number={orderNumber} onBack={() => setOrderNumber(null)} />;
+  if (placed) return <Done store={store} placed={placed} customer={customer} onBack={() => setPlaced(null)} />;
 
   if (isCheckingOut && basket.lines.length > 0) {
     return (
       <Checkout
         store={store}
         basket={basket}
+        customer={customer}
         onBack={() => setCheckingOut(false)}
-        onDone={(number) => {
-          setOrderNumber(number);
+        onDone={(order) => {
+          setPlaced(order);
           setCheckingOut(false);
           basket.clear();
         }}
@@ -60,7 +66,8 @@ export function Basket({ store, basket, hideTitle = false }: BasketProps) {
               </li>
             ))}
           </ul>
-          <Totals basket={basket} />
+          <Totals {...basket} />
+          {basket.toMinimum === 0 && basket.isFree && <p className="mt-3 rounded-xl bg-paid-tint px-4 py-2.5 font-medium text-paid">{t("freeNow")}</p>}
           {basket.toMinimum > 0 && <p className="mt-3 rounded-xl bg-brass-tint px-4 py-2.5">{t("minimum", { amount: formatMoney(store.minimumOrder) })}</p>}
           {basket.toMinimum === 0 && basket.toFree > 0 && <p className="mt-3 rounded-xl bg-canvas px-4 py-2.5">{t("toFree", { amount: formatMoney(basket.toFree) })}</p>}
           <button type="button" className={`mt-4 ${mainButton}`} disabled={basket.toMinimum > 0} onClick={() => setCheckingOut(true)}>
@@ -72,44 +79,24 @@ export function Basket({ store, basket, hideTitle = false }: BasketProps) {
   );
 }
 
-function Totals({ basket }: { basket: BasketState }) {
-  const t = useTranslations("Shopfront");
-  const { bill, itemsTotal, deliveryFee } = basket;
-  const rows = [
-    { text: t("itemsTotal"), amount: itemsTotal },
-    ...(bill.tax > 0 ? [{ text: t("tax"), amount: bill.tax }] : []),
-    { text: t("delivery"), amount: deliveryFee },
-    ...(bill.roundOff !== 0 ? [{ text: t("rounding"), amount: bill.roundOff }] : []),
-  ];
-  return (
-    <dl className="mt-2 border-t border-line pt-3">
-      {rows.map((row) => (
-        <div key={row.text} className="flex justify-between gap-4 py-0.5 text-soft">
-          <dt>{row.text}</dt>
-          <dd>{row.amount === 0 ? t("free") : <Money paisa={row.amount} />}</dd>
-        </div>
-      ))}
-      <div className="mt-1 flex items-baseline justify-between gap-4">
-        <dt className="text-lg font-semibold">{t("total")}</dt>
-        <dd>
-          <Money paisa={bill.grandTotal} className="text-2xl font-bold" />
-        </dd>
-      </div>
-    </dl>
-  );
-}
-
 type Details = { customerName: string; phone: string; city: string; address: string; note: string; website: string };
-type CheckoutProps = { store: PublicStore; basket: BasketState; onBack: () => void; onDone: (number: number) => void };
+type CheckoutProps = { store: PublicStore; basket: BasketState; customer: StoreCustomer | null; onBack: () => void; onDone: (placed: Placed) => void };
 
-function Checkout({ store, basket, onBack, onDone }: CheckoutProps) {
+function Checkout({ store, basket, customer, onBack, onDone }: CheckoutProps) {
   const t = useTranslations("Shopfront");
   const tCommon = useTranslations("Common");
   const tErrors = useTranslations("Errors");
   const errorText = useErrorText();
   // One ID for this order, so pressing the button twice places it once.
   const [id] = useState(() => uuidv7());
-  const [details, setDetails] = useState<Details>({ customerName: "", phone: "", city: "", address: "", note: "", website: "" });
+  const [details, setDetails] = useState<Details>({
+    customerName: customer?.name ?? "",
+    phone: customer?.phone ?? "",
+    city: customer?.city ?? "",
+    address: customer?.address ?? "",
+    note: "",
+    website: "",
+  });
   const [botToken, setBotToken] = useState<string | null>(null);
   const [isPlacing, setPlacing] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -134,7 +121,7 @@ function Checkout({ store, basket, onBack, onDone }: CheckoutProps) {
     });
     setPlacing(false);
     if (result.error) setError(result.error);
-    else onDone(result.data.serial);
+    else onDone({ id, number: result.data.serial, name: details.customerName, phone: details.phone });
   }
 
   return (
@@ -156,7 +143,7 @@ function Checkout({ store, basket, onBack, onDone }: CheckoutProps) {
           <input tabIndex={-1} autoComplete="off" name="website" value={details.website} onChange={box("website").onChange} />
         </div>
       </div>
-      <Totals basket={basket} />
+      <Totals {...basket} />
       <p className="mt-3 font-medium">{t("payment")}</p>
       <BotCheck onToken={setBotToken} />
       {error && (
@@ -172,20 +159,39 @@ function Checkout({ store, basket, onBack, onDone }: CheckoutProps) {
   );
 }
 
-function Done({ store, number, onBack }: { store: PublicStore; number: number; onBack: () => void }) {
+type DoneProps = { store: PublicStore; placed: Placed; customer: StoreCustomer | null; onBack: () => void };
+
+function Done({ store, placed, customer, onBack }: DoneProps) {
   const t = useTranslations("Shopfront");
+  const { number } = placed;
   return (
-    <div className="py-4 text-center" role="status">
-      <CheckCircleIcon size={56} weight="fill" className="mx-auto text-(--shop)" />
-      <h2 className="mt-2 text-xl font-semibold">{t("done")}</h2>
-      <p className="mt-1">{t("doneText", { number, shop: store.name })}</p>
-      <a href={whatsappLink(store.whatsapp, t("messageText", { number }))} target="_blank" rel="noopener" className={`mt-5 ${mainButton}`}>
+    <div className="py-4">
+      <div className="text-center" role="status">
+        <CheckCircleIcon size={56} weight="fill" className="mx-auto text-(--shop)" />
+        <h2 className="mt-2 text-xl font-semibold">{t("done")}</h2>
+        <p className="mt-1">{t("doneText", { number, shop: store.name })}</p>
+      </div>
+      <Link href={`/shop/${store.slug}/orders/${placed.id}`} className={`mt-5 ${mainButton}`}>
+        {t("seeStatus")}
+      </Link>
+      <a
+        href={whatsappLink(store.whatsapp, t("messageText", { number }))}
+        target="_blank"
+        rel="noopener"
+        className="mt-2.5 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong px-4 font-semibold hover:border-ink"
+      >
         <WhatsappLogoIcon size={22} />
         {t("messageShop")}
       </a>
-      <button type="button" onClick={onBack} className="mt-3 min-h-11 font-medium underline underline-offset-4">
+      <button type="button" onClick={onBack} className="mx-auto mt-2 block min-h-11 font-medium underline underline-offset-4">
         {t("backToShop")}
       </button>
+      {!customer && (
+        <div className="mt-4 border-t border-line pt-4">
+          <p className="mb-3 font-medium">{t("loginAfter")}</p>
+          <CustomerLogin slug={store.slug} whatsapp={store.whatsapp} order={placed} />
+        </div>
+      )}
     </div>
   );
 }

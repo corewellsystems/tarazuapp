@@ -57,6 +57,13 @@
       "when": 1797860943112,
       "tag": "0007_demo_shops",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797935887211,
+      "tag": "0008_store_customers",
+      "breakpoints": true
     }
   ]
 }

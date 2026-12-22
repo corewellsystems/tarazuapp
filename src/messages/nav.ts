@@ -23,6 +23,8 @@ export const nav = {
   groupStock: ["Stock", "اسٹاک"],
   groupMoney: ["Money", "پیسے"],
   groupGrow: ["Grow", "کاروبار بڑھائیں"],
+  newOrders: ["{count, plural, one {# new order} other {# new orders}}", "{count} نئے آرڈر"],
+  orderCame: ["A new online order has come", "نیا آن لائن آرڈر آیا ہے"],
   locked: ["Not in your plan", "آپ کے پلان میں نہیں"],
 
   lockedTitle: ["{feature} is in the {plan} plan", "{feature} {plan} پلان میں ہے"],

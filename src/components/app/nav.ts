@@ -23,7 +23,7 @@ import type { Permission } from "@/shared/permissions";
 import { planHas, type Feature, type Plan } from "@/shared/plans";
 
 type NavText = keyof typeof nav;
-export type NavLink = { href: string; text: NavText; icon: Icon; permission?: Permission; feature?: Feature };
+export type NavLink = { href: string; text: NavText; icon: Icon; permission?: Permission; feature?: Feature; /** Only in this place of the menu when the plan has it, or when it does not. */ onlyWhen?: "open" | "locked" };
 type NavGroup = { title?: NavText; links: NavLink[] };
 
 const groups: NavGroup[] = [
@@ -32,6 +32,8 @@ const groups: NavGroup[] = [
     title: "groupDaily",
     links: [
       { href: "/app/sales", text: "sales", icon: ReceiptIcon, permission: "sales.view" },
+      // A shop that sells online needs to see new orders without scrolling.
+      { href: "/app/store", text: "store", icon: StorefrontIcon, permission: "store.manage", feature: "store", onlyWhen: "open" },
       { href: "/app/khata", text: "khata", icon: NotebookIcon, permission: "parties.view" },
       { href: "/app/register", text: "register", icon: VaultIcon, permission: "sales.create" },
     ],
@@ -58,7 +60,7 @@ const groups: NavGroup[] = [
     links: [
       { href: "/app/bookings", text: "bookings", icon: TruckIcon, permission: "distribution.manage", feature: "distribution" },
       { href: "/app/payroll", text: "payroll", icon: UsersThreeIcon, permission: "payroll.manage", feature: "payroll" },
-      { href: "/app/store", text: "store", icon: StorefrontIcon, permission: "store.manage", feature: "store" },
+      { href: "/app/store", text: "store", icon: StorefrontIcon, permission: "store.manage", feature: "store", onlyWhen: "locked" },
       { href: "/app/ask", text: "ask", icon: ChatCircleTextIcon },
     ],
   },
@@ -80,7 +82,8 @@ export function menuFor(permissions: Permission[], plan: Plan) {
       ...group,
       links: group.links
         .filter((link) => !link.permission || permissions.includes(link.permission))
-        .map((link) => ({ ...link, isLocked: Boolean(link.feature && !planHas(plan, link.feature)) })),
+        .map((link) => ({ ...link, isLocked: Boolean(link.feature && !planHas(plan, link.feature)) }))
+        .filter((link) => !link.onlyWhen || (link.onlyWhen === "locked") === link.isLocked),
     }))
     .filter((group) => group.links.length > 0);
 }

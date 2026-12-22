@@ -51,5 +51,6 @@ export const activity = {
   load_made: ["Made a load form", "لوڈ فارم بنایا"],
   load_closed: ["Settled a delivery", "ڈیلیوری کا حساب کیا"],
   store_changed: ["Changed the online store", "آن لائن اسٹور بدلا"],
+  store_customer_password: ["Gave an online customer a new password", "آن لائن گاہک کو نیا پاس ورڈ دیا"],
   order_changed: ["Updated an online order", "آن لائن آرڈر بدلا"],
 } satisfies Texts;

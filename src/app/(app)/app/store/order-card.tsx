@@ -20,20 +20,24 @@ import { billTotals, lineTotal } from "@/shared/money";
 import { useRouter } from "next/navigation";
 
 type Method = { id: string; name: string };
-type OrderCardProps = { order: OrderRow; methods: Method[]; shopName: string; isReadOnly: boolean };
+type OrderCardProps = { order: OrderRow; methods: Method[]; slug: string; shopName: string; isReadOnly: boolean };
 
 const tones: Record<OrderStatus, "warn" | "plain" | "good" | "bad"> = { new: "warn", confirmed: "plain", sent: "plain", delivered: "good", cancelled: "bad" };
 
 /** One online order, with the one thing to do next. */
-export function OrderCard({ order, methods, shopName, isReadOnly }: OrderCardProps) {
+export function OrderCard({ order, methods, slug, shopName, isReadOnly }: OrderCardProps) {
   const t = useTranslations("Store");
   const tCommon = useTranslations("Common");
   const { business } = useShop();
   const bill = billTotals({ lines: order.lines, charges: order.deliveryFee, roundTo: business.roundTo });
+  const message = () => {
+    const text = t("message", { name: order.customerName, shop: shopName, number: order.serial });
+    return `${text}\n${t("seeOrder")} ${window.location.origin}/shop/${slug}/orders/${order.id}`;
+  };
   const isOpen = order.status === "new" || order.status === "confirmed" || order.status === "sent";
 
   return (
-    <li className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-card">
+    <li className={`flex flex-col rounded-2xl border bg-surface p-5 shadow-card ${order.status === "new" ? "border-brass" : "border-line"}`}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-lg font-semibold">{t("order", { number: order.serial })}</p>
@@ -58,7 +62,7 @@ export function OrderCard({ order, methods, shopName, isReadOnly }: OrderCardPro
           {order.note && <p className="text-soft">{order.note}</p>}
           {order.cancelReason && <p className="text-owed">{order.cancelReason}</p>}
         </div>
-        <Button size="small" aria-label="WhatsApp" onClick={() => openWhatsapp(order.phone, t("message", { name: order.customerName, shop: shopName, number: order.serial }))}>
+        <Button size="small" aria-label="WhatsApp" onClick={() => openWhatsapp(order.phone, message())}>
           <WhatsappLogoIcon size={20} />
         </Button>
       </div>

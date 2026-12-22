@@ -31,11 +31,29 @@ export const stores = pgTable(
   ],
 );
 
+/** Someone who buys online from this one shop. Another shop's store has its own logins. */
+export const storeCustomers = pgTable(
+  "store_customers",
+  {
+    ...owned,
+    name: text("name").notNull(),
+    phone: text("phone").notNull(),
+    /** Scrambled. Nobody can read it back. */
+    password: text("password").notNull(),
+    /** From the last order, so the next one is quicker. */
+    city: text("city"),
+    address: text("address"),
+  },
+  (table) => [...ownedBy(table), unique("store_customers_phone").on(table.businessId, table.phone)],
+);
+
 export const onlineOrders = pgTable(
   "online_orders",
   {
     ...owned,
     serial: integer("serial").notNull(),
+    /** Empty when it was placed without a login. */
+    customerId: uuid("customer_id"),
     customerName: text("customer_name").notNull(),
     phone: text("phone").notNull(),
     city: text("city").notNull(),
@@ -54,6 +72,8 @@ export const onlineOrders = pgTable(
     ...ownedBy(table),
     unique("online_orders_serial").on(table.businessId, table.serial),
     link("online_orders_sale", table.businessId, table.saleId, sales),
+    link("online_orders_customer", table.businessId, table.customerId, storeCustomers),
+    index("online_orders_by_customer").on(table.businessId, table.customerId),
   ],
 );
 

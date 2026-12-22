@@ -13,7 +13,8 @@ import { getPurchase, makePurchase, returnPurchase } from "@/server/services/pur
 import { getProfitAndLoss } from "@/server/services/reports";
 import { returnSale } from "@/server/services/returns";
 import { adjustStock } from "@/server/services/stock";
-import { listOrders, moveOrder, openStore, orderInput, placeOrder, saveStore, setOnlineItem, storeInput, storePictureKey } from "@/server/services/store";
+import { countNewOrders, customerOrders, listOrders, moveOrder, openStore, orderByLink, orderInput, placeOrder, saveStore, setOnlineItem, storeInput, storePictureKey } from "@/server/services/store";
+import { customerFromPass, customerLoginInput, newCustomerPassword, openCustomer } from "@/server/services/store-customers";
 import { addDays, addMonths, monthOf, today } from "@/shared/dates";
 import { sql } from "drizzle-orm";
 import { one, openTestShop, rupees, type TestShop } from "./shop";
@@ -191,6 +192,55 @@ describe("online store", () => {
     // 3 x 100, 18% tax and 150 delivery.
     expect(bill.grandTotal).toBe(rupees(504));
     expect(bill.party?.name).toBe("Sana");
+  });
+
+  test("a customer signs in with a mobile number, and sees only their own orders", async () => {
+    const { context } = shop;
+    const phone = "0333 9998887";
+    const login = (more: object = {}) => customerLoginInput.parse({ kind: "existing", phone, password: "secret1", botToken: "XXXX.DUMMY.TOKEN.XXXX", ...more });
+    const newBefore = await countNewOrders(context);
+    const guest = order([{ itemId: soap, quantity: 3 * one }], { phone });
+    const others = order([{ itemId: soap, quantity: 3 * one }]);
+    await placeOrder(slug, `test-${uuidv7()}`, guest);
+    await placeOrder(slug, `test-${uuidv7()}`, others);
+    expect(await countNewOrders(context)).toBe(newBefore + 2);
+
+    // An order's link shows where it is, and nothing about the person.
+    const byLink = (await orderByLink(slug, guest.id))!;
+    expect(byLink).toMatchObject({ status: "new" });
+    expect(JSON.stringify(byLink)).not.toMatch(/Sana|House 5|03339998887/);
+    expect(await orderByLink(slug, uuidv7())).toBeNull();
+    expect(await orderByLink("no-such-shop", guest.id)).toBeNull();
+
+    const pass = await openCustomer(slug, ip, login({ kind: "new", name: "Sana", orderId: guest.id }));
+    const customer = (await customerFromPass(slug, pass))!;
+    expect(customer).toMatchObject({ name: "Sana", phone: "03339998887" });
+    expect(customer).not.toHaveProperty("password");
+    expect((await customerOrders(slug, customer.id)).map((one) => one.id)).toEqual([guest.id]);
+
+    // Another person's order cannot be taken by knowing its link.
+    await openCustomer(slug, ip, login({ orderId: others.id }));
+    expect(await customerOrders(slug, customer.id)).toHaveLength(1);
+
+    await placeOrder(slug, `test-${uuidv7()}`, order([{ itemId: soap, quantity: 3 * one }], { phone, address: "New house 9" }), customer.id);
+    expect(await customerOrders(slug, customer.id)).toHaveLength(2);
+    expect(await customerFromPass(slug, pass)).toMatchObject({ address: "New house 9", city: "Karachi" });
+
+    await expect(openCustomer(slug, ip, login({ kind: "new", name: "Thief", password: "another" }))).rejects.toEqual(code("phone_used"));
+    await expect(openCustomer(slug, ip, login({ password: "wrong-one" }))).rejects.toEqual(code("wrong_customer_login"));
+    const [person, endsAt, signature] = pass.split(".");
+    expect(await customerFromPass(slug, [uuidv7(), endsAt, signature].join("."))).toBeNull();
+    expect(await customerFromPass(slug, [person, Number(endsAt) + 1, signature].join("."))).toBeNull();
+    expect(await customerFromPass(slug, "nonsense")).toBeNull();
+
+    // A new password from the shop signs out every device.
+    const fresh = await newCustomerPassword(context, { phone: "03339998887" });
+    expect(await customerFromPass(slug, pass)).toBeNull();
+    await expect(openCustomer(slug, ip, login())).rejects.toEqual(code("wrong_customer_login"));
+    expect(await openCustomer(slug, ip, login({ password: fresh.password }))).toBeTruthy();
+    await expect(newCustomerPassword(context, { phone: "03000000000" })).rejects.toEqual(code("no_customer_login"));
+    const cashier = await shop.asCashier();
+    await expect(newCustomerPassword(cashier, { phone: "03339998887" })).rejects.toEqual(code("not_allowed"));
   });
 
   test("one address cannot flood the shop with orders", async () => {

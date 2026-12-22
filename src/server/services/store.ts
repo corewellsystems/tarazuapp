@@ -1,12 +1,12 @@
 import "server-only";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, sql, type SQL } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { z } from "zod";
 import { planHas, type Plan } from "@/shared/plans";
 import type { Unit } from "@/shared/units";
 import { allowRead, allowSetup, allowWrite, inBusiness, type Context } from "../auth/context";
 import { db } from "../db/client";
-import { items, onlineOrderItems, onlineOrders, parties, stores } from "../db/schema";
+import { items, onlineOrderItems, onlineOrders, parties, storeCustomers, stores } from "../db/schema";
 import { nextSerial, rowsOf, withBusiness, type BusinessDb } from "../db/with-business";
 import { AppError } from "../errors";
 import { record } from "./audit";
@@ -96,6 +96,18 @@ export type OrderRow = {
   lines: { name: string; unit: string; quantity: number; unitPrice: number; taxRate: number }[];
 };
 
+const statusOf = sql`case when o.cancelled_at is not null then 'cancelled' when o.delivered_at is not null then 'delivered'
+  when o.sent_at is not null then 'sent' when o.confirmed_at is not null then 'confirmed' else 'new' end`;
+
+/** Orders nobody has looked at yet, for the number in the menu. */
+export async function countNewOrders(context: Context): Promise<number> {
+  allowRead(context, "store.manage", "store");
+  return inBusiness(context, async (tx) => {
+    const [row] = await rowsOf<{ count: number }>(tx, sql`select count(*)::int as count from online_orders where confirmed_at is null and sent_at is null and cancelled_at is null`);
+    return row!.count;
+  });
+}
+
 export function listOrders(context: Context): Promise<OrderRow[]> {
   allowRead(context, "store.manage", "store");
   return inBusiness(context, (tx) =>
@@ -104,8 +116,7 @@ export function listOrders(context: Context): Promise<OrderRow[]> {
       sql`
         select o.id, o.serial, o.created_at as at, o.customer_name as "customerName", o.phone, o.city, o.address, o.note, o.delivery_fee as "deliveryFee",
           o.cancel_reason as "cancelReason", o.sale_id as "saleId",
-          case when o.cancelled_at is not null then 'cancelled' when o.delivered_at is not null then 'delivered'
-            when o.sent_at is not null then 'sent' when o.confirmed_at is not null then 'confirmed' else 'new' end as status,
+          ${statusOf} as status,
           (select sum(round(l.unit_price::numeric * l.quantity / 1000))::bigint from online_order_items l where l.order_id = o.id) as "itemsTotal",
           (select json_agg(json_build_object('name', i.name, 'unit', i.unit, 'quantity', l.quantity, 'unitPrice', l.unit_price, 'taxRate', i.tax_rate) order by l.position)
             from online_order_items l join items i on i.id = l.item_id where l.order_id = o.id) as lines
@@ -204,7 +215,7 @@ export type PublicStore = Pick<
 > & { hasLogo: boolean; hasBanner: boolean; /** Bills are rounded to this. */ roundTo: number; items: PublicItem[] };
 
 /** Which business a store address belongs to. Null when it is closed, or its plan has no store. */
-async function findStore(slug: string): Promise<string | null> {
+export async function findStore(slug: string): Promise<string | null> {
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) return null;
   const result = await db.execute(sql`select find_store(${slug}) as store`);
   const store = result.rows[0]?.store as { businessId: string; plan: Plan | null } | null;
@@ -273,12 +284,11 @@ export const orderInput = z.object({
   website: z.string().max(200).default(""),
 });
 
-export async function placeOrder(slug: string, ip: string, input: z.infer<typeof orderInput>) {
+export async function placeOrder(slug: string, ip: string, input: z.infer<typeof orderInput>, customerId: string | null = null) {
   const businessId = await findStore(slug);
   if (!businessId) throw new AppError("not_found", 404);
   if (input.website) throw new AppError("bot_check", 400);
-  const tries = await db.execute(sql`select allow_try(${`order:${ip}`}, 8, 600) as ok`);
-  if (!tries.rows[0]?.ok) throw new AppError("too_many", 429);
+  await limitTries(ip, 8);
   await checkPerson(input.botToken, ip);
 
   return withBusiness(businessId, async (tx) => {
@@ -304,6 +314,7 @@ export async function placeOrder(slug: string, ip: string, input: z.infer<typeof
       id: input.id,
       businessId,
       serial,
+      customerId,
       customerName: input.customerName,
       phone: input.phone,
       city: input.city,
@@ -312,12 +323,56 @@ export async function placeOrder(slug: string, ip: string, input: z.infer<typeof
       deliveryFee: isFree ? 0 : store.deliveryFee,
     });
     await tx.insert(onlineOrderItems).values(lines.map((line, position) => ({ ...line, id: uuidv7(), businessId, orderId: input.id, position })));
+    if (customerId) await tx.update(storeCustomers).set({ city: input.city, address: input.address }).where(eq(storeCustomers.id, customerId));
     return { serial };
   });
 }
 
+/** At most this many tries in ten minutes. The database clears old counts that start with "order:". */
+export async function limitTries(who: string, most: number): Promise<void> {
+  const tries = await db.execute(sql`select allow_try(${`order:${who}`}, ${most}, 600) as ok`);
+  if (!tries.rows[0]?.ok) throw new AppError("too_many", 429);
+}
+
+export type PublicOrder = {
+  id: string;
+  serial: number;
+  status: OrderStatus;
+  placedAt: string;
+  confirmedAt: string | null;
+  sentAt: string | null;
+  deliveredAt: string | null;
+  deliveryFee: number;
+  lines: { itemId: string; name: string; nameUr: string | null; unit: Unit; quantity: number; unitPrice: number; taxRate: number }[];
+};
+
+/** What a customer may see of an order. No name, mobile or address, because an order's link can be passed on. */
+async function publicOrders(slug: string, which: SQL): Promise<PublicOrder[]> {
+  const businessId = await findStore(slug);
+  if (!businessId) return [];
+  return withBusiness(businessId, (tx) =>
+    rowsOf<PublicOrder>(
+      tx,
+      sql`
+        select o.id, o.serial, o.created_at as "placedAt", o.confirmed_at as "confirmedAt", o.sent_at as "sentAt", o.delivered_at as "deliveredAt", o.delivery_fee as "deliveryFee",
+          ${statusOf} as status,
+          (select json_agg(json_build_object('itemId', i.id, 'name', i.name, 'nameUr', i.name_ur, 'unit', i.unit, 'quantity', l.quantity, 'unitPrice', l.unit_price, 'taxRate', i.tax_rate) order by l.position)
+            from online_order_items l join items i on i.id = l.item_id where l.order_id = o.id) as lines
+        from online_orders o where ${which} order by o.created_at desc limit 50`,
+    ),
+  );
+}
+
+export const customerOrders = (slug: string, customerId: string) => publicOrders(slug, sql`o.customer_id = ${customerId}`);
+
+/** One order by its long ID, which works like a private link and cannot be guessed. */
+export async function orderByLink(slug: string, orderId: string): Promise<PublicOrder | null> {
+  if (!id.safeParse(orderId).success) return null;
+  return (await publicOrders(slug, sql`o.id = ${orderId}`))[0] ?? null;
+}
+
 /** Asks Cloudflare whether a person sent this. */
-async function checkPerson(token: string, ip: string): Promise<void> {
+export async function checkPerson(token: string, ip: string): Promise<void> {
   const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
