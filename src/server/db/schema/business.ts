@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgPolicy, pgTable, text, unique, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgPolicy, pgTable, primaryKey, text, unique, uuid } from "drizzle-orm/pg-core";
 import type { Permission, Role } from "../../../shared/permissions.ts";
 import type { Plan } from "../../../shared/plans.ts";
 import { appRole, link, moment, onlyOwnBusiness, owned, ownedBy, paisa, platformRole } from "./columns.ts";
@@ -112,6 +112,18 @@ export const subscriptionPayments = pgTable(
     reason: text("reason"),
   },
   (table) => [...ownedBy(table), platformAccess()],
+);
+
+/** Which reminders were sent, so that nobody gets one twice. A renewed plan has a new end, so it gets its own. */
+export const planReminders = pgTable(
+  "plan_reminders",
+  {
+    businessId: uuid("business_id").notNull(),
+    reminder: text("reminder").$type<"soon" | "ended">().notNull(),
+    endsAt: moment("ends_at").notNull(),
+    sentAt: moment("sent_at").notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.businessId, table.reminder, table.endsAt] }), platformAccess()],
 );
 
 /** One row. What shopkeepers see when they pay or ask for help, and where we hear of a payment. */

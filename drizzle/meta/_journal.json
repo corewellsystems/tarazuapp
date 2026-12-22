@@ -78,6 +78,13 @@
       "when": 1797954438082,
       "tag": "0010_payment_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797955644614,
+      "tag": "0011_plan_reminders",
+      "breakpoints": true
     }
   ]
 }

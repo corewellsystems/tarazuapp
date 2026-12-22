@@ -87,6 +87,7 @@ describe("the database itself refuses", () => {
     ["changing a payment", sql`update payments set amount = 1`],
     ["rewriting the activity log", sql`update audit_log set action = 'nothing'`],
     ["a shop giving itself a plan", sql`insert into subscriptions (id) values (gen_random_uuid())`],
+    ["a shop touching our reminders", sql`delete from plan_reminders`],
     ["a shop lifting its own suspension", sql`update businesses set suspended_at = null`],
   ])("%s", async (_what, query) => {
     await expect(db.execute(query)).rejects.toMatchObject({ cause: { code: refused } });

@@ -3,7 +3,7 @@ import { siteUrl } from "@/lib/site";
 import { settings } from "@/messages/settings";
 import { writeDate } from "@/shared/dates";
 import { formatMoney } from "@/shared/money";
-import type { Plan } from "@/shared/plans";
+import { planDetails, type Plan } from "@/shared/plans";
 import type { Email } from "./email-layout";
 
 /** Every email Tarazu sends, in English and Urdu together because we do not know which one the reader prefers. */
@@ -103,6 +103,32 @@ export function paymentRefusedEmail(payment: Payment, reason: string | null): Em
     button: { label: "Send it again", href: planPage },
     urdu: { title: "ادائیگی منظور نہیں ہو سکی", lines: ["ہم نے یہ ادائیگی دیکھی لیکن منظور نہیں کر سکے۔ اگر آپ نے رقم بھیجی ہے تو بینک کی رسید واٹس ایپ پر بھیجیں، ہم دوبارہ دیکھیں گے۔"] },
     safety: "Your shop’s data is safe. You can always see, print and export it.",
+  };
+}
+
+type Ending = { business: string; plan: Plan; isTrial: boolean; reminder: "soon" | "ended"; endsAt: Date };
+
+/** To the shop, a few days before its trial or plan ends, and once more when it has. */
+export function planReminderEmail({ business, plan, isTrial, reminder, endsAt }: Ending): Email {
+  const what = isTrial ? "free trial" : `${planNames[plan][0]} plan`;
+  const whatUrdu = isTrial ? "مفت ٹرائل" : `${planNames[plan][1]} پلان`;
+  const [day, dayUrdu] = [writeDate(endsAt, "en"), writeDate(endsAt, "ur")];
+  const isOver = reminder === "ended";
+  return {
+    subject: isOver ? `Your Tarazu ${what} has ended` : `Your Tarazu ${what} ends on ${day}`,
+    title: isOver ? `Your ${what} has ended` : `Your ${what} ends on ${day}`,
+    lines: isOver
+      ? ["You can still see, print and export everything. To make new bills again, choose a plan."]
+      : [`Choose a plan before that day, and your shop keeps running without a break. ${isTrial ? "The free days you still have are not lost." : "If you renew the same plan, it is added after the days you still have."}`],
+    facts: [["Shop", business], [isOver ? "Ended" : "Ends", day], ["Plans start at", `${formatMoney(planDetails.basic.monthlyPrice)} a month`]],
+    button: { label: "Choose a plan", href: planPage },
+    urdu: {
+      title: isOver ? `آپ کا ${whatUrdu} ختم ہو گیا ہے` : `آپ کا ${whatUrdu} ${dayUrdu} کو ختم ہو رہا ہے`,
+      lines: isOver
+        ? ["آپ اب بھی سب کچھ دیکھ، پرنٹ اور نکال سکتے ہیں۔ نئے بل بنانے کے لیے پلان چنیں۔"]
+        : [`اس سے پہلے پلان چن لیں تاکہ دکان کا کام نہ رکے۔ ${isTrial ? "آپ کے باقی مفت دن ضائع نہیں ہوں گے۔" : "یہی پلان دوبارہ لیں تو وہ باقی دنوں کے بعد شروع ہوگا۔"}`],
+    },
+    safety: "Your shop’s data is safe. We do not delete it when a plan ends.",
   };
 }
 

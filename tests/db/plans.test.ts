@@ -4,6 +4,7 @@ import { loadContext } from "@/server/auth/context";
 import { db, poolFor } from "@/server/db/client";
 import { user } from "@/server/db/schema";
 import { decidePayment, emailDecision, giveDays, listBusinesses, listPayments, setSuspended, settingsInput } from "@/server/platform/services";
+import { dueReminders, remind } from "@/server/platform/reminders";
 import { addBranch, createBusiness } from "@/server/services/business";
 import { getCatalog } from "@/server/services/items";
 import { readTestInbox } from "@/server/mail";
@@ -73,6 +74,26 @@ describe("the life of a plan", () => {
     expect(mails.find((one) => one.to === shop.owner.email)?.text).toContain("wa.me");
     expect(mails.find((one) => one.to !== shop.owner.email)?.text).toContain("/admin/payments");
     expect(await getPlatformSettings()).not.toHaveProperty("email");
+  });
+
+  test("the owner is reminded once before the trial ends, and once after", async () => {
+    const mine = async () => (await dueReminders()).find((due) => due.businessId === shop.context.business.id);
+    const move = (days: number) => admin.query("update subscriptions set ends_at = ends_at + make_interval(days => $2) where business_id = $1", [shop.context.business.id, days]);
+    expect(await mine()).toBeUndefined();
+
+    await move(-12);
+    const soon = (await mine())!;
+    expect(soon).toMatchObject({ reminder: "soon", isTrial: true, email: shop.owner.email });
+    expect((await Promise.all([remind(soon), remind(soon)])).sort()).toEqual([false, true]);
+    expect((await readTestInbox())[0]?.subject).toContain("free trial ends on");
+    expect(await mine()).toBeUndefined();
+
+    await move(-3);
+    const ended = (await mine())!;
+    expect(ended.reminder).toBe("ended");
+    expect(await remind(ended)).toBe(true);
+    expect(await mine()).toBeUndefined();
+    await move(15);
   });
 
   test("a payment during the trial keeps the days that are left", async () => {

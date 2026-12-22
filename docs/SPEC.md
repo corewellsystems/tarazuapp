@@ -224,6 +224,7 @@ This is a starting point, not a cost calculation. Ammar decides.
 
 - 14 days, all Pro features, no card. One trial per verified contact.
 - A quiet countdown shows in the top bar for the last 5 days.
+- The owner gets an email 3 days before a trial or plan ends, and one more when it has ended. Vercel starts this every day at 10 in the morning (`vercel.json`). Nobody is reminded while their payment is being checked.
 - **After expiry the account is read-only.** The shopkeeper can log in, see everything, print and export, but cannot add a sale, purchase or payment. Nothing is deleted.
 - Moving to a smaller plan never deletes data. Extra users and branches become inactive, and the owner picks which stay active.
 
