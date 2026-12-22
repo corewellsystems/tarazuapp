@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircleIcon, WhatsappLogoIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, LockKeyIcon, WhatsappLogoIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
@@ -154,7 +154,10 @@ function Checkout({ store, basket, customer, onBack, onDone }: CheckoutProps) {
       <button type="submit" className={`mt-3 ${mainButton}`} disabled={isPlacing || !botToken}>
         {isPlacing ? t("placing") : t("place")}
       </button>
-      <p className="mt-2 text-sm text-soft">{t("privacy", { shop: store.name })}</p>
+      <p className="mt-2 flex gap-2 text-sm text-soft">
+        <LockKeyIcon size={18} className="mt-0.5 shrink-0 text-paid" />
+        {t("privacy", { shop: store.name })}
+      </p>
     </form>
   );
 }

@@ -23,9 +23,9 @@ export function SiteFrame({ path, children }: { path: string; children: React.Re
             <Logo />
           </Link>
           <nav aria-label={t("navFeatures")} className="hidden gap-6 font-medium md:flex">
-            {(["features", "price", "questions"] as const).map((id) => (
+            {(["features", "safety", "price", "questions"] as const).map((id) => (
               <a key={id} href={`${to("/")}#${id}`} className="hover:underline hover:underline-offset-4">
-                {t(id === "features" ? "navFeatures" : id === "price" ? "navPrice" : "navQuestions")}
+                {t(id === "features" ? "navFeatures" : id === "safety" ? "navSafety" : id === "price" ? "navPrice" : "navQuestions")}
               </a>
             ))}
           </nav>

@@ -13,6 +13,7 @@ export const home = {
   signIn: ["Sign in", "لاگ ان"],
   start: ["Start free trial", "مفت ٹرائل شروع کریں"],
   noCard: ["{days} days free. No card needed.", "{days} دن مفت۔ کارڈ کی ضرورت نہیں۔"],
+  safeLine: ["Encrypted, private to your shop, and yours to take out any time", "انکرپٹڈ، صرف آپ کی دکان کے لیے، اور جب چاہیں نکال لیں"],
   askWhatsapp: ["Ask on WhatsApp", "واٹس ایپ پر پوچھیں"],
 
   headline: ["Your shop’s hisaab, always balanced.", "آپ کی دکان کا حساب، ہمیشہ برابر۔"],
@@ -104,6 +105,7 @@ export const home = {
   a6: ["By bank transfer, from any bank app, Easypaisa or JazzCash. Upload the screenshot in the app and we turn your plan on after checking it.", "بینک ٹرانسفر سے، چاہے بینک ایپ ہو، ایزی پیسہ یا جاز کیش۔ ایپ میں اسکرین شاٹ لگائیں، ہم دیکھ کر پلان چالو کر دیتے ہیں۔"],
 
   lastTitle: ["Put your shop on the scale today.", "آج ہی اپنی دکان کا حساب برابر کریں۔"],
+  navSafety: ["Safety", "حفاظت"],
   terms: ["Terms", "شرائط"],
   privacy: ["Privacy", "پرائیویسی"],
   product: ["A product of Corewell Systems", "کور ویل سسٹمز کا پروڈکٹ"],

@@ -114,12 +114,13 @@ export const subscriptionPayments = pgTable(
   (table) => [...ownedBy(table), platformAccess()],
 );
 
-/** One row. What shopkeepers see when they pay or ask for help. */
+/** One row. What shopkeepers see when they pay or ask for help, and where we hear of a payment. */
 export const platformSettings = pgTable(
   "platform_settings",
   {
     id: integer("id").primaryKey().default(1),
     whatsapp: text("whatsapp").notNull(),
+    /** Gets an email for every payment. Never shown to shops. */
     email: text("email").notNull(),
     bankName: text("bank_name").notNull(),
     bankTitle: text("bank_title").notNull(),

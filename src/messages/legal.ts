@@ -6,7 +6,7 @@ type Section = { title: string; text: string };
 type Document = { title: string; updated: string; sections: Section[] };
 type Both = { en: Document; ur: Document };
 
-export const legalUpdated = "2026-12-20";
+export const legalUpdated = "2026-12-22";
 
 export const terms: Both = {
   en: {
@@ -52,11 +52,11 @@ export const privacy: Both = {
       { title: "Why", text: "To run the system for you, to keep your account safe, to check plan payments, and to help you when you ask." },
       { title: "Who can see it", text: "You, and the people you give a login to. Our admin panel shows your shop’s name, contact, plan and plan payments. It cannot open your sales, stock or khata." },
       { title: "We do not sell data", text: "We never sell your data or your customers’ data, and we do not use it for advertising." },
-      { title: "Companies that help us", text: "Our database and file storage are run by Neon, on servers in Singapore. Cloudflare checks that a sign-up is made by a person. New passwords are checked against a list of stolen passwords without sending the password itself." },
+      { title: "Companies that help us", text: "Our database and file storage are run by Neon, on servers in Singapore. The site runs on Vercel, and Resend delivers our emails. Cloudflare checks that a sign-up is made by a person. New passwords are checked against a list of stolen passwords without sending the password itself." },
       { title: "WhatsApp", text: "When you send a bill or reminder on WhatsApp, WhatsApp opens on your device with the message ready. We do not send it ourselves." },
       { title: "Cookies", text: "We use only the cookies the system needs: to keep you signed in, and to remember your language, branch and counter." },
       { title: "On your device", text: "The sale screen keeps your item list and unsent bills on your device so that it works without internet. Signing out on a shared device is your responsibility." },
-      { title: "Your choices", text: "You can see, change and export your data at any time. To delete your account and its data, email us from the owner’s address." },
+      { title: "Your choices", text: "You can see, change and export your data at any time. To delete your account and its data, message us on WhatsApp. We confirm it through the owner’s email first." },
       { title: "Your customers", text: "You decide which customers’ names and numbers to save. Keep only what your shop needs." },
     ],
   },
@@ -68,11 +68,11 @@ export const privacy: Both = {
       { title: "کیوں", text: "تاکہ سسٹم چلے، آپ کا اکاؤنٹ محفوظ رہے، پلان کی ادائیگی دیکھی جا سکے، اور آپ کے کہنے پر مدد ہو سکے۔" },
       { title: "کون دیکھ سکتا ہے", text: "آپ، اور وہ لوگ جنہیں آپ لاگ ان دیں۔ ہمارے ایڈمن میں دکان کا نام، رابطہ، پلان اور پلان کی ادائیگیاں نظر آتی ہیں۔ وہاں سے آپ کی فروخت، اسٹاک یا کھاتہ نہیں کھل سکتا۔" },
       { title: "ہم ڈیٹا نہیں بیچتے", text: "ہم آپ کا یا آپ کے گاہکوں کا ڈیٹا کبھی نہیں بیچتے، اور نہ اسے اشتہاروں کے لیے استعمال کرتے ہیں۔" },
-      { title: "ہماری مدد کرنے والی کمپنیاں", text: "ہمارا ڈیٹابیس اور فائلیں Neon کے پاس سنگاپور کے سرور پر ہیں۔ Cloudflare یہ دیکھتا ہے کہ سائن اپ کوئی انسان کر رہا ہے۔ نئے پاس ورڈ کو چوری شدہ پاس ورڈز کی فہرست سے ملایا جاتا ہے، لیکن پاس ورڈ خود کہیں نہیں بھیجا جاتا۔" },
+      { title: "ہماری مدد کرنے والی کمپنیاں", text: "ہمارا ڈیٹابیس اور فائلیں Neon کے پاس سنگاپور کے سرور پر ہیں۔ سائٹ Vercel پر چلتی ہے اور ای میل Resend پہنچاتا ہے۔ Cloudflare یہ دیکھتا ہے کہ سائن اپ کوئی انسان کر رہا ہے۔ نئے پاس ورڈ کو چوری شدہ پاس ورڈز کی فہرست سے ملایا جاتا ہے، لیکن پاس ورڈ خود کہیں نہیں بھیجا جاتا۔" },
       { title: "واٹس ایپ", text: "جب آپ واٹس ایپ پر بل یا یاد دہانی بھیجتے ہیں تو آپ کی ڈیوائس پر واٹس ایپ تیار پیغام کے ساتھ کھلتا ہے۔ ہم خود کوئی پیغام نہیں بھیجتے۔" },
       { title: "کوکیز", text: "ہم صرف ضروری کوکیز استعمال کرتے ہیں: آپ کو لاگ ان رکھنے اور آپ کی زبان، برانچ اور کاؤنٹر یاد رکھنے کے لیے۔" },
       { title: "آپ کی ڈیوائس پر", text: "فروخت والی اسکرین آپ کی اشیاء کی لسٹ اور نہ بھیجے گئے بل ڈیوائس پر رکھتی ہے تاکہ انٹرنیٹ کے بغیر بھی چلے۔ مشترکہ ڈیوائس پر لاگ آؤٹ کرنا آپ کی ذمہ داری ہے۔" },
-      { title: "آپ کے اختیار", text: "آپ کبھی بھی اپنا ڈیٹا دیکھ، بدل اور نکال سکتے ہیں۔ اکاؤنٹ اور اس کا ڈیٹا حذف کروانے کے لیے مالک کی ای میل سے ہمیں لکھیں۔" },
+      { title: "آپ کے اختیار", text: "آپ کبھی بھی اپنا ڈیٹا دیکھ، بدل اور نکال سکتے ہیں۔ اکاؤنٹ اور اس کا ڈیٹا حذف کروانے کے لیے ہمیں واٹس ایپ کریں۔ ہم پہلے مالک کی ای میل سے تصدیق کرتے ہیں۔" },
       { title: "آپ کے گاہک", text: "کن گاہکوں کے نام اور نمبر رکھنے ہیں، یہ آپ طے کرتے ہیں۔ صرف وہی رکھیں جو دکان کے لیے ضروری ہو۔" },
     ],
   },

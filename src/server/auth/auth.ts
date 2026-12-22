@@ -1,22 +1,21 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { createAuthMiddleware, isAPIError } from "better-auth/api";
 import { bearer, captcha, emailOTP, haveIBeenPwned, twoFactor, username } from "better-auth/plugins";
 import { uuidv7 } from "uuidv7";
 import { db } from "../db/client";
 import * as authTables from "../db/schema/auth";
+import type { Email } from "../email-layout";
+import { alreadyJoinedEmail, codeEmail, passwordChangedEmail } from "../emails";
 import { sendMail } from "../mail";
 import { signUpIsOpen } from "../sign-up";
 
 const minutes = 60;
 const days = 24 * 60 * minutes;
 
-const codeSubjects = {
-  "email-verification": "Your Tarazu code",
-  "forget-password": "Reset your Tarazu password",
-  "sign-in": "Your Tarazu code",
-  "change-email": "Confirm your new email for Tarazu",
-};
+/** An email about something that is already done. If it fails, what was done stays done. */
+const tell = (to: string, email: Email) => sendMail(to, email).catch((error: unknown) => console.error(error));
 
 export const auth = betterAuth({
   appName: "Tarazu",
@@ -43,6 +42,24 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     minPasswordLength: 8,
     revokeSessionsOnPasswordReset: true,
+    onPasswordReset: ({ user }) => tell(user.email, passwordChangedEmail()),
+    // The page always says "check your email", so that nobody can find out who has an
+    // account. Without this, someone who signs up a second time would wait for nothing.
+    onExistingUserSignUp: async ({ user }, request) => {
+      if (user.emailVerified) return tell(user.email, alreadyJoinedEmail());
+      // Nobody has proved this email is theirs yet, so the newest password counts. Otherwise
+      // a stranger could start an account with your email and keep a password that opens it.
+      const { password } = await request!.json();
+      const login = await auth.$context;
+      await login.internalAdapter.updatePassword(user.id, await login.password.hash(password));
+      await auth.api.sendVerificationOTP({ body: { email: user.email, type: "email-verification" } });
+    },
+  },
+  hooks: {
+    after: createAuthMiddleware(async (call) => {
+      const { returned, session } = call.context;
+      if (call.path === "/change-password" && session && !isAPIError(returned)) await tell(session.user.email, passwordChangedEmail());
+    }),
   },
   emailVerification: { sendOnSignUp: true, autoSignInAfterVerification: true },
 
@@ -66,12 +83,7 @@ export const auth = betterAuth({
       otpLength: 6,
       expiresIn: 10 * minutes,
       allowedAttempts: 5,
-      sendVerificationOTP: ({ email, otp, type }) =>
-        sendMail(
-          email,
-          codeSubjects[type],
-          `Your Tarazu code is ${otp}. It works for 10 minutes.\n\nآپ کا ترازو کوڈ ${otp} ہے۔ یہ 10 منٹ تک چلے گا۔\n\nIf you did not ask for this, ignore this email.`,
-        ),
+      sendVerificationOTP: ({ email, otp, type }) => sendMail(email, codeEmail(otp, type)),
     }),
     // Staff have no email, so they sign in with a username such as ali.bismillah
     username({ minUsernameLength: 5, maxUsernameLength: 60 }),

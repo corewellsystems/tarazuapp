@@ -1,5 +1,5 @@
 import "server-only";
-import { desc } from "drizzle-orm";
+import { desc, getTableColumns, sql } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { z } from "zod";
 import { planDetails, plans } from "@/shared/plans";
@@ -7,6 +7,8 @@ import { allowRead, inBusiness, notInDemo, type Context } from "../auth/context"
 import { db } from "../db/client";
 import { platformSettings, subscriptionPayments } from "../db/schema";
 import { AppError } from "../errors";
+import { paymentAlertEmail, paymentReceivedEmail } from "../emails";
+import { sendMail } from "../mail";
 import { record } from "./audit";
 
 export const planPayment = z.object({
@@ -17,9 +19,11 @@ export const planPayment = z.object({
   proofKey: z.string().max(200),
 });
 
+const { email: alertEmail, ...shownToShops } = getTableColumns(platformSettings);
+
 /** Where shopkeepers send money, and our WhatsApp number. Set in the admin panel. */
 export async function getPlatformSettings() {
-  const [settings] = await db.select().from(platformSettings);
+  const [settings] = await db.select(shownToShops).from(platformSettings);
   if (!settings) throw new Error("platform_settings is empty");
   return settings;
 }
@@ -31,22 +35,25 @@ export function listPlanPayments(context: Context) {
   );
 }
 
+/** How long a payment is for, and what it costs. */
+function termsOf({ plan, period }: Pick<z.infer<typeof planPayment>, "plan" | "period">) {
+  const { monthlyPrice, yearlyPrice } = planDetails[plan];
+  return period === "year" ? { months: 12, amount: yearlyPrice } : { months: 1, amount: monthlyPrice };
+}
+
 /** Works after the plan has ended too, because that is when people pay. */
 export function sendPlanPayment(context: Context, input: z.infer<typeof planPayment>) {
   allowRead(context, "billing.manage");
   notInDemo(context);
   if (!input.proofKey.startsWith(`${context.business.id}/`)) throw new AppError("not_found", 404);
 
-  const { monthlyPrice, yearlyPrice } = planDetails[input.plan];
-  const isYear = input.period === "year";
   return inBusiness(context, async (tx) => {
     const id = uuidv7();
     await tx.insert(subscriptionPayments).values({
       id,
       businessId: context.business.id,
       plan: input.plan,
-      months: isYear ? 12 : 1,
-      amount: isYear ? yearlyPrice : monthlyPrice,
+      ...termsOf(input),
       method: input.method,
       reference: input.reference,
       proofKey: input.proofKey,
@@ -55,4 +62,22 @@ export function sendPlanPayment(context: Context, input: z.infer<typeof planPaym
     await record(tx, context, "plan.payment_sent", id, { plan: input.plan, period: input.period });
     return { id };
   });
+}
+
+/** Our email service has a daily limit that sign-up codes share, so one shop cannot use it up. */
+const paymentEmailsPerDay = 3;
+
+/** Tells the shop that we have its payment, and tells us that there is one to check. */
+export async function emailAboutPayment(context: Context, input: z.infer<typeof planPayment>): Promise<void> {
+  const [settings] = await db.select({ email: alertEmail }).from(platformSettings);
+  const [today] = await inBusiness(context, (tx) =>
+    tx.select({ count: sql<number>`count(*)::int` }).from(subscriptionPayments).where(sql`${subscriptionPayments.createdAt} > now() - interval '1 day'`),
+  );
+  if (!settings || today!.count > paymentEmailsPerDay) return;
+
+  const { business, user } = context;
+  const payment = { business: business.name, plan: input.plan, reference: input.reference, ...termsOf(input) };
+  // One failing must not stop the other.
+  await sendMail(settings.email, paymentAlertEmail(payment, { ...user, phone: business.phone }), user.email).catch(console.error);
+  await sendMail(user.email, paymentReceivedEmail(payment));
 }

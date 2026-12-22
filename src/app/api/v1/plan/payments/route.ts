@@ -1,4 +1,10 @@
+import { after } from "next/server";
 import { route } from "@/server/api";
-import { planPayment, sendPlanPayment } from "@/server/services/plan";
+import { emailAboutPayment, planPayment, sendPlanPayment } from "@/server/services/plan";
 
-export const POST = route({ body: planPayment }, ({ context, body }) => sendPlanPayment(context, body));
+export const POST = route({ body: planPayment }, async ({ context, body }) => {
+  const sent = await sendPlanPayment(context, body);
+  // After the answer, so a mail problem never loses a payment.
+  after(() => emailAboutPayment(context, body));
+  return sent;
+});

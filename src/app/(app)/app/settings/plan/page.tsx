@@ -1,10 +1,13 @@
+import { ShieldCheckIcon } from "@phosphor-icons/react/ssr";
 import { getTranslations } from "next-intl/server";
+import { HelpLink } from "@/components/help-link";
 import { Badge, Panel } from "@/components/ui/layout";
 import { Money } from "@/components/ui/money";
 import { When } from "@/components/ui/when";
 import { pageContext } from "@/server/page";
 import { getPlatformSettings, listPlanPayments } from "@/server/services/plan";
 import { daysUntil } from "@/shared/dates";
+import { formatMoney } from "@/shared/money";
 import { PlanPicker } from "./plan-picker";
 
 const planNames = { basic: "planBasic", mid: "planMid", pro: "planPro" } as const;
@@ -13,6 +16,7 @@ export default async function PlanPage() {
   const context = await pageContext("billing.manage");
   const t = await getTranslations("Settings");
   const [platform, payments] = await Promise.all([getPlatformSettings(), listPlanPayments(context)]);
+  const waiting = payments.find((payment) => payment.accepted === null);
   const end = <When at={context.planEndsAt} />;
 
   return (
@@ -28,6 +32,17 @@ export default async function PlanPage() {
           <p className="text-soft">{end}</p>
         </div>
       </Panel>
+
+      {waiting && (
+        <Panel className="flex gap-4 p-5">
+          <ShieldCheckIcon size={30} className="shrink-0 text-paid" />
+          <div>
+            <h2 className="text-lg font-semibold">{t("checkingTitle")}</h2>
+            <p className="text-soft">{t("checkingText", { amount: formatMoney(waiting.amount) })}</p>
+            <HelpLink className="mt-1 font-semibold text-ink!" />
+          </div>
+        </Panel>
+      )}
 
       <PlanPicker current={context.planKind === "trial" ? null : context.plan} platform={platform} />
 

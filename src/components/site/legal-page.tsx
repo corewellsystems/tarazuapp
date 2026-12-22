@@ -1,4 +1,5 @@
 import { useLocale } from "next-intl";
+import { HelpLink } from "@/components/help-link";
 import { When } from "@/components/ui/when";
 import { legalUpdated, privacy, terms } from "@/messages/legal";
 import { SiteFrame } from "./site-frame";
@@ -24,6 +25,7 @@ export function LegalPage({ page }: { page: "terms" | "privacy" }) {
             </li>
           ))}
         </ol>
+        <HelpLink className="mt-8 font-semibold text-ink!" />
       </main>
     </SiteFrame>
   );

@@ -1,3 +1,4 @@
+import { ShieldCheckIcon } from "@phosphor-icons/react/ssr";
 import { useLocale, useTranslations } from "next-intl";
 import { Receipt } from "@/components/receipt/receipt";
 import type { ReceiptData } from "@/components/receipt/receipt-data";
@@ -9,6 +10,7 @@ import type { Locale } from "@/i18n/locales";
 import { trialDays } from "@/shared/plans";
 import { LiveBill } from "./live-bill";
 import { Plans } from "./plans";
+import { Safety } from "./safety";
 import { SiteFrame } from "./site-frame";
 import { questionNumbers, StructuredData } from "./structured-data";
 
@@ -38,6 +40,8 @@ export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
         <Steps />
         <Features />
         <BothLanguages />
+
+        <Safety />
 
         <section id="price" className={`${wide} scroll-mt-20 py-16 lg:py-24`}>
           <h2 className={heading}>{t("priceTitle")}</h2>
@@ -76,6 +80,12 @@ function Start({ whatsapp, onBrass = false }: { whatsapp: string | null; onBrass
         )}
       </div>
       <p className={`mt-3 ${onBrass ? "" : "text-soft"}`}>{t("noCard", { days: trialDays })}</p>
+      {!onBrass && (
+        <a href="#safety" className="mt-1 inline-flex min-h-11 items-center gap-2 text-paid underline-offset-4 hover:underline">
+          <ShieldCheckIcon size={22} className="shrink-0" />
+          {t("safeLine")}
+        </a>
+      )}
     </>
   );
 }

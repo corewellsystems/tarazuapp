@@ -17,6 +17,7 @@ import { receipt, sale } from "./sale";
 import { settings } from "./settings";
 import { assets, delivery, payroll } from "./staff";
 import { shopfront, store } from "./store";
+import { trust } from "./trust";
 
 /** Every text has both languages side by side, so neither can be forgotten. */
 export type Texts = Record<string, readonly [en: string, ur: string]>;
@@ -51,6 +52,7 @@ const areas = {
   Shopfront: shopfront,
   Store: store,
   Transfer: transfer,
+  Trust: trust,
 } satisfies Record<string, Texts>;
 
 export type Area = keyof typeof areas;

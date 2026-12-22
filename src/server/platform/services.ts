@@ -4,7 +4,9 @@ import { uuidv7 } from "uuidv7";
 import { z } from "zod";
 import { plans, type Plan } from "@/shared/plans";
 import { businesses, platformSettings, subscriptionPayments, subscriptions } from "../db/schema";
+import { planOnEmail, paymentRefusedEmail } from "../emails";
 import { AppError } from "../errors";
+import { sendMail } from "../mail";
 import { platformDb } from "./context";
 
 export type BusinessRow = {
@@ -110,6 +112,25 @@ export async function decidePayment(adminId: string, paymentId: string, input: z
       select ${uuidv7()}, ${payment.businessId}, ${payment.plan}, 'paid', t.at, t.at + make_interval(months => ${payment.months}), ${payment.id}
       from (select coalesce(${starts}, now()) as at) t`);
   });
+}
+
+/** Tells the shop's owner what we decided. */
+export async function emailDecision(paymentId: string): Promise<void> {
+  const { rows } = await platformDb().execute(sql`
+    select b.name as business, p.plan, p.months, p.amount::int, p.reference, p.accepted, p.reason, u.email,
+      s.starts_at as "startsAt", s.ends_at as "endsAt"
+    from subscription_payments p
+    join businesses b on b.id = p.business_id
+    join memberships o on o.business_id = b.id and o.role = 'owner'
+    join auth.users u on u.id = o.user_id
+    left join subscriptions s on s.payment_id = p.id
+    where p.id = ${paymentId} limit 1`);
+  const payment = rows[0] as
+    | { business: string; plan: Plan; months: number; amount: number; reference: string | null; accepted: boolean; reason: string | null; email: string; startsAt: string | null; endsAt: string | null }
+    | undefined;
+  if (!payment) return;
+  const { startsAt, endsAt } = payment;
+  await sendMail(payment.email, payment.accepted && startsAt && endsAt ? planOnEmail(payment, new Date(startsAt), new Date(endsAt)) : paymentRefusedEmail(payment, payment.reason));
 }
 
 export const giftInput = z.object({ plan: z.enum(plans), days: z.int().min(1).max(400) });

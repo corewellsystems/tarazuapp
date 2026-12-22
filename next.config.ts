@@ -35,6 +35,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Our own page for wrong addresses. The app has several root layouts, so this is the only way.
+  experimental: { globalNotFound: true },
   headers: async () => [
     { source: "/:path*", headers: securityHeaders },
     // The offline helper must never be an old copy.

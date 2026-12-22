@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import { CheckIcon, CopyIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { renderSVG } from "uqr";
@@ -99,6 +99,10 @@ export function PlanPicker({ current, platform }: { current: Plan | null; platfo
               {platform.easypaisa && <PayTo name="Easypaisa" value={platform.easypaisa} canCopy />}
               {platform.jazzcash && <PayTo name="JazzCash" value={platform.jazzcash} canCopy />}
             </dl>
+            <p className="mt-3 flex gap-2.5 rounded-xl bg-paid-tint px-4 py-2.5 text-sm text-paid">
+              <ShieldCheckIcon size={20} className="mt-0.5 shrink-0" />
+              {t("payOnlyHere", { name: platform.bankTitle })}
+            </p>
             {platform.bankQr && (
               <figure className="mt-4 text-center">
                 <div className="mx-auto w-52" dangerouslySetInnerHTML={{ __html: renderSVG(platform.bankQr, { ecc: "M" }) }} />

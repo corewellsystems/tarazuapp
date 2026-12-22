@@ -230,8 +230,8 @@ This is a starting point, not a cost calculation. Ammar decides.
 ### Paying for the plan (version 1)
 
 1. The owner picks a plan and sees the bank details with a QR code (Easypaisa and JazzCash too, if they are set).
-2. They upload the payment screenshot inside the app.
-3. Corewell approves it in the admin panel and the plan starts at once.
+2. They upload the payment screenshot inside the app. Corewell gets an email, at the address set in the admin panel (at most 3 a day from one shop). The shop gets one too, saying that we are checking it.
+3. Corewell approves it in the admin panel and the plan starts at once. The owner is told by email, also when a payment is refused.
 
 An online payment gateway can be added later without changing this design.
 

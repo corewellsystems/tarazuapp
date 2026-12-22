@@ -1,0 +1,119 @@
+import "server-only";
+import { siteUrl } from "@/lib/site";
+import { settings } from "@/messages/settings";
+import { writeDate } from "@/shared/dates";
+import { formatMoney } from "@/shared/money";
+import type { Plan } from "@/shared/plans";
+import type { Email } from "./email-layout";
+
+/** Every email Tarazu sends, in English and Urdu together because we do not know which one the reader prefers. */
+
+const planNames = { basic: settings.planBasic, mid: settings.planMid, pro: settings.planPro };
+const neverAsk = "We never ask for your password or your code, by email, phone or WhatsApp.";
+const planPage = `${siteUrl}/app/settings/plan`;
+
+type CodeReason = "email-verification" | "forget-password" | "sign-in" | "change-email";
+const codeTitles: Record<CodeReason, string> = {
+  "email-verification": "Confirm your email",
+  "forget-password": "Reset your password",
+  "sign-in": "Your sign-in code",
+  "change-email": "Confirm your new email",
+};
+
+export function codeEmail(code: string, reason: CodeReason): Email {
+  return {
+    subject: `${code} is your Tarazu code`,
+    title: codeTitles[reason],
+    lines: ["Type this code on the Tarazu page. It works for 10 minutes."],
+    code,
+    urdu: { title: "آپ کا ترازو کوڈ", lines: ["اوپر والا کوڈ ترازو کے صفحے پر لکھیں۔ یہ 10 منٹ تک چلے گا۔ یہ کوڈ کسی کو نہ بتائیں۔"] },
+    safety: `Did not ask for this? Ignore this email and nothing will change. ${neverAsk}`,
+  };
+}
+
+/** For someone who signs up again with an email that already works. */
+export function alreadyJoinedEmail(): Email {
+  return {
+    subject: "You already have a Tarazu account",
+    title: "You already have an account",
+    lines: ["Someone, probably you, tried to sign up with this email. It already has an account, so just sign in.", "If you forgot the password, choose “Forgot password?” on that page."],
+    button: { label: "Sign in", href: `${siteUrl}/login` },
+    urdu: { title: "آپ کا اکاؤنٹ پہلے سے ہے", lines: ["اس ای میل کا اکاؤنٹ پہلے سے بنا ہوا ہے، اس لیے بس لاگ ان کریں۔ پاس ورڈ یاد نہ ہو تو اسی صفحے سے نیا بنا لیں۔"] },
+    safety: `If it was not you, nothing has changed. ${neverAsk}`,
+  };
+}
+
+export function passwordChangedEmail(): Email {
+  return {
+    subject: "Your Tarazu password was changed",
+    title: "Your password was changed",
+    lines: [`This happened on ${writeDate(new Date(), "en", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true })}, Pakistan time.`, "If it was you, there is nothing to do."],
+    button: { label: "It was not me", href: `${siteUrl}/forgot` },
+    urdu: { title: "آپ کا پاس ورڈ بدل گیا ہے", lines: ["اگر یہ آپ نے بدلا ہے تو کچھ کرنے کی ضرورت نہیں۔ اگر آپ نے نہیں بدلا تو اوپر والے بٹن سے فوراً نیا پاس ورڈ بنائیں۔"] },
+    safety: neverAsk,
+  };
+}
+
+type Payment = { business: string; plan: Plan; months: number; amount: number; reference: string | null };
+
+const paymentFacts = (payment: Payment): [string, string][] => [
+  ["Shop", payment.business],
+  ["Plan", `${planNames[payment.plan][0]}, ${payment.months === 12 ? "1 year" : "1 month"}`],
+  ["Amount", formatMoney(payment.amount)],
+  ["Transaction ID", payment.reference ?? "Not given"],
+];
+
+/** To the shop, as soon as it sends a payment screenshot. */
+export function paymentReceivedEmail(payment: Payment): Email {
+  return {
+    subject: `We got your payment screenshot: ${formatMoney(payment.amount)}`,
+    title: "We are checking your payment",
+    lines: ["Thank you. Your payment screenshot has reached us. We will match it with our bank account and then turn your plan on. We will email you as soon as it is done.", "Want to ask something? Message or call us on the WhatsApp number below."],
+    facts: paymentFacts(payment),
+    button: { label: "See your payment", href: planPage },
+    urdu: {
+      title: "ہم آپ کی ادائیگی دیکھ رہے ہیں",
+      lines: ["شکریہ۔ آپ کی ادائیگی کا اسکرین شاٹ ہمیں مل گیا ہے۔ بینک سے ملا کر ہم آپ کا پلان چالو کر دیں گے اور آپ کو ای میل کریں گے۔", "کوئی بات پوچھنی ہو تو نیچے دیے گئے واٹس ایپ نمبر پر میسج یا کال کریں۔"],
+    },
+    safety: "You do not need to pay again while we check. Your shop’s data is safe.",
+  };
+}
+
+/** To the shop, when we have found the money in the bank. */
+export function planOnEmail(payment: Payment, startsAt: Date, endsAt: Date): Email {
+  const plan = planNames[payment.plan];
+  return {
+    subject: `Payment accepted: your ${plan[0]} plan`,
+    title: "Payment accepted. Thank you!",
+    lines: [startsAt > new Date() ? `Your ${plan[0]} plan starts by itself when your current days end, so you lose nothing.` : `Your ${plan[0]} plan is on.`],
+    facts: [...paymentFacts(payment), ["Starts", writeDate(startsAt, "en")], ["Ends", writeDate(endsAt, "en")]],
+    button: { label: "Open my shop", href: `${siteUrl}/app` },
+    urdu: { title: "ادائیگی منظور ہو گئی، شکریہ", lines: [`آپ کا ${plan[1]} پلان ${writeDate(startsAt, "ur")} سے ${writeDate(endsAt, "ur")} تک ہے۔`] },
+    safety: "Keep this email as proof of your payment.",
+  };
+}
+
+/** To the shop, when we could not accept a payment. */
+export function paymentRefusedEmail(payment: Payment, reason: string | null): Email {
+  return {
+    subject: "We could not accept your payment",
+    title: "We could not accept your payment",
+    lines: ["We checked this payment and could not accept it. If you did send the money, message us on WhatsApp with your bank’s receipt and we will look again."],
+    facts: [...paymentFacts(payment), ...(reason ? ([["Reason", reason]] as [string, string][]) : [])],
+    button: { label: "Send it again", href: planPage },
+    urdu: { title: "ادائیگی منظور نہیں ہو سکی", lines: ["ہم نے یہ ادائیگی دیکھی لیکن منظور نہیں کر سکے۔ اگر آپ نے رقم بھیجی ہے تو بینک کی رسید واٹس ایپ پر بھیجیں، ہم دوبارہ دیکھیں گے۔"] },
+    safety: "Your shop’s data is safe. You can always see, print and export it.",
+  };
+}
+
+/** To us, so that a payment does not wait in the admin panel unseen. */
+export function paymentAlertEmail(payment: Payment, sender: { name: string; email: string; phone: string }): Email {
+  return {
+    subject: `Payment to check: ${formatMoney(payment.amount)} from ${payment.business}`,
+    title: "A shop sent a payment",
+    lines: ["Look for this amount in the bank app first. Then accept or refuse it in the admin panel."],
+    facts: [...paymentFacts(payment), ["Sent by", sender.name], ["Email", sender.email], ["Shop phone", sender.phone]],
+    button: { label: "Open the admin panel", href: `${siteUrl}/admin/payments` },
+    safety: "A screenshot is not proof. Only your bank app shows whether the money came.",
+  };
+}

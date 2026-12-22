@@ -3,10 +3,11 @@ import { uuidv7 } from "uuidv7";
 import { loadContext } from "@/server/auth/context";
 import { db, poolFor } from "@/server/db/client";
 import { user } from "@/server/db/schema";
-import { decidePayment, giveDays, listBusinesses, listPayments, setSuspended, settingsInput } from "@/server/platform/services";
+import { decidePayment, emailDecision, giveDays, listBusinesses, listPayments, setSuspended, settingsInput } from "@/server/platform/services";
 import { addBranch, createBusiness } from "@/server/services/business";
 import { getCatalog } from "@/server/services/items";
-import { sendPlanPayment } from "@/server/services/plan";
+import { readTestInbox } from "@/server/mail";
+import { emailAboutPayment, getPlatformSettings, sendPlanPayment } from "@/server/services/plan";
 import { addStaff } from "@/server/services/staff";
 import { daysUntil } from "@/shared/dates";
 import { openTestShop, removeTestShop, type TestShop } from "./shop";
@@ -65,6 +66,15 @@ describe("the life of a plan", () => {
     expect([context.plan, context.planKind, daysUntil(context.planEndsAt), context.isReadOnly]).toEqual(["pro", "trial", 14, false]);
   });
 
+  test("the shop and we both get an email about a payment, and shops never see that address", async () => {
+    const reference = uuidv7();
+    await emailAboutPayment(await reload(), { plan: "mid", period: "year", method: "bank", reference, proofKey: "x" });
+    const mails = (await readTestInbox()).filter((one) => one.text.includes(reference));
+    expect(mails.find((one) => one.to === shop.owner.email)?.text).toContain("wa.me");
+    expect(mails.find((one) => one.to !== shop.owner.email)?.text).toContain("/admin/payments");
+    expect(await getPlatformSettings()).not.toHaveProperty("email");
+  });
+
   test("a payment during the trial keeps the days that are left", async () => {
     await passDays(4);
     await pay("basic");
@@ -90,6 +100,15 @@ describe("the life of a plan", () => {
     expect((await reload()).plan).toBe("pro");
     await expect(decidePayment("admin", id, { accepted: true, reason: null })).rejects.toEqual(code("already_cancelled"));
     expect((await listPayments()).filter((payment) => payment.business === "Testing Shop").length).toBeGreaterThanOrEqual(3);
+  });
+
+  test("the owner hears what we decided, with the reason", async () => {
+    await emailDecision(await pay("mid", false));
+    const [refused] = await readTestInbox();
+    expect([refused?.to, refused?.text.includes("Not received")]).toEqual([shop.owner.email, true]);
+    await emailDecision(await pay("pro"));
+    const [accepted] = await readTestInbox();
+    expect([accepted?.to, accepted?.subject]).toEqual([shop.owner.email, "Payment accepted: your Pro plan"]);
   });
 
   test("a payment proof from another shop is refused", async () => {

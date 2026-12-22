@@ -5,7 +5,7 @@ import "../globals.css";
 export default function Layout({ children }: LayoutProps<"/">) {
   setRequestLocale("en");
   return (
-    <RootShell locale="en" areas={["Bill", "Common", "Home", "Nav", "Settings"]}>
+    <RootShell locale="en" areas={["Bill", "Common", "Home", "Nav", "Settings", "Trust"]}>
       {children}
     </RootShell>
   );

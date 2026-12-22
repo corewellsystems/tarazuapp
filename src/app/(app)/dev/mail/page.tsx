@@ -18,7 +18,7 @@ export default async function TestInboxPage() {
               To {mail.to}, {new Date(mail.sentAt).toLocaleTimeString("en-PK", { timeZone: "Asia/Karachi" })}
             </p>
             <p className="font-semibold">{mail.subject}</p>
-            <p className="mt-2 whitespace-pre-line">{mail.text}</p>
+            <iframe title={mail.subject} srcDoc={mail.html} sandbox="" className="mt-3 h-160 w-full rounded-xl border border-line" />
           </li>
         ))}
       </ul>

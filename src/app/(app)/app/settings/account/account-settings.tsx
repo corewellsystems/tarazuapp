@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCircleIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -39,6 +40,16 @@ export function AccountSettings({ user, hasTwoFactor, devices }: AccountSettings
           </div>
         </div>
       </Panel>
+
+      {!isStaff && (
+        <Panel title={t("safety")} className="max-w-2xl">
+          <ul className="space-y-2.5 p-5">
+            <SafetyPoint>{t("safeEmail")}</SafetyPoint>
+            <SafetyPoint>{t("safePassword")}</SafetyPoint>
+            <SafetyPoint isMissing={!hasTwoFactor}>{t(hasTwoFactor ? "twoFactorOn" : "safeTwoFactorOff")}</SafetyPoint>
+          </ul>
+        </Panel>
+      )}
 
       {!isStaff && <TwoFactor isOn={hasTwoFactor} />}
 
@@ -102,5 +113,15 @@ function ChangePassword() {
         </AuthForm>
       </Dialog>
     </>
+  );
+}
+
+function SafetyPoint({ isMissing = false, children }: { isMissing?: boolean; children: React.ReactNode }) {
+  const Icon = isMissing ? WarningCircleIcon : CheckCircleIcon;
+  return (
+    <li className="flex gap-2.5">
+      <Icon size={22} weight="fill" className={`mt-0.5 shrink-0 ${isMissing ? "text-brass-deep" : "text-paid"}`} />
+      {children}
+    </li>
   );
 }

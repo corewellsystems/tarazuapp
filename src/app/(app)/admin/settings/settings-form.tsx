@@ -16,7 +16,7 @@ export function PlatformSettingsForm({ saved }: { saved: Record<string, unknown>
       onSaved={() => toast(tCommon("saved"))}
       fields={[
         { name: "whatsapp", label: t("whatsapp"), kind: "code", required: true, half: true },
-        { name: "email", label: t("email"), kind: "email", required: true, half: true },
+        { name: "email", label: t("email"), hint: t("emailHint"), kind: "email", required: true, half: true },
         { name: "bankName", label: t("bankName"), required: true, half: true },
         { name: "bankTitle", label: t("bankTitle"), required: true, half: true },
         { name: "bankAccount", label: t("bankAccount"), kind: "code", required: true, half: true },
