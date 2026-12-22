@@ -1,0 +1,16 @@
+# Never leaves this PC: secrets, notes, and what the site does not need to build.
+.env*
+*credential*.txt
+.mail
+.claude
+.neon
+.next
+node_modules
+/docs
+/tests
+/scripts
+/drizzle
+/drizzle.config.ts
+/vitest.config.ts
+*.md
+*.tsbuildinfo

@@ -1,0 +1,20 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.neon
+
+# Passwords kept as plain text files
+*credential*.txt
+
+# The demo logins, with their password
+docs/DEMO.md
+
+# Test emails and other local files
+.mail/
+
+# One person's own tool settings, and Vercel's link to its project
+.claude/settings.local.json
+.vercel/

@@ -1,0 +1,28 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { RecordForm } from "@/components/ui/record-form";
+import { useToast } from "@/components/ui/toast";
+
+export function PlatformSettingsForm({ saved }: { saved: Record<string, unknown> }) {
+  const t = useTranslations("Platform");
+  const tCommon = useTranslations("Common");
+  const toast = useToast();
+  return (
+    <RecordForm
+      method="PATCH"
+      path="/api/platform/settings"
+      initial={saved}
+      onSaved={() => toast(tCommon("saved"))}
+      fields={[
+        { name: "whatsapp", label: t("whatsapp"), kind: "code", required: true, half: true },
+        { name: "email", label: t("email"), kind: "email", required: true, half: true },
+        { name: "bankName", label: t("bankName"), required: true, half: true },
+        { name: "bankTitle", label: t("bankTitle"), required: true, half: true },
+        { name: "bankAccount", label: t("bankAccount"), kind: "code", required: true },
+        { name: "easypaisa", label: "Easypaisa", kind: "code", required: true, half: true },
+        { name: "jazzcash", label: "JazzCash", kind: "code", required: true, half: true },
+      ]}
+    />
+  );
+}

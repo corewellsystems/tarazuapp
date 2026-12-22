@@ -1,0 +1,30 @@
+import type { Texts } from ".";
+
+/** The permission "sales.create" is written here as sales_create. */
+export const permissions = {
+  sales_create: ["Make bills", "بل بنانا"],
+  sales_discount: ["Give discounts", "رعایت دینا"],
+  sales_view: ["See bills", "بل دیکھنا"],
+  sales_return: ["Take returns", "واپسی لینا"],
+  sales_cancel: ["Cancel and correct bills", "بل منسوخ اور درست کرنا"],
+  items_view: ["See items and stock", "اشیاء اور اسٹاک دیکھنا"],
+  items_edit: ["Add and change items", "اشیاء شامل اور تبدیل کرنا"],
+  stock_adjust: ["Correct stock", "اسٹاک درست کرنا"],
+  stock_transfer: ["Move stock between branches", "برانچوں میں مال بھیجنا"],
+  purchases_manage: ["Enter purchases", "خریداری لکھنا"],
+  parties_view: ["See khata", "کھاتہ دیکھنا"],
+  parties_edit: ["Add and change customers and suppliers", "گاہک اور سپلائر شامل اور تبدیل کرنا"],
+  khata_settle: ["Receive and give khata payments", "کھاتے کی رقم لینا اور دینا"],
+  expenses_manage: ["Enter expenses and see cash", "خرچہ لکھنا اور کیش دیکھنا"],
+  reports_view: ["See reports", "رپورٹس دیکھنا"],
+  cost_view: ["See cost and profit", "لاگت اور منافع دیکھنا"],
+  staff_manage: ["Manage staff logins", "عملے کے لاگ ان"],
+  settings_manage: ["Change shop settings", "دکان کی سیٹنگز بدلنا"],
+  billing_manage: ["Manage the plan", "پلان سنبھالنا"],
+  accounts_manage: ["Full accounts", "مکمل اکاؤنٹس"],
+  payroll_manage: ["Staff and salaries", "عملہ اور تنخواہ"],
+  distribution_manage: ["Bookings and delivery", "بکنگ اور ڈیلیوری"],
+  assets_manage: ["Shop assets", "دکان کے اثاثے"],
+  store_manage: ["Online store and orders", "آن لائن اسٹور اور آرڈر"],
+  activity_view: ["See the activity log", "سرگرمی کا ریکارڈ دیکھنا"],
+} satisfies Texts;

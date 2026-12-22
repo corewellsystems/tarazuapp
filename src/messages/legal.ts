@@ -1,0 +1,79 @@
+/**
+ * Terms and privacy, in both languages. Written to match what the system really
+ * does. A lawyer should read them before launch.
+ */
+type Section = { title: string; text: string };
+type Document = { title: string; updated: string; sections: Section[] };
+type Both = { en: Document; ur: Document };
+
+export const legalUpdated = "2026-12-20";
+
+export const terms: Both = {
+  en: {
+    title: "Terms of use",
+    updated: "Last changed",
+    sections: [
+      { title: "Who we are", text: "Tarazu is a product of Corewell Systems. These terms are between you, the owner of a shop account, and Corewell Systems." },
+      { title: "Your account", text: "Give correct details when you sign up. Keep your password private. You are responsible for what people do with the logins you give them." },
+      { title: "Free trial", text: "A new shop can use every feature free for 14 days. One trial is given to each shop. No card is needed." },
+      { title: "Plans and payment", text: "You pay for a plan by bank transfer, Easypaisa or JazzCash, for a month or a year in advance. Your plan starts after we check the payment. Prices are shown on our website. We will tell you before a price changes, and the new price starts with your next payment." },
+      { title: "When a plan ends", text: "You can still open, print and export your data, but you cannot add new entries until you renew. We do not delete your data because a plan ended." },
+      { title: "Your data is yours", text: "The items, bills, customers and other records you enter belong to you. You can export them at any time. We use them only to run the service for you." },
+      { title: "Fair use", text: "Do not use Tarazu for anything against the law, do not try to open another shop’s data, and do not try to break or overload the service. We may stop an account that does." },
+      { title: "Your records and taxes", text: "Tarazu works out totals from what you enter. Check important figures yourself. You are responsible for your tax returns and for following the law." },
+      { title: "The service", text: "We work to keep Tarazu running, but we cannot promise it will never stop. Our responsibility to you is limited to the amount you paid us in the last 12 months, as far as the law allows." },
+      { title: "Law", text: "The laws of Pakistan apply to these terms." },
+    ],
+  },
+  ur: {
+    title: "استعمال کی شرائط",
+    updated: "آخری تبدیلی",
+    sections: [
+      { title: "ہم کون ہیں", text: "ترازو Corewell Systems کا پروڈکٹ ہے۔ یہ شرائط آپ، یعنی دکان کے اکاؤنٹ کے مالک، اور Corewell Systems کے درمیان ہیں۔" },
+      { title: "آپ کا اکاؤنٹ", text: "سائن اپ کرتے وقت درست معلومات دیں۔ اپنا پاس ورڈ کسی کو نہ بتائیں۔ جن لوگوں کو آپ لاگ ان دیتے ہیں، ان کے کام کی ذمہ داری آپ کی ہے۔" },
+      { title: "مفت ٹرائل", text: "نئی دکان 14 دن تک ہر چیز مفت استعمال کر سکتی ہے۔ ہر دکان کو ایک ٹرائل ملتا ہے۔ کارڈ کی ضرورت نہیں۔" },
+      { title: "پلان اور ادائیگی", text: "پلان کی ادائیگی بینک، ایزی پیسہ یا جاز کیش سے ایک مہینے یا ایک سال کی پیشگی ہوتی ہے۔ ادائیگی دیکھنے کے بعد پلان شروع ہوتا ہے۔ قیمتیں ہماری ویب سائٹ پر ہیں۔ قیمت بدلنے سے پہلے ہم آپ کو بتائیں گے، اور نئی قیمت اگلی ادائیگی سے لاگو ہوگی۔" },
+      { title: "پلان ختم ہونے پر", text: "آپ اپنا ڈیٹا دیکھ، پرنٹ اور نکال سکتے ہیں، لیکن پلان جاری کرنے تک نئی انٹری نہیں کر سکتے۔ پلان ختم ہونے کی وجہ سے ہم آپ کا ڈیٹا حذف نہیں کرتے۔" },
+      { title: "آپ کا ڈیٹا آپ کا ہے", text: "جو اشیاء، بل، گاہک اور ریکارڈ آپ لکھتے ہیں وہ آپ کے ہیں۔ آپ انہیں کبھی بھی نکال سکتے ہیں۔ ہم انہیں صرف آپ کو سروس دینے کے لیے استعمال کرتے ہیں۔" },
+      { title: "درست استعمال", text: "ترازو کو کسی غیر قانونی کام کے لیے استعمال نہ کریں، دوسری دکان کا ڈیٹا کھولنے کی کوشش نہ کریں، اور سروس کو خراب کرنے کی کوشش نہ کریں۔ ایسا کرنے والا اکاؤنٹ ہم روک سکتے ہیں۔" },
+      { title: "آپ کا حساب اور ٹیکس", text: "ترازو آپ کی لکھی ہوئی معلومات سے حساب لگاتا ہے۔ اہم رقمیں خود بھی دیکھ لیں۔ ٹیکس ریٹرن اور قانون کی پابندی آپ کی ذمہ داری ہے۔" },
+      { title: "سروس", text: "ہم کوشش کرتے ہیں کہ ترازو ہر وقت چلتا رہے، لیکن یہ وعدہ نہیں کر سکتے کہ یہ کبھی نہیں رکے گا۔ قانون کے مطابق ہماری ذمہ داری اس رقم تک محدود ہے جو آپ نے پچھلے 12 مہینوں میں ہمیں دی۔" },
+      { title: "قانون", text: "ان شرائط پر پاکستان کا قانون لاگو ہوتا ہے۔" },
+    ],
+  },
+};
+
+export const privacy: Both = {
+  en: {
+    title: "Privacy policy",
+    updated: "Last changed",
+    sections: [
+      { title: "What we keep", text: "Your name, email and password (scrambled, so we cannot read it). Your shop’s name, mobile number, city and address. What you enter in the system, such as items, bills, customers and payments. The device and internet address you sign in from, for your safety." },
+      { title: "Why", text: "To run the system for you, to keep your account safe, to check plan payments, and to help you when you ask." },
+      { title: "Who can see it", text: "You, and the people you give a login to. Our admin panel shows your shop’s name, contact, plan and plan payments. It cannot open your sales, stock or khata." },
+      { title: "We do not sell data", text: "We never sell your data or your customers’ data, and we do not use it for advertising." },
+      { title: "Companies that help us", text: "Our database and file storage are run by Neon, on servers in Singapore. Cloudflare checks that a sign-up is made by a person. New passwords are checked against a list of stolen passwords without sending the password itself." },
+      { title: "WhatsApp", text: "When you send a bill or reminder on WhatsApp, WhatsApp opens on your device with the message ready. We do not send it ourselves." },
+      { title: "Cookies", text: "We use only the cookies the system needs: to keep you signed in, and to remember your language, branch and counter." },
+      { title: "On your device", text: "The sale screen keeps your item list and unsent bills on your device so that it works without internet. Signing out on a shared device is your responsibility." },
+      { title: "Your choices", text: "You can see, change and export your data at any time. To delete your account and its data, email us from the owner’s address." },
+      { title: "Your customers", text: "You decide which customers’ names and numbers to save. Keep only what your shop needs." },
+    ],
+  },
+  ur: {
+    title: "پرائیویسی پالیسی",
+    updated: "آخری تبدیلی",
+    sections: [
+      { title: "ہم کیا رکھتے ہیں", text: "آپ کا نام، ای میل اور پاس ورڈ (ایسی شکل میں جسے ہم بھی نہیں پڑھ سکتے)۔ دکان کا نام، موبائل نمبر، شہر اور پتہ۔ جو کچھ آپ سسٹم میں لکھتے ہیں، جیسے اشیاء، بل، گاہک اور ادائیگیاں۔ آپ کی حفاظت کے لیے وہ ڈیوائس اور انٹرنیٹ پتہ جہاں سے آپ لاگ ان کرتے ہیں۔" },
+      { title: "کیوں", text: "تاکہ سسٹم چلے، آپ کا اکاؤنٹ محفوظ رہے، پلان کی ادائیگی دیکھی جا سکے، اور آپ کے کہنے پر مدد ہو سکے۔" },
+      { title: "کون دیکھ سکتا ہے", text: "آپ، اور وہ لوگ جنہیں آپ لاگ ان دیں۔ ہمارے ایڈمن میں دکان کا نام، رابطہ، پلان اور پلان کی ادائیگیاں نظر آتی ہیں۔ وہاں سے آپ کی فروخت، اسٹاک یا کھاتہ نہیں کھل سکتا۔" },
+      { title: "ہم ڈیٹا نہیں بیچتے", text: "ہم آپ کا یا آپ کے گاہکوں کا ڈیٹا کبھی نہیں بیچتے، اور نہ اسے اشتہاروں کے لیے استعمال کرتے ہیں۔" },
+      { title: "ہماری مدد کرنے والی کمپنیاں", text: "ہمارا ڈیٹابیس اور فائلیں Neon کے پاس سنگاپور کے سرور پر ہیں۔ Cloudflare یہ دیکھتا ہے کہ سائن اپ کوئی انسان کر رہا ہے۔ نئے پاس ورڈ کو چوری شدہ پاس ورڈز کی فہرست سے ملایا جاتا ہے، لیکن پاس ورڈ خود کہیں نہیں بھیجا جاتا۔" },
+      { title: "واٹس ایپ", text: "جب آپ واٹس ایپ پر بل یا یاد دہانی بھیجتے ہیں تو آپ کی ڈیوائس پر واٹس ایپ تیار پیغام کے ساتھ کھلتا ہے۔ ہم خود کوئی پیغام نہیں بھیجتے۔" },
+      { title: "کوکیز", text: "ہم صرف ضروری کوکیز استعمال کرتے ہیں: آپ کو لاگ ان رکھنے اور آپ کی زبان، برانچ اور کاؤنٹر یاد رکھنے کے لیے۔" },
+      { title: "آپ کی ڈیوائس پر", text: "فروخت والی اسکرین آپ کی اشیاء کی لسٹ اور نہ بھیجے گئے بل ڈیوائس پر رکھتی ہے تاکہ انٹرنیٹ کے بغیر بھی چلے۔ مشترکہ ڈیوائس پر لاگ آؤٹ کرنا آپ کی ذمہ داری ہے۔" },
+      { title: "آپ کے اختیار", text: "آپ کبھی بھی اپنا ڈیٹا دیکھ، بدل اور نکال سکتے ہیں۔ اکاؤنٹ اور اس کا ڈیٹا حذف کروانے کے لیے مالک کی ای میل سے ہمیں لکھیں۔" },
+      { title: "آپ کے گاہک", text: "کن گاہکوں کے نام اور نمبر رکھنے ہیں، یہ آپ طے کرتے ہیں۔ صرف وہی رکھیں جو دکان کے لیے ضروری ہو۔" },
+    ],
+  },
+};

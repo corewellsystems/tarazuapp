@@ -1,0 +1,12 @@
+import { setRequestLocale } from "next-intl/server";
+import { RootShell } from "@/components/root-shell";
+import "../globals.css";
+
+export default function Layout({ children }: LayoutProps<"/">) {
+  setRequestLocale("ur");
+  return (
+    <RootShell locale="ur" areas={["Bill", "Common", "Home", "Nav", "Settings"]}>
+      {children}
+    </RootShell>
+  );
+}
