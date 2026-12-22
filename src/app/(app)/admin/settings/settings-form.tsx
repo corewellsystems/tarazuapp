@@ -19,9 +19,11 @@ export function PlatformSettingsForm({ saved }: { saved: Record<string, unknown>
         { name: "email", label: t("email"), kind: "email", required: true, half: true },
         { name: "bankName", label: t("bankName"), required: true, half: true },
         { name: "bankTitle", label: t("bankTitle"), required: true, half: true },
-        { name: "bankAccount", label: t("bankAccount"), kind: "code", required: true },
-        { name: "easypaisa", label: "Easypaisa", kind: "code", required: true, half: true },
-        { name: "jazzcash", label: "JazzCash", kind: "code", required: true, half: true },
+        { name: "bankAccount", label: t("bankAccount"), kind: "code", required: true, half: true },
+        { name: "bankIban", label: "IBAN", kind: "code", half: true },
+        { name: "bankQr", label: t("bankQr"), hint: t("bankQrHint"), kind: "code" },
+        { name: "easypaisa", label: "Easypaisa", kind: "code", half: true },
+        { name: "jazzcash", label: "JazzCash", kind: "code", half: true },
       ]}
     />
   );

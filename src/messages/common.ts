@@ -49,6 +49,7 @@ export const common = {
   upgrade: ["Upgrade", "پلان بڑھائیں"],
   comingSoon: ["Coming soon", "جلد آ رہا ہے"],
   signOut: ["Sign out", "لاگ آؤٹ"],
+  help: ["Help on WhatsApp", "واٹس ایپ پر مدد"],
   menu: ["Menu", "مینو"],
   nothingFound: ["Nothing found.", "کچھ نہیں ملا۔"],
   showMore: ["Show more", "مزید دکھائیں"],

@@ -1,8 +1,9 @@
 "use client";
 
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { renderSVG } from "uqr";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Panel } from "@/components/ui/layout";
@@ -15,7 +16,15 @@ import { planDetails, plans, type Feature, type Plan } from "@/shared/plans";
 const planNames = { basic: "planBasic", mid: "planMid", pro: "planPro" } as const;
 type Period = "month" | "year";
 
-type Platform = { bankName: string; bankTitle: string; bankAccount: string; easypaisa: string; jazzcash: string };
+type Platform = {
+  bankName: string;
+  bankTitle: string;
+  bankAccount: string;
+  bankIban: string | null;
+  bankQr: string | null;
+  easypaisa: string | null;
+  jazzcash: string | null;
+};
 
 export function PlanPicker({ current, platform }: { current: Plan | null; platform: Platform }) {
   const t = useTranslations("Settings");
@@ -23,6 +32,12 @@ export function PlanPicker({ current, platform }: { current: Plan | null; platfo
   const toast = useToast();
   const [period, setPeriod] = useState<Period>("month");
   const [paying, setPaying] = useState<Plan | null>(null);
+
+  const methods = [
+    { value: "bank", label: platform.bankName },
+    ...(platform.easypaisa ? [{ value: "easypaisa", label: "Easypaisa" }] : []),
+    ...(platform.jazzcash ? [{ value: "jazzcash", label: "JazzCash" }] : []),
+  ];
 
   const priceOf = (plan: Plan) => planDetails[plan][period === "month" ? "monthlyPrice" : "yearlyPrice"];
   /** Only what a plan adds on top of the one before it. */
@@ -77,15 +92,24 @@ export function PlanPicker({ current, platform }: { current: Plan | null; platfo
           <>
             <p className="font-medium">{t("payStep1", { amount: formatMoney(priceOf(paying)) })}</p>
             <dl className="mt-3 divide-y divide-line rounded-xl border border-line">
-              <PayTo name={platform.bankName} value={platform.bankAccount} note={platform.bankTitle} />
-              <PayTo name="Easypaisa" value={platform.easypaisa} />
-              <PayTo name="JazzCash" value={platform.jazzcash} />
+              <PayTo name={t("bank")} value={platform.bankName} />
+              <PayTo name={t("accountTitle")} value={platform.bankTitle} />
+              <PayTo name={t("accountNumber")} value={platform.bankAccount} canCopy />
+              {platform.bankIban && <PayTo name="IBAN" value={platform.bankIban} canCopy />}
+              {platform.easypaisa && <PayTo name="Easypaisa" value={platform.easypaisa} canCopy />}
+              {platform.jazzcash && <PayTo name="JazzCash" value={platform.jazzcash} canCopy />}
             </dl>
+            {platform.bankQr && (
+              <figure className="mt-4 text-center">
+                <div className="mx-auto w-52" dangerouslySetInnerHTML={{ __html: renderSVG(platform.bankQr, { ecc: "M" }) }} />
+                <figcaption className="mt-1 text-sm text-soft">{t("scanToPay")}</figcaption>
+              </figure>
+            )}
             <p className="mt-5 mb-3 font-medium">{t("payStep2")}</p>
             <RecordForm
               path="/api/v1/plan/payments"
               submitLabel={t("sendPayment")}
-              initial={{ method: "easypaisa" }}
+              initial={{ method: "bank" }}
               toBody={(values) => ({ ...values, plan: paying, period })}
               onSaved={() => {
                 setPaying(null);
@@ -99,11 +123,7 @@ export function PlanPicker({ current, platform }: { current: Plan | null; platfo
                   kind: "select",
                   required: true,
                   half: true,
-                  options: [
-                    { value: "easypaisa", label: "Easypaisa" },
-                    { value: "jazzcash", label: "JazzCash" },
-                    { value: "bank", label: t("bank") },
-                  ],
+                  options: methods,
                 },
                 { name: "reference", label: t("reference"), kind: "code", half: true },
               ]}
@@ -124,13 +144,26 @@ function PlanPoint({ children }: { children: React.ReactNode }) {
   );
 }
 
-function PayTo({ name, value, note }: { name: string; value: string; note?: string }) {
+function PayTo({ name, value, canCopy = false }: { name: string; value: string; canCopy?: boolean }) {
+  const t = useTranslations("Settings");
+  const toast = useToast();
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-2.5">
-      <dt>{name}</dt>
-      <dd dir="ltr" className="font-semibold select-all">
-        {value}
-        {note && <span className="block text-end text-sm font-normal text-soft">{note}</span>}
+    <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 px-4 py-1.5">
+      <dt className="text-soft">{name}</dt>
+      <dd className="flex items-center gap-1">
+        <span dir="ltr" className="font-semibold break-all select-all">
+          {value}
+        </span>
+        {canCopy && (
+          <button
+            type="button"
+            aria-label={`${t("copy")}: ${name}`}
+            onClick={() => navigator.clipboard.writeText(value).then(() => toast(t("copied")))}
+            className="-me-2 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-soft hover:bg-canvas hover:text-ink"
+          >
+            <CopyIcon size={18} />
+          </button>
+        )}
       </dd>
     </div>
   );

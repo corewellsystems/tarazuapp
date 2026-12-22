@@ -229,7 +229,7 @@ This is a starting point, not a cost calculation. Ammar decides.
 
 ### Paying for the plan (version 1)
 
-1. The owner picks a plan and sees the bank, Easypaisa or JazzCash details.
+1. The owner picks a plan and sees the bank details with a QR code (Easypaisa and JazzCash too, if they are set).
 2. They upload the payment screenshot inside the app.
 3. Corewell approves it in the admin panel and the plan starts at once.
 
@@ -528,7 +528,7 @@ Phases 0 to 7 were built on 2026-12-19 and 2026-12-20.
 | The domain `tarazuapp.com` and hosting | Nothing is online yet |
 | An email service key (Resend) | Sign-up codes go to a test inbox on this PC until then |
 | Real Cloudflare Turnstile keys | The test keys let every visitor through |
-| WhatsApp number, bank, Easypaisa and JazzCash details | Samples now. Change them in the admin panel under "Payment details" |
+| Easypaisa and JazzCash details | Not set, so shops only see the Meezan account and its QR code. Change them, the bank and the WhatsApp number in the admin panel under "Payment details" |
 | Final logo | The current one was made here |
 | A lawyer's look at the terms and the privacy policy | They are a plain first version |
 | Trademark check for the name Tarazu | |

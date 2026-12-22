@@ -132,15 +132,20 @@ export async function setSuspended(businessId: string, suspended: boolean): Prom
 }
 
 const line = z.string().trim().min(1).max(120);
-export const settingsInput = z.object({
-  whatsapp: line,
-  email: z.email(),
-  bankName: line,
-  bankTitle: line,
-  bankAccount: line,
-  easypaisa: line,
-  jazzcash: line,
-});
+export const settingsInput = z
+  .object({
+    whatsapp: line,
+    email: z.email(),
+    bankName: line,
+    bankTitle: line,
+    bankAccount: line,
+    bankIban: z.string().trim().regex(/^PK\d{2}[A-Z]{4}\d{16}$/).nullable(),
+    bankQr: z.string().trim().max(300).nullable(),
+    easypaisa: line.nullable(),
+    jazzcash: line.nullable(),
+  })
+  // An old QR code beside a new account would send money to the wrong place.
+  .refine((input) => !input.bankQr || (input.bankIban && input.bankQr.includes(input.bankIban)), { path: ["bankQr"] });
 
 export async function savePlatformSettings(input: z.infer<typeof settingsInput>): Promise<void> {
   await platformDb().update(platformSettings).set(input).where(eq(platformSettings.id, 1));

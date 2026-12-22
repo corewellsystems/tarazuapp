@@ -45,6 +45,8 @@ export const platform = {
   email: ["Email for help", "مدد کے لیے ای میل"],
   bankName: ["Bank", "بینک"],
   bankTitle: ["Account title", "اکاؤنٹ کا نام"],
-  bankAccount: ["Account number or IBAN", "اکاؤنٹ نمبر یا IBAN"],
+  bankAccount: ["Account number", "اکاؤنٹ نمبر"],
+  bankQr: ["Text inside the bank’s QR code", "بینک کے QR کوڈ کے اندر لکھی تحریر"],
+  bankQrHint: ["It must hold the same IBAN. Clear it when the account changes.", "اس میں یہی IBAN ہونا چاہیے۔ اکاؤنٹ بدلے تو اسے مٹا دیں۔"],
   months: ["{count, plural, one {# month} other {# months}}", "{count} مہینے"],
 } satisfies Texts;

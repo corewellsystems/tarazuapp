@@ -64,6 +64,13 @@
       "when": 1797935887211,
       "tag": "0008_store_customers",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797953535998,
+      "tag": "0009_payment_details",
+      "breakpoints": true
     }
   ]
 }

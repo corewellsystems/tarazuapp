@@ -8,6 +8,7 @@ import { OutboxStatus } from "@/components/app/outbox-status";
 import { ShopProvider } from "@/components/app/shop";
 import { shopFrom } from "@/components/app/shop-from";
 import { SignOutButton } from "@/components/app/sign-out-button";
+import { HelpLink } from "@/components/help-link";
 import { LanguageSwitch } from "@/components/language-switch";
 import { Logo, LogoMark } from "@/components/logo";
 import { PoweredBy } from "@/components/powered-by";
@@ -50,6 +51,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
                 <Menu permissions={permissions} plan={plan} />
               </div>
               <div className="border-t border-line px-3 py-2">
+                <HelpLink className="px-3 hover:bg-canvas" />
                 <SignOutButton />
                 <div className="px-3">
                   <PoweredBy />

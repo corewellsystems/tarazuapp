@@ -1,4 +1,5 @@
 import { BalanceBeam } from "@/components/balance-beam";
+import { HelpLink } from "@/components/help-link";
 import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
 import { PoweredBy } from "@/components/powered-by";
@@ -17,8 +18,9 @@ export function AuthShell({ title, text, children }: { title: string; text?: str
           {text && <p className="mt-1 text-soft">{text}</p>}
           <div className="mt-6">{children}</div>
         </main>
-        <footer className="py-3">
+        <footer className="flex flex-wrap items-center justify-between gap-x-6 py-3">
           <PoweredBy />
+          <HelpLink />
         </footer>
       </div>
       <div aria-hidden className="hidden items-center justify-center bg-brass lg:flex">

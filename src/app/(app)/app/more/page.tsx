@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Menu } from "@/components/app/menu";
 import { SignOutButton } from "@/components/app/sign-out-button";
+import { HelpLink } from "@/components/help-link";
 import { PoweredBy } from "@/components/powered-by";
 import { Panel } from "@/components/ui/layout";
 import { pageContext } from "@/server/page";
@@ -19,6 +20,7 @@ function More({ context }: { context: Context }) {
       <Panel className="p-3">
         <Menu permissions={context.permissions} plan={context.plan} />
         <div className="mt-4 border-t border-line pt-2">
+          <HelpLink className="px-3 hover:bg-canvas" />
           <SignOutButton />
         </div>
       </Panel>

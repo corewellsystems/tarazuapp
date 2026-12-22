@@ -101,7 +101,7 @@ export const home = {
     "نئے بل بنانے کے لیے پلان چنیں۔ نہ چنیں تو بھی کچھ حذف نہیں ہوتا۔ آپ سب کچھ دیکھ، پرنٹ اور نکال سکتے ہیں۔",
   ],
   q6: ["How do I pay?", "ادائیگی کیسے کروں؟"],
-  a6: ["By bank transfer, Easypaisa or JazzCash. Upload the screenshot in the app and we turn your plan on after checking it.", "بینک، ایزی پیسہ یا جاز کیش سے۔ ایپ میں اسکرین شاٹ لگائیں، ہم دیکھ کر پلان چالو کر دیتے ہیں۔"],
+  a6: ["By bank transfer, from any bank app, Easypaisa or JazzCash. Upload the screenshot in the app and we turn your plan on after checking it.", "بینک ٹرانسفر سے، چاہے بینک ایپ ہو، ایزی پیسہ یا جاز کیش۔ ایپ میں اسکرین شاٹ لگائیں، ہم دیکھ کر پلان چالو کر دیتے ہیں۔"],
 
   lastTitle: ["Put your shop on the scale today.", "آج ہی اپنی دکان کا حساب برابر کریں۔"],
   terms: ["Terms", "شرائط"],

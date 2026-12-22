@@ -124,8 +124,11 @@ export const platformSettings = pgTable(
     bankName: text("bank_name").notNull(),
     bankTitle: text("bank_title").notNull(),
     bankAccount: text("bank_account").notNull(),
-    easypaisa: text("easypaisa").notNull(),
-    jazzcash: text("jazzcash").notNull(),
+    bankIban: text("bank_iban"),
+    /** The words inside the bank's own QR code. We draw the picture from them. */
+    bankQr: text("bank_qr"),
+    easypaisa: text("easypaisa"),
+    jazzcash: text("jazzcash"),
   },
   () => [pgPolicy("everyone_reads", { for: "select", to: appRole, using: everything }), platformAccess()],
 );

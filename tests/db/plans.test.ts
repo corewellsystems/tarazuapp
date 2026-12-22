@@ -3,7 +3,7 @@ import { uuidv7 } from "uuidv7";
 import { loadContext } from "@/server/auth/context";
 import { db, poolFor } from "@/server/db/client";
 import { user } from "@/server/db/schema";
-import { decidePayment, giveDays, listBusinesses, listPayments, setSuspended } from "@/server/platform/services";
+import { decidePayment, giveDays, listBusinesses, listPayments, setSuspended, settingsInput } from "@/server/platform/services";
 import { addBranch, createBusiness } from "@/server/services/business";
 import { getCatalog } from "@/server/services/items";
 import { sendPlanPayment } from "@/server/services/plan";
@@ -125,4 +125,15 @@ describe("the life of a plan", () => {
     const [row] = await listBusinesses(shop.owner.email);
     expect(row).toMatchObject({ name: "Testing Shop", plan: "mid", planKind: "gift", email: shop.owner.email, suspended: false });
   });
+});
+
+test("a QR code for another account cannot be saved", () => {
+  const settings = {
+    whatsapp: "0300 1234567", email: "help@example.com", bankName: "Bank", bankTitle: "Title", bankAccount: "123",
+    bankIban: "PK36SCBL0000001123456702", bankQr: "0424PK36SCBL0000001123456702", easypaisa: null, jazzcash: null,
+  };
+  expect(settingsInput.safeParse(settings).success).toBe(true);
+  expect(settingsInput.safeParse({ ...settings, bankQr: null }).success).toBe(true);
+  expect(settingsInput.safeParse({ ...settings, bankIban: null }).success).toBe(false);
+  expect(settingsInput.safeParse({ ...settings, bankIban: "PK00MEZN0000000000000000" }).success).toBe(false);
 });
