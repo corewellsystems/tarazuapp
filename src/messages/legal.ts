@@ -6,7 +6,7 @@ type Section = { title: string; text: string };
 type Document = { title: string; updated: string; sections: Section[] };
 type Both = { en: Document; ur: Document };
 
-export const legalUpdated = "2026-12-22";
+export const legalUpdated = "2026-12-23";
 
 export const terms: Both = {
   en: {
@@ -51,10 +51,11 @@ export const privacy: Both = {
       { title: "What we keep", text: "Your name, email and password (scrambled, so we cannot read it). Your shop’s name, mobile number, city and address. What you enter in the system, such as items, bills, customers and payments. The device and internet address you sign in from, for your safety." },
       { title: "Why", text: "To run the system for you, to keep your account safe, to check plan payments, and to help you when you ask." },
       { title: "Who can see it", text: "You, and the people you give a login to. Our admin panel shows your shop’s name, contact, plan and plan payments. It cannot open your sales, stock or khata." },
-      { title: "We do not sell data", text: "We never sell your data or your customers’ data, and we do not use it for advertising." },
+      { title: "We do not sell data", text: "We never sell your data or your customers’ data, and we do not use what is in your shop for advertising." },
       { title: "Companies that help us", text: "Our database and file storage are run by Neon, on servers in Singapore. The site runs on Vercel, and Resend delivers our emails. Cloudflare checks that a sign-up is made by a person. New passwords are checked against a list of stolen passwords without sending the password itself." },
       { title: "WhatsApp", text: "When you send a bill or reminder on WhatsApp, WhatsApp opens on your device with the message ready. We do not send it ourselves." },
-      { title: "Cookies", text: "We use only the cookies the system needs: to keep you signed in, and to remember your language, branch and counter." },
+      { title: "Cookies", text: "The system itself uses only the cookies it needs: to keep you signed in, and to remember your language, branch and counter." },
+      { title: "Counting visits", text: "On our front page, these policy pages and the “your shop is ready” page, Google Analytics, Meta (Facebook and Instagram) and TikTok may count visits, so that we know which adverts work. They use their own cookies, and learn your device, your internet address and what you tapped, such as WhatsApp or “Start free trial”, and that a new shop was opened. We do not send them your name, email, mobile number or shop name. They are not on the pages where you type a password, inside your shop, or in a shop’s online store. If your browser sends the “Global Privacy Control” signal, they stay off." },
       { title: "On your device", text: "The sale screen keeps your item list and unsent bills on your device so that it works without internet. Signing out on a shared device is your responsibility." },
       { title: "Your choices", text: "You can see, change and export your data at any time. To delete your account and its data, message us on WhatsApp. We confirm it through the owner’s email first." },
       { title: "Your customers", text: "You decide which customers’ names and numbers to save. Keep only what your shop needs." },
@@ -67,10 +68,11 @@ export const privacy: Both = {
       { title: "ہم کیا رکھتے ہیں", text: "آپ کا نام، ای میل اور پاس ورڈ (ایسی شکل میں جسے ہم بھی نہیں پڑھ سکتے)۔ دکان کا نام، موبائل نمبر، شہر اور پتہ۔ جو کچھ آپ سسٹم میں لکھتے ہیں، جیسے اشیاء، بل، گاہک اور ادائیگیاں۔ آپ کی حفاظت کے لیے وہ ڈیوائس اور انٹرنیٹ پتہ جہاں سے آپ لاگ ان کرتے ہیں۔" },
       { title: "کیوں", text: "تاکہ سسٹم چلے، آپ کا اکاؤنٹ محفوظ رہے، پلان کی ادائیگی دیکھی جا سکے، اور آپ کے کہنے پر مدد ہو سکے۔" },
       { title: "کون دیکھ سکتا ہے", text: "آپ، اور وہ لوگ جنہیں آپ لاگ ان دیں۔ ہمارے ایڈمن میں دکان کا نام، رابطہ، پلان اور پلان کی ادائیگیاں نظر آتی ہیں۔ وہاں سے آپ کی فروخت، اسٹاک یا کھاتہ نہیں کھل سکتا۔" },
-      { title: "ہم ڈیٹا نہیں بیچتے", text: "ہم آپ کا یا آپ کے گاہکوں کا ڈیٹا کبھی نہیں بیچتے، اور نہ اسے اشتہاروں کے لیے استعمال کرتے ہیں۔" },
+      { title: "ہم ڈیٹا نہیں بیچتے", text: "ہم آپ کا یا آپ کے گاہکوں کا ڈیٹا کبھی نہیں بیچتے، اور نہ آپ کی دکان کا ڈیٹا اشتہاروں کے لیے استعمال کرتے ہیں۔" },
       { title: "ہماری مدد کرنے والی کمپنیاں", text: "ہمارا ڈیٹابیس اور فائلیں Neon کے پاس سنگاپور کے سرور پر ہیں۔ سائٹ Vercel پر چلتی ہے اور ای میل Resend پہنچاتا ہے۔ Cloudflare یہ دیکھتا ہے کہ سائن اپ کوئی انسان کر رہا ہے۔ نئے پاس ورڈ کو چوری شدہ پاس ورڈز کی فہرست سے ملایا جاتا ہے، لیکن پاس ورڈ خود کہیں نہیں بھیجا جاتا۔" },
       { title: "واٹس ایپ", text: "جب آپ واٹس ایپ پر بل یا یاد دہانی بھیجتے ہیں تو آپ کی ڈیوائس پر واٹس ایپ تیار پیغام کے ساتھ کھلتا ہے۔ ہم خود کوئی پیغام نہیں بھیجتے۔" },
-      { title: "کوکیز", text: "ہم صرف ضروری کوکیز استعمال کرتے ہیں: آپ کو لاگ ان رکھنے اور آپ کی زبان، برانچ اور کاؤنٹر یاد رکھنے کے لیے۔" },
+      { title: "کوکیز", text: "سسٹم خود صرف ضروری کوکیز استعمال کرتا ہے: آپ کو لاگ ان رکھنے اور آپ کی زبان، برانچ اور کاؤنٹر یاد رکھنے کے لیے۔" },
+      { title: "وزٹ کی گنتی", text: "ہمارے پہلے صفحے، ان پالیسی صفحوں اور ”آپ کی دکان تیار ہے“ والے صفحے پر Google Analytics، Meta (فیس بک اور انسٹاگرام) اور TikTok وزٹ گن سکتے ہیں، تاکہ ہمیں پتہ چلے کہ کون سا اشتہار کام کر رہا ہے۔ یہ اپنی کوکیز استعمال کرتے ہیں، اور انہیں آپ کی ڈیوائس، انٹرنیٹ پتہ، آپ نے کیا دبایا، جیسے واٹس ایپ یا مفت ٹرائل، اور نئی دکان کھلنے کا پتہ چلتا ہے۔ ہم انہیں آپ کا نام، ای میل، موبائل نمبر یا دکان کا نام نہیں بھیجتے۔ یہ ان صفحوں پر نہیں ہوتے جہاں آپ پاس ورڈ لکھتے ہیں، نہ آپ کی دکان کے اندر، اور نہ کسی دکان کے آن لائن اسٹور پر۔ اگر آپ کا براؤزر ”Global Privacy Control“ کا اشارہ بھیجے تو یہ بند رہتے ہیں۔" },
       { title: "آپ کی ڈیوائس پر", text: "فروخت والی اسکرین آپ کی اشیاء کی لسٹ اور نہ بھیجے گئے بل ڈیوائس پر رکھتی ہے تاکہ انٹرنیٹ کے بغیر بھی چلے۔ مشترکہ ڈیوائس پر لاگ آؤٹ کرنا آپ کی ذمہ داری ہے۔" },
       { title: "آپ کے اختیار", text: "آپ کبھی بھی اپنا ڈیٹا دیکھ، بدل اور نکال سکتے ہیں۔ اکاؤنٹ اور اس کا ڈیٹا حذف کروانے کے لیے ہمیں واٹس ایپ کریں۔ ہم پہلے مالک کی ای میل سے تصدیق کرتے ہیں۔" },
       { title: "آپ کے گاہک", text: "کن گاہکوں کے نام اور نمبر رکھنے ہیں، یہ آپ طے کرتے ہیں۔ صرف وہی رکھیں جو دکان کے لیے ضروری ہو۔" },

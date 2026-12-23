@@ -11,6 +11,7 @@ next-env.d.ts
 
 # The demo logins, with their password
 docs/DEMO.md
+docs/marketing/
 
 # Test emails and other local files
 .mail/

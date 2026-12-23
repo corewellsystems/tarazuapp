@@ -18,7 +18,7 @@ export function WelcomeForm() {
         { name: "phone", label: t("shopPhone"), kind: "phone", required: true, half: true },
         { name: "city", label: t("city"), required: true, half: true },
       ]}
-      onSaved={() => openFresh("/app")}
+      onSaved={() => openFresh("/ready")}
     />
   );
 }

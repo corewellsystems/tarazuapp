@@ -454,7 +454,8 @@ Needed to run the product, for Corewell only:
 - Search pages such as "kiryana store software" and "udhaar ka hisaab" are added in the marketing phase.
 - "Powered by Corewell Systems" with the logo in the footer, linked to `corewellsystems.com`.
 - No invented customer counts or reviews. Real ones are added when we have them.
-- Space is kept for ad tracking and tutorial videos for the later marketing phase.
+- Space is kept for tutorial videos for the later marketing phase.
+- Visits and adverts are counted by Google Analytics, Meta and TikTok, each off until its ID is set (`src/lib/visit-tracking.ts`). They run only on the public pages and on `/ready`, the page after a new shop is made. They are never on a page with a password or shop data, and the security headers refuse them there. No name, email, number or shop name is sent.
 
 ### Demo accounts
 A realistic sample general store with about 3 months of data, reset by one command.
