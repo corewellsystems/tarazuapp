@@ -1,10 +1,9 @@
 import { markBox, markShapes } from "@/lib/logo-shapes";
+import { pivot, scaleTilt } from "@/logic/scale-tilt";
 import type { Paisa } from "@/shared/money";
 import { Tick } from "./logo";
 
-const armLength = 187.5;
-const steepest = 11; // degrees
-const pivot = "750px 735px";
+const turningPoint = `${pivot.x}px ${pivot.y}px`;
 const move = "transition-transform duration-300 ease-out motion-reduce:transition-none";
 
 type BalanceBeamProps = {
@@ -21,12 +20,7 @@ type BalanceBeamProps = {
  * beside it say the same.
  */
 export function BalanceBeam({ total, paid, swings = false, className = "" }: BalanceBeamProps) {
-  const unpaid = total === 0 ? 0 : (total - Math.min(paid, total)) / total;
-  const isPaid = total > 0 && unpaid === 0;
-  const angle = -steepest * unpaid;
-  const radians = (angle * Math.PI) / 180;
-  const inward = armLength * (1 - Math.cos(radians));
-  const drop = armLength * Math.sin(radians);
+  const { isPaid, angle, inward, drop } = scaleTilt(total, paid);
 
   /** The parts that the tick cuts through stay whole until it comes. */
   const whole = isPaid ? "animate-make-room opacity-0" : "";
@@ -35,8 +29,8 @@ export function BalanceBeam({ total, paid, swings = false, className = "" }: Bal
     <svg viewBox={markBox} aria-hidden className={`${swings ? "[--tick-delay:1.3s]" : ""} ${className}`}>
       <path d={markShapes.stand} className="fill-ink" />
       <path d={markShapes.post} className={`fill-ink ${whole}`} />
-      <g className={move} style={{ transform: `rotate(${angle}deg)`, transformOrigin: pivot }}>
-        <path d={markShapes.beam} className={`fill-ink ${swings ? "animate-swing" : ""}`} style={{ transformOrigin: pivot }} />
+      <g className={move} style={{ transform: `rotate(${angle}deg)`, transformOrigin: turningPoint }}>
+        <path d={markShapes.beam} className={`fill-ink ${swings ? "animate-swing" : ""}`} style={{ transformOrigin: turningPoint }} />
       </g>
       <g className={move} style={{ transform: `translate(${inward}px, ${-drop}px)` }}>
         <g className={swings ? "animate-swing-left" : ""}>

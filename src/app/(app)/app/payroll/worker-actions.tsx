@@ -4,7 +4,8 @@ import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { uuidv7 } from "uuidv7";
-import { RecordDialog, type FieldSpec } from "@/components/ui/record-form";
+import { RecordDialog } from "@/components/ui/record-form";
+import type { FieldSpec } from "@/logic/record-fields";
 import type { EmployeeRow } from "@/server/services/payroll";
 import { today } from "@/shared/dates";
 

@@ -14,23 +14,19 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Money } from "@/components/ui/money";
 import { useToast } from "@/components/ui/toast";
-import { callApi, useErrorText, type ApiError } from "@/lib/api";
+import { callApi } from "@/lib/api";
 import { keepSalePage } from "@/lib/offline";
 import { sendBill } from "@/lib/outbox";
-import type { CatalogItem } from "@/server/services/items";
-import type { PartyRow } from "@/server/services/parties";
-import { formatMoney, lineTotal, settleBill } from "@/shared/money";
-import { changeShelf } from "@/shared/shelf";
+import type { Correcting } from "@/logic/save-bill";
+import { useErrorText } from "@/logic/use-error-text";
+import { useSelling, type SellData } from "@/logic/use-selling";
+import { formatMoney } from "@/shared/money";
 import { BillLines } from "./bill-lines";
 import { HeldDialog } from "./held-dialog";
 import { ItemPicker } from "./item-picker";
-import { PayDialog, type Method, type PayChoice } from "./pay-dialog";
+import { PayDialog } from "./pay-dialog";
 import { SavedDialog } from "./saved-dialog";
 import { ShortStockDialog } from "./short-stock";
-import { useBill, type BillContent } from "./use-bill";
-
-export type SellData = { items: CatalogItem[]; methods: Method[]; customers: PartyRow[] };
-export type Correcting = { id: string; number: string; content: BillContent };
 
 type SellScreenProps = { data: SellData; correcting?: Correcting };
 
@@ -45,29 +41,24 @@ export function SellScreen({ data, correcting }: SellScreenProps) {
   const shop = useShop();
   const { print, area } = usePrint();
 
-  const [items, setItems] = useState(data.items);
-  const bill = useBill(shop.business.roundTo);
-  const [replaces, setReplaces] = useState(correcting);
   const [open, setOpen] = useState<"none" | "pay" | "held" | "customer" | "udhaar">("none");
   const [isBillShown, setBillShown] = useState(false);
-  const [isSaving, setSaving] = useState(false);
-  const [failure, setFailure] = useState<{ error: ApiError; lines: unknown } | null>(null);
   const [saved, setSaved] = useState<ReceiptData | null>(null);
-  /** A sale that waits until someone agrees to sell more than the stock. */
-  const [unsure, setUnsure] = useState<{ sell: () => void } | null>(null);
 
-  const { totals, party, lines } = bill;
-  // A message about the bill goes away as soon as its items change.
-  const error = failure?.lines === lines ? failure.error : null;
-  const setError = (next: ApiError | null) => setFailure(next && { error: next, lines });
-  const canSave = lines.length > 0 && !isSaving && !bill.wrongDiscount && !bill.wrongCharges;
-  const cash = data.methods.find((method) => method.kind === "cash");
-
-  // Opens the old bill once, when someone came here to correct it.
-  const openCorrecting = useEffectEvent(() => {
-    if (correcting) bill.open(correcting.content, items);
+  const selling = useSelling({
+    data,
+    shop,
+    correcting,
+    send: sendBill,
+    onSaved(receipt, shouldPrint) {
+      setOpen("none");
+      setSaved(receipt);
+      if (shouldPrint) print(<Receipt data={receipt} business={shop.business} />);
+    },
   });
-  useEffect(() => openCorrecting(), []);
+  const { bill, items, cash, canSave, isSaving, error, unsure, replaces } = selling;
+  const { totals, party, lines } = bill;
+
   useEffect(() => {
     void keepSalePage();
   }, []);
@@ -76,118 +67,26 @@ export function SellScreen({ data, correcting }: SellScreenProps) {
     setSaved(null);
     setBillShown(false);
     if (replaces) {
-      setReplaces(undefined);
+      selling.stopCorrecting();
       router.replace("/app/sell");
     }
   }
 
-  async function save(choice: PayChoice, shouldPrint: boolean, customer = party, isSure = false) {
-    if (!canSave) return;
-    const [short] = bill.shortages;
-    if (short && !shop.business.allowNegativeStock) return setError({ code: "not_enough_stock", details: { item: short.item.name } });
-    // Shops that do not enter their stock sell from zero all day, so only going past a real number asks.
-    if (!isSure && bill.shortages.some(({ item }) => item.stock > 0)) {
-      return setUnsure({ sell: () => void save(choice, shouldPrint, customer, true) });
-    }
-    setSaving(true);
-    setError(null);
-
-    const id = uuidv7();
-    const offlineCode = `${shop.counter.code}-${id.slice(-5).toUpperCase()}`;
-    const result = await sendBill({
-      id,
-      businessId: shop.business.id,
-      branchId: shop.branch.id,
-      counterId: shop.counter.id,
-      offlineCode,
-      grandTotal: totals.grandTotal,
-      input: {
-        id,
-        lines: bill.content().lines,
-        discount: bill.discount,
-        charges: bill.charges,
-        partyId: customer?.id ?? null,
-        payments: choice.payments,
-        dueOn: choice.dueOn,
-        note: bill.extras.note.trim() || null,
-        soldAt: new Date(),
-        replacesId: replaces?.id ?? null,
-        offlineCode,
-        overLimit: choice.overLimit,
-      },
-    });
-    setSaving(false);
-    setUnsure(null);
-    if ("error" in result) return setError(result.error);
-
-    const isOffline = "waiting" in result;
-    const serial = "saved" in result ? result.saved.serial : undefined;
-    const number = serial ? `${shop.counter.code}-${String(serial).padStart(5, "0")}` : offlineCode;
-    const receipt = makeReceipt(number, isOffline, choice, customer);
-    // Keeps the stock on the tiles right until the list is loaded again.
-    setItems((old) => changeShelf(old, bill.content().lines, "sell"));
-    bill.clear();
-    setOpen("none");
-    setSaved(receipt);
-    if (shouldPrint) print(<Receipt data={receipt} business={shop.business} />);
-  }
-
-  function makeReceipt(number: string, isOffline: boolean, choice: PayChoice, customer: typeof party): ReceiptData {
-    const given = (kind: "cash" | "other") =>
-      choice.payments
-        .filter((part) => (part.methodId === cash?.id) === (kind === "cash"))
-        .reduce((sum, part) => sum + part.amount, 0);
-    const settled = settleBill(totals.grandTotal, { cash: given("cash"), other: given("other") });
-    return {
-      number,
-      isOffline,
-      isCancelled: false,
-      soldAt: new Date().toISOString(),
-      branch: shop.branch,
-      person: shop.userName,
-      customer: customer ? { name: customer.name, phone: customer.phone } : null,
-      lines: lines.map(({ item, packId, quantity, unitPrice, discount }) => {
-        const total = lineTotal({ unitPrice, quantity, discount: discount ?? undefined });
-        const pack = item.packs.find((one) => one.id === packId)?.name ?? null;
-        return { name: item.name, nameUr: item.nameUr, pack, unit: item.unit, quantity, unitPrice, gross: total.gross, discount: total.discount };
-      }),
-      subtotal: totals.subtotal,
-      discount: totals.discount,
-      tax: totals.tax,
-      charges: totals.charges,
-      roundOff: totals.roundOff,
-      grandTotal: totals.grandTotal,
-      payments: choice.payments.map((part) => ({
-        method: data.methods.find((method) => method.id === part.methodId)?.name ?? "",
-        amount: part.amount,
-      })),
-      change: settled.change,
-      onKhata: settled.balance,
-      khataBalance: customer ? customer.balance + settled.balance : null,
-      dueOn: choice.dueOn,
-      note: bill.extras.note.trim() || null,
-    };
-  }
-
-  const payCash = (shouldPrint: boolean) => {
-    if (cash) void save({ payments: totals.grandTotal ? [{ methodId: cash.id, amount: totals.grandTotal }] : [], dueOn: null, overLimit: false }, shouldPrint);
-  };
   const payLater = (customer = party) => {
     if (!customer) return setOpen("udhaar");
-    void save({ payments: [], dueOn: null, overLimit: false }, true, customer);
+    void selling.payLater(customer);
   };
 
   async function hold() {
     if (lines.length === 0) return;
-    const label = party?.name ?? `${lines[0]!.item.name}, ${formatMoney(totals.grandTotal)}`;
-    const result = await callApi("POST", "/api/v1/sales/held", { id: uuidv7(), label: label.slice(0, 80), content: bill.content() });
-    if (result.error) return setError(result.error);
+    const result = await callApi("POST", "/api/v1/sales/held", { id: uuidv7(), label: selling.label(), content: bill.content() });
+    if (result.error) return selling.setError(result.error);
     bill.clear();
     toast(t("heldSaved"));
   }
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
-    const actions: Record<string, () => void> = { F8: () => payCash(false), F9: () => payCash(true), F4: () => void hold() };
+    const actions: Record<string, () => void> = { F8: () => void selling.payCash(false), F9: () => void selling.payCash(true), F4: () => void hold() };
     const action = actions[event.key];
     if (!action || open !== "none" || saved || unsure) return;
     event.preventDefault();
@@ -285,7 +184,7 @@ export function SellScreen({ data, correcting }: SellScreenProps) {
             </p>
           )}
           <div className="mt-3 grid grid-cols-2 gap-2.5">
-            <Button look="main" className="col-span-2 min-h-15 text-xl" disabled={!canSave || !cash} onClick={() => payCash(true)}>
+            <Button look="main" className="col-span-2 min-h-15 text-xl" disabled={!canSave || !cash} onClick={() => selling.payCash(true)}>
               {t("cash")} {lines.length > 0 && <Money paisa={totals.grandTotal} />}
             </Button>
             <Button disabled={!canSave} onClick={() => payLater()}>
@@ -341,9 +240,9 @@ export function SellScreen({ data, correcting }: SellScreenProps) {
         isSaving={isSaving}
         error={error}
         onChooseCustomer={() => setOpen("customer")}
-        onPay={(choice, shouldPrint) => save(choice, shouldPrint)}
+        onPay={selling.save}
       />
-      <ShortStockDialog open={unsure !== null} shortages={bill.shortages} isSaving={isSaving} onBack={() => setUnsure(null)} onSell={() => unsure?.sell()} />
+      <ShortStockDialog open={unsure !== null} shortages={bill.shortages} isSaving={isSaving} onBack={selling.forgetUnsure} onSell={() => unsure?.sell()} />
       <HeldDialog open={open === "held"} onClose={() => setOpen("none")} onOpen={(content) => bill.open(content, items)} />
       <SavedDialog receipt={saved} onPrint={(receipt) => print(<Receipt data={receipt} business={shop.business} />)} onNext={startNext} />
       {area}

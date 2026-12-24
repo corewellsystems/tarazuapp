@@ -7,6 +7,8 @@ export const activity = {
   what: ["What happened", "کیا ہوا"],
   details: ["Details", "تفصیل"],
   settings_changed: ["Changed shop settings", "دکان کی سیٹنگز بدلیں"],
+  shop_closed: ["Closed the shop", "دکان بند کی"],
+  shop_reopened: ["Opened the shop again", "دکان دوبارہ کھولی"],
   branch_added: ["Added a branch", "برانچ شامل کی"],
   branch_changed: ["Changed a branch", "برانچ بدلی"],
   counter_added: ["Added a counter", "کاؤنٹر شامل کیا"],

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale } from "next-intl";
+import { nameIn } from "@/logic/item-name";
 import type { PublicItem, PublicStore } from "@/server/services/store";
 import { billTotals } from "@/shared/money";
 import { saveCounts, savedCounts, useSavedCounts } from "./basket-memory";
@@ -42,5 +43,5 @@ export type BasketState = ReturnType<typeof useBasket>;
 /** The Urdu name on the Urdu page, if the shop wrote one. */
 export function useItemName() {
   const locale = useLocale();
-  return (item: Pick<PublicItem, "name" | "nameUr">) => (locale === "ur" ? (item.nameUr ?? item.name) : item.name);
+  return (item: Pick<PublicItem, "name" | "nameUr">) => nameIn(locale, item);
 }

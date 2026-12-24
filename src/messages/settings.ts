@@ -49,8 +49,6 @@ export const settings = {
   roleText_custom: ["You choose each permission.", "ہر اجازت آپ خود چنیں۔"],
   worksIn: ["Works in", "کام کی برانچ"],
   setPassword: ["Set new password", "نیا پاس ورڈ رکھیں"],
-  passwordSet: ["Password changed. They are signed out everywhere.", "پاس ورڈ بدل گیا۔ وہ ہر جگہ سے لاگ آؤٹ ہو گئے۔"],
-  turnOff: ["Turn off login", "لاگ ان بند کریں"],
   turnOn: ["Turn on login", "لاگ ان چالو کریں"],
   basicPeople: ["The Basic plan has one login, yours. Upgrade to add staff.", "بیسک پلان میں صرف آپ کا لاگ ان ہے۔ عملہ شامل کرنے کے لیے پلان بڑھائیں۔"],
 
@@ -59,8 +57,6 @@ export const settings = {
   planPro: ["Pro", "پرو"],
   yourPlan: ["Your plan", "آپ کا پلان"],
   onTrial: ["Free trial, everything unlocked", "مفت ٹرائل، سب کچھ کھلا ہوا"],
-  endsOn: ["Until {date}", "{date} تک"],
-  endedOn: ["Ended on {date}", "{date} کو ختم ہوا"],
   daysLeft: ["{days, plural, one {# day left} other {# days left}}", "{days} دن باقی"],
   planEnded: ["Your plan has ended", "آپ کا پلان ختم ہو گیا ہے"],
   planEndedText: [
@@ -116,5 +112,24 @@ export const settings = {
   turnOnTwoFactor: ["Turn on", "چالو کریں"],
   turnOffTwoFactor: ["Turn off", "بند کریں"],
   scanCode: ["Scan this with Google Authenticator or a similar app, then type the code it shows.", "اسے گوگل اتھینٹیکیٹر یا ایسی کسی ایپ سے اسکین کریں، پھر وہاں دکھایا گیا کوڈ لکھیں۔"],
+  scanSamePhone: ["Is that app on this same phone? Then open it from here, or copy the key into it.", "کیا وہ ایپ اسی فون پر ہے؟ تو اسے یہاں سے کھولیں، یا خفیہ کوڈ کاپی کر کے اس میں ڈالیں۔"],
+  openCodeApp: ["Open that app", "وہ ایپ کھولیں"],
+  copyKey: ["Copy the key", "خفیہ کوڈ کاپی کریں"],
   backupCodes: ["Write these backup codes on paper. Each works once if you lose your phone.", "یہ بیک اپ کوڈ کاغذ پر لکھ لیں۔ فون گم ہونے پر ہر کوڈ ایک بار چلے گا۔"],
+  closeShop: ["Delete shop and account", "دکان اور اکاؤنٹ حذف کریں"],
+  closeShopText: [
+    "The shop closes at once for everyone in it. For {days} days you can open it again. After that everything is deleted for ever. Save your lists as Excel first if you need them.",
+    "دکان سب کے لیے فوراً بند ہو جائے گی۔ {days} دن تک آپ اسے دوبارہ کھول سکتے ہیں۔ اس کے بعد سب کچھ ہمیشہ کے لیے حذف ہو جائے گا۔ ضرورت ہو تو پہلے اپنی لسٹیں ایکسل میں نکال لیں۔",
+  ],
+  closeShopExport: ["Save my lists first", "پہلے لسٹیں نکالیں"],
+  closeShopSure: ["Delete {name}?", "{name} حذف کریں؟"],
+  closeShopWarn: [
+    "Items, bills, khata, pictures and every login of this shop will be deleted {days} days from today. Until then only you can open it again. Type your password to continue.",
+    "اس دکان کی اشیاء، بل، کھاتہ، تصویریں اور تمام لاگ ان آج سے {days} دن بعد حذف ہو جائیں گے۔ اس سے پہلے صرف آپ اسے دوبارہ کھول سکتے ہیں۔ جاری رکھنے کے لیے پاس ورڈ لکھیں۔",
+  ],
+  closeShopButton: ["Close and delete", "بند کریں اور حذف کریں"],
+  deletedOn: ["Everything will be deleted on", "سب کچھ حذف ہونے کی تاریخ"],
+  reopenText: ["Until then you can open it again. Nothing will be missing.", "اس سے پہلے آپ اسے دوبارہ کھول سکتے ہیں۔ کچھ بھی ضائع نہیں ہوگا۔"],
+  reopen: ["Open my shop again", "میری دکان دوبارہ کھولیں"],
+  reopenAsk: ["Only the owner can open it again.", "صرف مالک اسے دوبارہ کھول سکتا ہے۔"],
 } satisfies Texts;

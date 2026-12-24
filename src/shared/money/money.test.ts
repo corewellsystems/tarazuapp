@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vitest";
 import {
   billTotals,
+  discountText,
   formatMoney,
   formatQuantity,
+  inAndOut,
   lineTotal,
   parseDiscount,
   parseMoney,
@@ -11,6 +13,7 @@ import {
   purchaseTotals,
   refundShare,
   settleBill,
+  sumBills,
   type Bill,
 } from "./index.ts";
 import { allocate } from "./math.ts";
@@ -247,3 +250,24 @@ function seeded(seed: number) {
     return state / 2_147_483_648;
   };
 }
+
+describe("sums below a list", () => {
+  test("what came in and what went out are kept apart", () => {
+    expect(inAndOut([5000, -2000, 0, 300, -50])).toEqual({ in: 5300, out: 2050 });
+    expect(inAndOut([])).toEqual({ in: 0, out: 0 });
+  });
+
+  test("a cancelled bill counts for nothing", () => {
+    const bills = [
+      { grandTotal: 10000, received: 4000, cancelledAt: null },
+      { grandTotal: 5000, received: 5000, cancelledAt: null },
+      { grandTotal: 99900, received: 0, cancelledAt: "2026-12-24T10:00:00Z" },
+    ];
+    expect(sumBills(bills)).toEqual({ count: 2, total: 15000, unpaid: 6000 });
+  });
+});
+
+test("a discount is written the way it is typed", () => {
+  for (const typed of ["50", "12.50", "5%", "2.50%"]) expect(discountText(parseDiscount(typed)!)).toBe(typed);
+  expect(discountText(null)).toBe("");
+});

@@ -6,15 +6,17 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AuthForm } from "@/components/auth/auth-form";
 import { CodeField } from "@/components/auth/code-field";
+import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { authClient, authErrorCode } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { openFresh } from "@/lib/open-fresh";
+import { authErrorCode } from "@/logic/auth-errors";
 
 /** Owners use an email, staff use a username. One box takes both. */
 export function LoginForm({ notice }: { notice: string | null }) {
   const t = useTranslations("Account");
   const router = useRouter();
-  const [needsAppCode, setNeedsAppCode] = useState(false);
+  const [step, setStep] = useState<"password" | "appCode" | "backupCode">("password");
 
   async function signIn({ login, password }: Record<string, string>) {
     const who = login!.trim();
@@ -29,23 +31,37 @@ export function LoginForm({ notice }: { notice: string | null }) {
     }
     if (error) return authErrorCode(error);
     if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
-      setNeedsAppCode(true);
+      setStep("appCode");
       return;
     }
     openFresh("/app");
   }
 
-  async function confirmAppCode({ code }: Record<string, string>) {
-    const { error } = await authClient.twoFactor.verifyTotp({ code: code! });
+  async function confirmCode({ code }: Record<string, string>) {
+    const { error } = step === "appCode" ? await authClient.twoFactor.verifyTotp({ code: code! }) : await authClient.twoFactor.verifyBackupCode({ code: code!.trim() });
     if (error) return authErrorCode(error);
     openFresh("/app");
   }
 
-  if (needsAppCode) {
+  if (step === "appCode") {
     return (
-      <AuthForm key="code" submitLabel={t("confirm")} onSubmit={confirmAppCode}>
-        <p className="mb-4 text-soft">{t("twoFactorText")}</p>
-        <CodeField label={t("twoFactorTitle")} />
+      <>
+        <AuthForm key={step} submitLabel={t("confirm")} onSubmit={confirmCode}>
+          <p className="mb-4 text-soft">{t("twoFactorText")}</p>
+          <CodeField label={t("twoFactorTitle")} />
+        </AuthForm>
+        <Button look="quiet" className="mt-3 w-full" onClick={() => setStep("backupCode")}>
+          {t("lostPhone")}
+        </Button>
+      </>
+    );
+  }
+
+  if (step === "backupCode") {
+    return (
+      <AuthForm key={step} submitLabel={t("confirm")} onSubmit={confirmCode}>
+        <p className="mb-4 text-soft">{t("backupCodeText")}</p>
+        <Field label={t("backupCode")} name="code" required dir="ltr" autoComplete="off" autoCapitalize="none" spellCheck={false} autoFocus />
       </AuthForm>
     );
   }

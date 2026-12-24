@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 import { useShop } from "@/components/app/shop";
 import { LinkButton } from "@/components/ui/button";
 import { Badge, Panel } from "@/components/ui/layout";
-import { RecordDialog, type FieldSpec } from "@/components/ui/record-form";
+import { RecordDialog } from "@/components/ui/record-form";
+import type { FieldSpec } from "@/logic/record-fields";
 import type { permissions as permissionTexts } from "@/messages/permissions";
 import { givablePermissions, type Permission, type Role } from "@/shared/permissions";
 

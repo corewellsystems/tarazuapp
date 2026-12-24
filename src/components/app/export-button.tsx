@@ -4,6 +4,7 @@ import { MicrosoftExcelLogoIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { saveFile } from "@/lib/mobile-app";
 import type { ColumnKind } from "@/server/services/reports";
 
 type ExportButtonProps = {
@@ -32,7 +33,8 @@ export function ExportButton({ fileName, columns, rows }: ExportButtonProps) {
         return value;
       }),
     );
-    await writeExcel([header, ...body], { columns: columns.map((column) => ({ width: column.kind === "text" ? 28 : 16 })) }).toFile(`${fileName}.xlsx`);
+    const file = await writeExcel([header, ...body], { columns: columns.map((column) => ({ width: column.kind === "text" ? 28 : 16 })) }).toBlob();
+    await saveFile(`${fileName}.xlsx`, file);
     setBusy(false);
   }
 

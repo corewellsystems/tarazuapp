@@ -36,12 +36,12 @@ const events = {
 
 /**
  * Counts visits, taps on WhatsApp and "Start free trial", and new shops. It sends
- * no name, email, mobile number or shop name. Only for pages in `countedPages`.
+ * no name, email, mobile number or shop name, and counts nothing inside our app. Only for pages in `countedPages`.
  */
 export function VisitTracking({ shopOpened = false }: { shopOpened?: boolean }) {
   if (!googleId && !metaId && !tiktokId) return null;
   const code = `(function () {
-  if (navigator.globalPrivacyControl) return;
+  if (navigator.globalPrivacyControl || window.ReactNativeWebView) return;
   function load(address) { var s = document.createElement("script"); s.async = true; s.src = address; document.head.appendChild(s); }
   ${googleId ? google : ""}${metaId ? meta : ""}${tiktokId ? tiktok : ""}
   var events = ${JSON.stringify(events)};

@@ -13,17 +13,21 @@ import { isEan13 } from "@/shared/barcode";
 import { formatMoney } from "@/shared/money";
 
 type Label = { name: string; price: number; code: string };
+type LabelButtonProps = Label & {
+  /** A phone's print box knows no label rolls, only sheets. */
+  onlySheets: boolean;
+};
 type Paper = "roll" | "sheet";
 
 /** Prints price stickers with a barcode, on a label roll or an A4 sticker sheet. */
-export function LabelButton(label: Label) {
+export function LabelButton({ onlySheets, ...label }: LabelButtonProps) {
   const t = useTranslations("Items");
   const tCommon = useTranslations("Common");
   const { business } = useShop();
   const { print, area } = usePrint();
   const [open, setOpen] = useState(false);
   const [count, setCount] = useState("10");
-  const [paper, setPaper] = useState<Paper>("roll");
+  const [paper, setPaper] = useState<Paper>(onlySheets ? "sheet" : "roll");
   const howMany = /^\d{1,3}$/.test(count) ? Number(count) : 0;
 
   return (
@@ -40,7 +44,7 @@ export function LabelButton(label: Label) {
             value={paper}
             onChange={(event) => setPaper(event.target.value as Paper)}
             options={[
-              { value: "roll", label: t("labelsRoll") },
+              ...(onlySheets ? [] : [{ value: "roll", label: t("labelsRoll") }]),
               { value: "sheet", label: t("labelsSheet") },
             ]}
           />

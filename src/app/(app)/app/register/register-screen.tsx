@@ -12,10 +12,12 @@ import { Money } from "@/components/ui/money";
 import { RecordDialog } from "@/components/ui/record-form";
 import { useToast } from "@/components/ui/toast";
 import { When } from "@/components/ui/when";
-import { useErrorText, useSave } from "@/lib/api";
+import { useSave } from "@/lib/api";
 import { useWaitingBills } from "@/lib/outbox";
+import { notes, useCashCount } from "@/logic/use-cash-count";
+import { useErrorText } from "@/logic/use-error-text";
 import type { Shift } from "@/server/services/register";
-import { amountText, formatMoney, parseMoney } from "@/shared/money";
+import { formatMoney } from "@/shared/money";
 import type { money as moneyTexts } from "@/messages/khata";
 
 type RegisterScreenProps = { current: Shift | null; past: Shift[]; seesExpected: boolean };
@@ -111,9 +113,6 @@ function PartRow({ name, paisa }: { name: string; paisa: number }) {
   );
 }
 
-const notes = [5000, 1000, 500, 100, 50, 20, 10];
-
-/** Counts by note, so nobody needs a calculator. The total can also be typed. */
 function CountForm({ shift, seesExpected, onDone }: { shift: Shift; seesExpected: boolean; onDone: () => void }) {
   const t = useTranslations("Register");
   const tCommon = useTranslations("Common");
@@ -121,20 +120,11 @@ function CountForm({ shift, seesExpected, onDone }: { shift: Shift; seesExpected
   const errorText = useErrorText();
   const toast = useToast();
   const { save, isSaving, error } = useSave();
-  const [pieces, setPieces] = useState<Record<number, string>>({});
-  const [text, setText] = useState("");
+  const count = useCashCount();
+  const { counted, text } = count;
   const [note, setNote] = useState("");
   const tOffline = useTranslations("Offline");
   const waiting = useWaitingBills(useShop().business.id).length;
-
-  const counted = text.trim() ? parseMoney(text) : null;
-
-  function countNotes(value: number, typed: string) {
-    const next = { ...pieces, [value]: typed.replace(/\D/g, "") };
-    setPieces(next);
-    const rupees = notes.reduce((sum, one) => sum + one * Number(next[one] || 0), 0);
-    setText(amountText(rupees * 100));
-  }
 
   async function close() {
     if (counted === null) return;
@@ -158,8 +148,8 @@ function CountForm({ shift, seesExpected, onDone }: { shift: Shift; seesExpected
             <span className="tabular-nums">{value} ×</span>
             <input
               inputMode="numeric"
-              value={pieces[value] ?? ""}
-              onChange={(event) => countNotes(value, event.target.value)}
+              value={count.pieces[value] ?? ""}
+              onChange={(event) => count.setPieces(value, event.target.value)}
               className="h-11 w-18 rounded-xl border border-line-strong text-center font-semibold"
             />
           </label>
@@ -170,10 +160,7 @@ function CountForm({ shift, seesExpected, onDone }: { shift: Shift; seesExpected
         label={t("counted")}
         error={text.trim() && counted === null ? tErrors("amountInvalid") : undefined}
         value={text}
-        onChange={(event) => {
-          setText(event.target.value);
-          setPieces({});
-        }}
+        onChange={(event) => count.setText(event.target.value)}
         inputMode="decimal"
         dir="ltr"
       />

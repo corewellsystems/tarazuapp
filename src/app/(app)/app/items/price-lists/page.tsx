@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { LinkButton } from "@/components/ui/button";
-import { Empty, PageHeader, Panel } from "@/components/ui/layout";
+import { PageHeader } from "@/components/ui/layout";
 import { pageContext } from "@/server/page";
 import { getListPrices, listPriceLists } from "@/server/services/items";
 import { AddPriceList, PriceTable } from "./price-table";
@@ -18,7 +18,7 @@ export default async function PriceListsPage({ searchParams }: PageProps<"/app/i
       <PageHeader title={t("priceLists")} text={t("priceListsText")}>
         <AddPriceList />
       </PageHeader>
-      {open && prices ? (
+      {open && prices && (
         <>
           <div className="mb-4 flex flex-wrap gap-2">
             {lists.map((one) => (
@@ -29,10 +29,6 @@ export default async function PriceListsPage({ searchParams }: PageProps<"/app/i
           </div>
           <PriceTable key={open.id} listId={open.id} rows={prices.rows} />
         </>
-      ) : (
-        <Panel>
-          <Empty text={t("priceListsText")} />
-        </Panel>
       )}
     </>
   );

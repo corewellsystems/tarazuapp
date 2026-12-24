@@ -30,6 +30,8 @@ export const businesses = pgTable(
     receiptSize: text("receipt_size").$type<"80" | "58" | "a4">().notNull().default("80"),
     receiptNote: text("receipt_note"),
     suspendedAt: moment("suspended_at"),
+    /** The owner closed the shop. It can come back for 30 days, then everything is deleted. */
+    closedAt: moment("closed_at"),
     /** Many people share its login, so its setup and logins stay fixed. Only set by scripts/demo. */
     isDemo: boolean("is_demo").notNull().default(false),
     createdAt: moment("created_at").notNull().defaultNow(),

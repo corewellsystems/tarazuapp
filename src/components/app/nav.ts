@@ -71,7 +71,7 @@ const groups: NavGroup[] = [
 export const phoneLinks: NavLink[] = [
   { href: "/app", text: "home", icon: HouseIcon },
   { href: "/app/khata", text: "khata", icon: NotebookIcon, permission: "parties.view" },
-  { href: "/app/items", text: "items", icon: PackageIcon, permission: "items.view" },
+  { href: "/app/items", text: "itemsShort", icon: PackageIcon, permission: "items.view" },
   { href: "/app/more", text: "more", icon: BookOpenTextIcon },
 ];
 

@@ -7,7 +7,8 @@ import { useState } from "react";
 import { AuthForm } from "@/components/auth/auth-form";
 import { BotCheck } from "@/components/auth/bot-check";
 import { Field } from "@/components/ui/field";
-import { authClient, authErrorCode } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
+import { authErrorCode } from "@/logic/auth-errors";
 
 export function SignUpForm() {
   const t = useTranslations("Account");

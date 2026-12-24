@@ -1,9 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
-import type { errors } from "@/messages/errors";
 
 export type ApiError = { code: string; fields?: string[]; details?: Record<string, string | number> };
 export type ApiResult<T> = { data: T; error?: undefined } | { data?: undefined; error: ApiError };
@@ -23,15 +21,6 @@ export async function callApi<T>(method: Method, path: string, body?: unknown, e
   } catch {
     return { error: { code: "offline" } };
   }
-}
-
-/** Turns an error code into words the person understands. */
-export function useErrorText() {
-  const t = useTranslations("Errors");
-  return (error: ApiError) => {
-    const code = error.code as keyof typeof errors;
-    return t.has(code) ? t(code, { item: "", ...error.details }) : t("unexpected");
-  };
 }
 
 /** Saves something, then refreshes the page so every number on it is new. */

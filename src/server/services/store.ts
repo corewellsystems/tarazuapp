@@ -93,7 +93,7 @@ export type OrderRow = {
   itemsTotal: number;
   cancelReason: string | null;
   saleId: string | null;
-  lines: { name: string; unit: string; quantity: number; unitPrice: number; taxRate: number }[];
+  lines: { name: string; nameUr: string | null; unit: string; quantity: number; unitPrice: number; taxRate: number }[];
 };
 
 const statusOf = sql`case when o.cancelled_at is not null then 'cancelled' when o.delivered_at is not null then 'delivered'
@@ -118,7 +118,7 @@ export function listOrders(context: Context): Promise<OrderRow[]> {
           o.cancel_reason as "cancelReason", o.sale_id as "saleId",
           ${statusOf} as status,
           (select sum(round(l.unit_price::numeric * l.quantity / 1000))::bigint from online_order_items l where l.order_id = o.id) as "itemsTotal",
-          (select json_agg(json_build_object('name', i.name, 'unit', i.unit, 'quantity', l.quantity, 'unitPrice', l.unit_price, 'taxRate', i.tax_rate) order by l.position)
+          (select json_agg(json_build_object('name', i.name, 'nameUr', i.name_ur, 'unit', i.unit, 'quantity', l.quantity, 'unitPrice', l.unit_price, 'taxRate', i.tax_rate) order by l.position)
             from online_order_items l join items i on i.id = l.item_id where l.order_id = o.id) as lines
         from online_orders o
         order by o.delivered_at is not null or o.cancelled_at is not null, o.created_at desc limit 200`,

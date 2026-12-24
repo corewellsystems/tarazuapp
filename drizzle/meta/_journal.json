@@ -85,6 +85,13 @@
       "when": 1797955644614,
       "tag": "0011_plan_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798103355561,
+      "tag": "0012_close_shop",
+      "breakpoints": true
     }
   ]
 }

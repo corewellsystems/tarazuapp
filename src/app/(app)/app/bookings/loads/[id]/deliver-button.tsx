@@ -3,13 +3,15 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { uuidv7 } from "uuidv7";
-import { PaidNow, usePaidNow } from "@/components/app/paid-now";
+import { PaidNow } from "@/components/app/paid-now";
 import { useShop } from "@/components/app/shop";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
-import { useErrorText, useSave } from "@/lib/api";
+import { useSave } from "@/lib/api";
+import { useErrorText } from "@/logic/use-error-text";
+import { usePaidNow } from "@/logic/use-paid-now";
 import type { BookingRow } from "@/server/services/distribution";
 import { billTotals, formatQuantity, parseQuantity } from "@/shared/money";
 import type { MethodKind } from "@/shared/payments";

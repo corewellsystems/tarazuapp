@@ -225,6 +225,7 @@ function SampleReceipt({ locale, isShort = false }: { locale: Locale; isShort?: 
           receiptSize: isShort ? "58" : "80",
           receiptNote: null,
           suspended: false,
+          closedAt: null,
     isDemo: false,
         }}
       />

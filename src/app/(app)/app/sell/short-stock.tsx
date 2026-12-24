@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Quantity } from "@/components/app/quantity";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import type { Shortage } from "./use-bill";
+import { nameIn } from "@/logic/item-name";
+import type { Shortage } from "@/logic/use-bill";
 
 type ShortStockDialogProps = { open: boolean; shortages: Shortage[]; isSaving: boolean; onBack: () => void; onSell: () => void };
 
@@ -22,7 +23,7 @@ export function ShortStockDialog({ open, shortages, isSaving, onBack, onSell }: 
       <ul className="mt-4 divide-y divide-line rounded-xl border border-line">
         {shortages.map(({ item, needed }) => (
           <li key={item.id} className="px-4 py-3">
-            <p className="font-semibold">{locale === "ur" ? (item.nameUr ?? item.name) : item.name}</p>
+            <p className="font-semibold">{nameIn(locale, item)}</p>
             <p className="flex flex-wrap justify-between gap-x-6">
               <span>
                 {t("inStock")}: <strong className="text-owed"><Quantity value={item.stock} unit={item.unit} /></strong>

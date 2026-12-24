@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Field, SelectField } from "@/components/ui/field";
 import { Panel } from "@/components/ui/layout";
 import { useToast } from "@/components/ui/toast";
-import { useErrorText, useSave } from "@/lib/api";
+import { useSave } from "@/lib/api";
+import { useErrorText } from "@/logic/use-error-text";
 import type { CatalogItem } from "@/server/services/items";
 import { parseQuantity } from "@/shared/money";
 
@@ -54,7 +55,7 @@ export function TransferForm({ items }: { items: CatalogItem[] }) {
     });
     if (done === null) return;
     toast(tCommon("saved"));
-    router.push("/app/transfers");
+    router.replace("/app/transfers");
   }
 
   return (

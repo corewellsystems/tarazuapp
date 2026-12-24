@@ -1,9 +1,9 @@
 "use client";
 
 import { WhatsappLogoIcon } from "@phosphor-icons/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { PaidNow, usePaidNow } from "@/components/app/paid-now";
+import { PaidNow } from "@/components/app/paid-now";
 import { Quantity } from "@/components/app/quantity";
 import { useShop } from "@/components/app/shop";
 import { Button, LinkButton } from "@/components/ui/button";
@@ -13,28 +13,27 @@ import { Badge } from "@/components/ui/layout";
 import { Money } from "@/components/ui/money";
 import { useToast } from "@/components/ui/toast";
 import { When } from "@/components/ui/when";
-import { callApi, useErrorText, useSave } from "@/lib/api";
+import { callApi, useSave } from "@/lib/api";
 import { openWhatsapp } from "@/lib/whatsapp";
-import type { OrderRow, OrderStatus } from "@/server/services/store";
-import { billTotals, lineTotal } from "@/shared/money";
+import { nameIn } from "@/logic/item-name";
+import { isFinished, orderBill, orderMessage, orderTones } from "@/logic/orders";
+import { useErrorText } from "@/logic/use-error-text";
+import { usePaidNow } from "@/logic/use-paid-now";
+import type { OrderRow } from "@/server/services/store";
+import { lineTotal } from "@/shared/money";
 import { useRouter } from "next/navigation";
 
 type Method = { id: string; name: string };
-type OrderCardProps = { order: OrderRow; methods: Method[]; slug: string; shopName: string; isReadOnly: boolean };
-
-const tones: Record<OrderStatus, "warn" | "plain" | "good" | "bad"> = { new: "warn", confirmed: "plain", sent: "plain", delivered: "good", cancelled: "bad" };
+type OrderCardProps = { order: OrderRow; methods: Method[]; shop: { name: string; slug: string }; isReadOnly: boolean };
 
 /** One online order, with the one thing to do next. */
-export function OrderCard({ order, methods, slug, shopName, isReadOnly }: OrderCardProps) {
+export function OrderCard({ order, methods, shop, isReadOnly }: OrderCardProps) {
   const t = useTranslations("Store");
   const tCommon = useTranslations("Common");
+  const locale = useLocale();
   const { business } = useShop();
-  const bill = billTotals({ lines: order.lines, charges: order.deliveryFee, roundTo: business.roundTo });
-  const message = () => {
-    const text = t("message", { name: order.customerName, shop: shopName, number: order.serial });
-    return `${text}\n${t("seeOrder")} ${window.location.origin}/shop/${slug}/orders/${order.id}`;
-  };
-  const isOpen = order.status === "new" || order.status === "confirmed" || order.status === "sent";
+  const bill = orderBill(order, business.roundTo);
+  const message = () => orderMessage(t, order, shop, window.location.origin);
 
   return (
     <li className={`flex flex-col rounded-2xl border bg-surface p-5 shadow-card ${order.status === "new" ? "border-cream-line" : "border-line"}`}>
@@ -45,7 +44,7 @@ export function OrderCard({ order, methods, slug, shopName, isReadOnly }: OrderC
             <When at={order.at} time />
           </p>
         </div>
-        <Badge tone={tones[order.status]}>{t(`status_${order.status}`)}</Badge>
+        <Badge tone={orderTones[order.status]}>{t(`status_${order.status}`)}</Badge>
       </div>
 
       <div className="mt-3 flex items-start justify-between gap-4">
@@ -71,7 +70,7 @@ export function OrderCard({ order, methods, slug, shopName, isReadOnly }: OrderC
         {order.lines.map((line, index) => (
           <li key={index} className="flex justify-between gap-4 py-0.5">
             <span>
-              {line.name} <Quantity value={line.quantity} unit={line.unit} />
+              {nameIn(locale, line)} <Quantity value={line.quantity} unit={line.unit} />
             </span>
             <Money paisa={lineTotal(line).net} />
           </li>
@@ -84,7 +83,7 @@ export function OrderCard({ order, methods, slug, shopName, isReadOnly }: OrderC
         </li>
       </ul>
 
-      {isOpen && !isReadOnly && (
+      {!isFinished(order) && !isReadOnly && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
           <ConfirmButton
             look="quiet"

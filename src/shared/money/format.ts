@@ -23,6 +23,12 @@ export function amountText(paisa: Paisa): string {
   return `${Math.floor(paisa / 100)}${rest === 0 ? "" : `.${String(rest).padStart(2, "0")}`}`;
 }
 
+/** A discount the way someone types it: "50" rupees, or "5%". */
+export function discountText(discount: Discount | null): string {
+  if (!discount) return "";
+  return discount.kind === "amount" ? amountText(discount.amount) : `${amountText(discount.rate)}%`;
+}
+
 /** 1500 becomes "1.5", and 2000 becomes "2". */
 export function formatQuantity(quantity: Thousandths): string {
   return String(quantity / 1000);

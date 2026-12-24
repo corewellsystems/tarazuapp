@@ -1,11 +1,11 @@
 import "server-only";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { z } from "zod";
 import { multiplyDivide } from "@/shared/money";
 import { adjustmentReasons, removingReasons } from "@/shared/stock";
 import { allowRead, allowWrite, inBusiness, type Context } from "../auth/context";
-import { items, stockAdjustments, stockTransferItems, stockTransfers, user } from "../db/schema";
+import { items, stockAdjustments, stockTransferItems, stockTransfers } from "../db/schema";
 import { nextSerial, rowsOf, type BusinessDb } from "../db/with-business";
 import { AppError } from "../errors";
 import { record } from "./audit";
@@ -76,29 +76,6 @@ export function adjustStock(context: Context, input: z.infer<typeof adjustmentIn
     await record(tx, context, "stock.adjusted", input.itemId, { name: item.name, change: change / 1000, reason: input.reason });
     return { id: input.id };
   });
-}
-
-export function listAdjustments(context: Context) {
-  allowRead(context, "stock.adjust");
-  return inBusiness(context, (tx) =>
-    tx
-      .select({
-        id: stockAdjustments.id,
-        at: stockAdjustments.adjustedAt,
-        item: items.name,
-        quantity: stockAdjustments.quantity,
-        reason: stockAdjustments.reason,
-        note: stockAdjustments.note,
-        person: user.name,
-        cancelledAt: stockAdjustments.cancelledAt,
-      })
-      .from(stockAdjustments)
-      .innerJoin(items, eq(items.id, stockAdjustments.itemId))
-      .leftJoin(user, eq(user.id, stockAdjustments.createdBy))
-      .where(eq(stockAdjustments.branchId, context.branch.id))
-      .orderBy(desc(stockAdjustments.adjustedAt))
-      .limit(200),
-  );
 }
 
 export function cancelAdjustment(context: Context, adjustmentId: string, reason: string | null) {

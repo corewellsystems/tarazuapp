@@ -4,8 +4,9 @@
  */
 export { billTotals, lineTotal, profit, purchaseTotals, refundShare, roundMoney, settleBill } from "./bill.ts";
 export { multiplyDivide } from "./math.ts";
+export { inAndOut, sumBills } from "./sums.ts";
 export { depreciationAfter, monthsBetween, salaryFor } from "./yearly.ts";
 export type { Bill, BillLine, Discount } from "./bill.ts";
-export { amountText, formatMoney, formatQuantity, parseDiscount, parseMoney, parseQuantity } from "./format.ts";
+export { amountText, discountText, formatMoney, formatQuantity, parseDiscount, parseMoney, parseQuantity } from "./format.ts";
 export type { Grouping } from "./format.ts";
 export type { BasisPoints, Paisa, Thousandths } from "./math.ts";

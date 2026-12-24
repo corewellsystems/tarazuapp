@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { renderSVG } from "uqr";
-import { Button } from "@/components/ui/button";
+import { Button, LinkButton } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Panel } from "@/components/ui/layout";
-import { authClient, authErrorCode } from "@/lib/auth-client";
+import { useToast } from "@/components/ui/toast";
+import { authClient } from "@/lib/auth-client";
+import { authErrorCode } from "@/logic/auth-errors";
 import { AuthForm } from "./auth-form";
 import { CodeField } from "./code-field";
 
@@ -57,6 +59,7 @@ export function TwoFactor({ isOn }: { isOn: boolean }) {
           <AuthForm key="code" submitLabel={t("turnOnTwoFactor")} onSubmit={prove}>
             <p>{t("scanCode")}</p>
             <div className="mx-auto my-4 w-48" dangerouslySetInnerHTML={{ __html: renderSVG(setup.totpURI) }} />
+            <SamePhone totpURI={setup.totpURI} />
             <CodeField />
             <p className="mt-5">{t("backupCodes")}</p>
             <ul dir="ltr" className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-canvas p-3 text-center font-medium select-all">
@@ -72,5 +75,25 @@ export function TwoFactor({ isOn }: { isOn: boolean }) {
         )}
       </Dialog>
     </Panel>
+  );
+}
+
+/** A phone cannot scan its own screen, so there the code app is opened or given the key. */
+function SamePhone({ totpURI }: { totpURI: string }) {
+  const t = useTranslations("Settings");
+  const toast = useToast();
+  const key = new URL(totpURI).searchParams.get("secret")!;
+  return (
+    <div className="mb-5 hidden pointer-coarse:block">
+      <p className="text-soft">{t("scanSamePhone")}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <LinkButton size="small" href={totpURI}>
+          {t("openCodeApp")}
+        </LinkButton>
+        <Button size="small" onClick={() => navigator.clipboard.writeText(key).then(() => toast(t("copied")))}>
+          {t("copyKey")}
+        </Button>
+      </div>
+    </div>
   );
 }

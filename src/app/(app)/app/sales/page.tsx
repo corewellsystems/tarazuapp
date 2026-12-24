@@ -6,6 +6,7 @@ import { Money } from "@/components/ui/money";
 import { When } from "@/components/ui/when";
 import { pageContext } from "@/server/page";
 import { listSales, saleFilter } from "@/server/services/sales";
+import { sumBills } from "@/shared/money";
 
 export default async function SalesPage({ searchParams }: PageProps<"/app/sales">) {
   const context = await pageContext("sales.view");
@@ -13,12 +14,11 @@ export default async function SalesPage({ searchParams }: PageProps<"/app/sales"
   const rows = await listSales(context, filter);
   const t = await getTranslations("Sale");
   const tCommon = await getTranslations("Common");
-  const good = rows.filter((row) => !row.cancelledAt);
-  const sum = (pick: (row: (typeof rows)[number]) => number) => good.reduce((total, row) => total + pick(row), 0);
+  const sums = sumBills(rows);
 
   return (
     <>
-      <PageHeader title={t("listTitle")} text={t("billsCount", { count: good.length })} />
+      <PageHeader title={t("listTitle")} text={t("billsCount", { count: sums.count })} />
       <div className="mb-4 flex flex-wrap gap-2.5">
         <DateRange from={filter.from} to={filter.to} />
         <SearchBox label={t("findBill")} />
@@ -71,8 +71,8 @@ export default async function SalesPage({ searchParams }: PageProps<"/app/sales"
               null,
               null,
               null,
-              <Money key="total" paisa={sum((row) => row.grandTotal)} />,
-              <Money key="udhaar" paisa={sum((row) => row.grandTotal - row.received)} />,
+              <Money key="total" paisa={sums.total} />,
+              <Money key="udhaar" paisa={sums.unpaid} />,
             ]}
           />
         )}

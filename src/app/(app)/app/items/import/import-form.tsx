@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Panel, Table } from "@/components/ui/layout";
 import { Money } from "@/components/ui/money";
 import { useToast } from "@/components/ui/toast";
-import { useErrorText, useSave } from "@/lib/api";
+import { useSave } from "@/lib/api";
+import { saveFile } from "@/lib/mobile-app";
+import { useErrorText } from "@/logic/use-error-text";
 import { readSheet, type ImportRow, type Problem } from "./read-sheet";
 
 const sample = [
@@ -20,7 +22,7 @@ const sample = [
 
 async function saveSample() {
   const { default: writeExcel } = await import("write-excel-file/browser");
-  await writeExcel(sample, { columns: sample[0]!.map(() => ({ width: 18 })) }).toFile("tarazu-items.xlsx");
+  await saveFile("tarazu-items.xlsx", await writeExcel(sample, { columns: sample[0]!.map(() => ({ width: 18 })) }).toBlob());
 }
 
 /** Shows what was understood from the sheet before anything is saved. */
@@ -49,7 +51,7 @@ export function ImportForm() {
     const done = await save("POST", "/api/v1/items/import", { rows: found.rows });
     if (done === null) return;
     toast(t("importDone", { count: done.added }));
-    router.push("/app/items");
+    router.replace("/app/items");
   }
 
   return (

@@ -4,8 +4,9 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { BotCheck } from "@/components/auth/bot-check";
 import { Field } from "@/components/ui/field";
-import { useErrorText, useSave } from "@/lib/api";
+import { useSave } from "@/lib/api";
 import { whatsappLink } from "@/lib/whatsapp";
+import { useErrorText } from "@/logic/use-error-text";
 
 type Kind = "existing" | "new";
 type CustomerLoginProps = {

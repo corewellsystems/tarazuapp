@@ -1,4 +1,5 @@
 import { directionOf, type Locale } from "@/i18n/locales";
+import { nameIn } from "@/logic/item-name";
 import { items } from "@/messages/items";
 import { receipt as texts } from "@/messages/sale";
 import type { Business } from "@/server/auth/context";
@@ -38,7 +39,7 @@ export function Receipt({ data, business }: { data: ReceiptData; business: Busin
   const { say, unit, date, day } = receiptWords(locale);
   const money = (paisa: number) => <bdi dir="ltr">{formatMoney(paisa, business.grouping)}</bdi>;
   const isWide = business.receiptSize === "a4";
-  const shopName = locale === "ur" ? (business.nameUr ?? business.name) : business.name;
+  const shopName = nameIn(locale, business);
 
   return (
     <div lang={locale} dir={directionOf(locale)} className={`receipt bg-white text-ink ${paper.width} ${paper.text} leading-(--leading-text)`}>
@@ -70,7 +71,7 @@ export function Receipt({ data, business }: { data: ReceiptData; business: Busin
           {data.lines.map((line, index) => (
             <tr key={index} className={isWide ? "border-b border-line" : ""}>
               <td className={`pe-2 align-top ${isWide ? "py-2" : "py-0.5"}`}>
-                <span className="font-semibold">{locale === "ur" ? (line.nameUr ?? line.name) : line.name}</span>
+                <span className="font-semibold">{nameIn(locale, line)}</span>
                 <span className="block">
                   <bdi dir="ltr">{formatQuantity(line.quantity)}</bdi> {line.pack ?? unit(line.unit)} × {money(line.unitPrice)}
                 </span>

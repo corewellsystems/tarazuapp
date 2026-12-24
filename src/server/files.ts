@@ -17,7 +17,7 @@ const pictureTypes = [
 ];
 
 /** Signs a request to the private storage and sends it. */
-async function askStorage(key: string, options: { method: "GET" | "PUT"; type?: string; bytes?: Uint8Array<ArrayBuffer> }): Promise<Response> {
+async function askStorage(key: string, options: { method: "GET" | "PUT" | "DELETE"; type?: string; bytes?: Uint8Array<ArrayBuffer> }): Promise<Response> {
   const client = new AwsClient({
     accessKeyId: process.env.S3_ACCESS_KEY_ID!,
     secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
@@ -56,4 +56,20 @@ export async function readPicture(key: string): Promise<Response> {
       "Cache-Control": "private, max-age=31536000, immutable",
     },
   });
+}
+
+/** Deletes every picture of one shop. Throws if one is left, so the caller can try again later. */
+export async function deletePictures(businessId: string): Promise<void> {
+  const list = async () => {
+    const response = await askStorage(`?list-type=2&prefix=${businessId}/`, { method: "GET" });
+    if (!response.ok) throw new Error(`Pictures were not listed: ${response.status}`);
+    return [...(await response.text()).matchAll(/<Key>([^<]+)<\/Key>/g)].map((match) => match[1]!);
+  };
+  // The storage lists 1,000 at a time.
+  for (let keys = await list(); keys.length > 0; keys = await list()) {
+    for (const key of keys) {
+      const response = await askStorage(key, { method: "DELETE" });
+      if (!response.ok) throw new Error(`A picture was not deleted: ${response.status}`);
+    }
+  }
 }

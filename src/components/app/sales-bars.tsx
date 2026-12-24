@@ -3,30 +3,19 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { When } from "@/components/ui/when";
+import { roundTop, weekday, type SalesDay } from "@/logic/sales-bars";
 import { formatMoney } from "@/shared/money";
-
-type Day = { day: string; sales: number };
-
-/** The next round number above the largest day, so the top line is easy to read. */
-function roundTop(paisa: number): number {
-  const rupees = Math.max(paisa / 100, 1);
-  const size = 10 ** Math.floor(Math.log10(rupees));
-  const step = [1, 2, 2.5, 5, 10].find((one) => one * size >= rupees) ?? 10;
-  return step * size * 100;
-}
 
 /**
  * Sales of the last days as thin columns. One colour, because it is one thing;
  * today stands out in light yellow. Pointing at a day, or moving with Tab, shows its amount.
  */
-export function SalesBars({ days }: { days: Day[] }) {
+export function SalesBars({ days }: { days: SalesDay[] }) {
   const t = useTranslations("Dashboard");
   const locale = useLocale();
   const [picked, setPicked] = useState<number | null>(null);
   const top = roundTop(Math.max(...days.map((day) => day.sales), 0));
   const shown = days[picked ?? days.length - 1]!;
-  const weekday = (day: string) =>
-    new Intl.DateTimeFormat(locale === "ur" ? "ur-PK" : "en-GB", { weekday: "short", timeZone: "UTC" }).format(new Date(day));
 
   return (
     <figure className="p-5">
@@ -76,7 +65,7 @@ export function SalesBars({ days }: { days: Day[] }) {
       <div aria-hidden className="ms-20 mt-1 flex text-xs text-soft">
         {days.map((day, index) => (
           <span key={day.day} className={`flex min-w-0 flex-1 justify-center whitespace-nowrap ${index % 2 === 0 ? "max-sm:invisible" : ""}`}>
-            {weekday(day.day)}
+            {weekday(day.day, locale)}
           </span>
         ))}
       </div>

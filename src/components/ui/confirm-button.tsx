@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { useErrorText, useSave, type Method } from "@/lib/api";
+import { useSave, type Method } from "@/lib/api";
+import { useErrorText } from "@/logic/use-error-text";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
 import { Field } from "./field";
@@ -57,7 +58,7 @@ export function ConfirmButton(props: ConfirmButtonProps) {
           </p>
         )}
         <div className="mt-5 flex flex-wrap justify-end gap-3">
-          <Button onClick={() => setOpen(false)}>{t("cancel")}</Button>
+          <Button onClick={() => setOpen(false)}>{t("goBack")}</Button>
           <Button look="danger" disabled={isSaving} onClick={confirm}>
             {isSaving ? t("saving") : confirmLabel}
           </Button>

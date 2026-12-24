@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/layout";
 import { useToast } from "@/components/ui/toast";
-import { useErrorText, useSave } from "@/lib/api";
+import { useSave } from "@/lib/api";
+import { useErrorText } from "@/logic/use-error-text";
 import type { EmployeeRow } from "@/server/services/payroll";
 
 const choices = ["present", "half", "absent", "leave"] as const;

@@ -23,6 +23,7 @@ export type BusinessRow = {
   planKind: "trial" | "paid" | "gift" | null;
   endsAt: string | null;
   suspended: boolean;
+  closed: boolean;
 };
 
 const planRank = sql`array_position(array['pro', 'mid', 'basic'], s.plan)`;
@@ -32,7 +33,7 @@ export async function listBusinesses(search: string): Promise<BusinessRow[]> {
   const { rows } = await platformDb().execute(sql`
     select b.id, b.name, b.kind, b.city, b.phone, u.name as owner, u.email, b.created_at as "joinedAt",
       (select max(x.updated_at) from memberships m join auth.sessions x on x.user_id = m.user_id where m.business_id = b.id) as "lastSeenAt",
-      p.plan, p.kind as "planKind", p.ends_at as "endsAt", b.suspended_at is not null as suspended
+      p.plan, p.kind as "planKind", p.ends_at as "endsAt", b.suspended_at is not null as suspended, b.closed_at is not null as closed
     from businesses b
     left join memberships o on o.business_id = b.id and o.role = 'owner'
     left join auth.users u on u.id = o.user_id

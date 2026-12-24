@@ -1,5 +1,6 @@
 import "server-only";
 import { sql, type SQL } from "drizzle-orm";
+import { types } from "pg";
 import { db } from "./client";
 
 export type BusinessDb = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -18,9 +19,17 @@ export function withBusiness<T>(businessId: string, work: (tx: BusinessDb) => Pr
   });
 }
 
-/** Runs a hand-written query and gives its rows. */
+/**
+ * Runs a hand-written query and gives its rows. The database writes a moment as
+ * "2026-12-24 05:20:00+00", which a phone cannot read, so it becomes "2026-12-24T05:20:00.000Z".
+ */
 export async function rowsOf<T>(tx: BusinessDb, query: SQL): Promise<T[]> {
-  return (await tx.execute(query)).rows as T[];
+  const { rows, fields } = await tx.execute(query);
+  for (const { name, dataTypeID } of fields) {
+    if (dataTypeID !== types.builtins.TIMESTAMPTZ) continue;
+    for (const row of rows) if (row[name]) row[name] = new Date(row[name] as string).toISOString();
+  }
+  return rows as T[];
 }
 
 /**

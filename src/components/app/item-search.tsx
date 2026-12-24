@@ -52,6 +52,8 @@ export function ItemSearch({ label, items, onPick }: ItemSearchProps) {
         autoFocus
         value={text}
         onChange={(event) => {
+          // On a phone the keyboard would cover the list below the box.
+          if (!text && window.matchMedia("(pointer: coarse)").matches) event.target.scrollIntoView({ behavior: "smooth" });
           setText(event.target.value);
           setActive(0);
         }}
@@ -67,7 +69,7 @@ export function ItemSearch({ label, items, onPick }: ItemSearchProps) {
             setActive(Math.max(active - 1, 0));
           } else if (event.key === "Escape") setText("");
         }}
-        className="min-h-13 w-full rounded-2xl border-2 border-ink bg-surface ps-11 pe-4 placeholder:text-soft"
+        className="min-h-13 w-full scroll-mt-20 rounded-2xl border-2 border-ink bg-surface ps-11 pe-4 placeholder:text-soft"
       />
       {search && (
         <ul id={listId} role="listbox" aria-label={label} className="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-2xl border border-line bg-surface shadow-raised">

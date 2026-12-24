@@ -6,9 +6,10 @@ import { useState } from "react";
 import { useShop } from "@/components/app/shop";
 import { Field, SelectField } from "@/components/ui/field";
 import { Money } from "@/components/ui/money";
-import { amountText, formatQuantity, lineTotal, parseDiscount, parseMoney, parseQuantity, type Discount } from "@/shared/money";
+import { nameIn } from "@/logic/item-name";
+import type { Bill, BillLine } from "@/logic/use-bill";
+import { amountText, discountText, formatQuantity, lineTotal, parseDiscount, parseMoney, parseQuantity } from "@/shared/money";
 import { sellsInParts } from "@/shared/units";
-import type { Bill, BillLine } from "./use-bill";
 
 export function BillLines({ bill }: { bill: Bill }) {
   const t = useTranslations("Sale");
@@ -31,7 +32,7 @@ function Line({ line, bill }: { line: BillLine; bill: Bill }) {
   const [isOpen, setOpen] = useState(false);
 
   const { item } = line;
-  const name = locale === "ur" ? (item.nameUr ?? item.name) : item.name;
+  const name = nameIn(locale, item);
   const pack = item.packs.find((one) => one.id === line.packId);
   const isShort = bill.shortages.some((one) => one.item.id === item.id);
   const hasParts = !pack && sellsInParts(item.unit);
@@ -132,11 +133,6 @@ function Line({ line, bill }: { line: BillLine; bill: Bill }) {
       )}
     </li>
   );
-}
-
-function discountText(discount: Discount | null): string {
-  if (!discount) return "";
-  return discount.kind === "amount" ? amountText(discount.amount) : `${amountText(discount.rate)}%`;
 }
 
 function StepButton({ label, ...props }: React.ComponentProps<"button"> & { label: string }) {

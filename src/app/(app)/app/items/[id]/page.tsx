@@ -7,6 +7,7 @@ import { pictureUrl } from "@/lib/picture-url";
 import { When } from "@/components/ui/when";
 import type { items as itemTexts } from "@/messages/items";
 import { can } from "@/server/auth/context";
+import { isInApp } from "@/server/in-app";
 import { pageContext } from "@/server/page";
 import { getItem } from "@/server/services/items";
 import { AdjustButton } from "./adjust-button";
@@ -27,7 +28,7 @@ export default async function ItemPage({ params }: PageProps<"/app/items/[id]">)
   return (
     <>
       <PageHeader title={item.name} text={[item.nameUr, item.category, item.brand].filter(Boolean).join(" · ")}>
-        {item.barcodes[0] && <LabelButton name={item.name} price={item.salePrice} code={item.barcodes[0]} />}
+        {item.barcodes[0] && <LabelButton name={item.name} price={item.salePrice} code={item.barcodes[0]} onlySheets={await isInApp()} />}
         {canEdit && !item.parentId && <LinkButton href={`/app/items/new?of=${item.id}`}>{t("addVariant")}</LinkButton>}
         {canEdit && <LinkButton href={`/app/items/${item.id}/edit`}>{tCommon("edit")}</LinkButton>}
         {can(context, "stock.adjust") && item.tracksStock && (

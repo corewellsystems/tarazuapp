@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { When } from "@/components/ui/when";
 import { callApi } from "@/lib/api";
-import type { BillContent } from "./use-bill";
+import type { BillContent } from "@/logic/use-bill";
 
 type HeldBill = { id: string; label: string; at: string; content: BillContent };
 

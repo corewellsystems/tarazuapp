@@ -34,6 +34,8 @@ export type Business = {
   receiptSize: "80" | "58" | "a4";
   receiptNote: string | null;
   suspended: boolean;
+  /** The owner closed the shop. It can be opened again for 30 days. */
+  closedAt: string | null;
   isDemo: boolean;
 };
 
@@ -83,10 +85,10 @@ export const getContext = cache(async (): Promise<Context | null> => {
   });
 });
 
-/** The shop, plan and permissions of one person, in the branch they asked for. */
+/** The shop, plan and permissions of one person, in the branch they asked for. Only `evenClosed` opens a closed shop. */
 export async function loadContext(
   user: { id: string; name: string; email: string },
-  asked: { branchId?: string; counterId?: string } = {},
+  asked: { branchId?: string; counterId?: string; evenClosed?: boolean } = {},
 ): Promise<Context | null> {
   const result = await db.execute(sql`select session_context(${user.id}) as row`);
   const row = result.rows[0]?.row as SessionRow | null;
@@ -94,6 +96,7 @@ export async function loadContext(
 
   const plan = row.subscription.plan;
   if (row.business.suspended) throw new AppError("suspended", 403);
+  if (row.business.closedAt && !asked.evenClosed) throw new AppError("shop_closed", 403);
   if (row.membership.seat > planDetails[plan].users) throw new AppError("seat_locked", 403);
 
   const allowed = row.membership.branchIds;

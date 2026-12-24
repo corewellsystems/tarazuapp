@@ -3,8 +3,9 @@
 import { ImageIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { callApi, useErrorText } from "@/lib/api";
+import { callApi } from "@/lib/api";
 import { pictureUrl } from "@/lib/picture-url";
+import { useErrorText } from "@/logic/use-error-text";
 
 type PictureFieldProps = {
   label: string;

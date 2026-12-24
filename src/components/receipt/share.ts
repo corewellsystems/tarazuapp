@@ -1,3 +1,4 @@
+import { nameIn } from "@/logic/item-name";
 import type { Business } from "@/server/auth/context";
 import { formatMoney, formatQuantity } from "@/shared/money";
 import type { ReceiptData } from "./receipt-data";
@@ -7,14 +8,14 @@ export function receiptMessage(data: ReceiptData, business: Business): string {
   const locale = business.receiptLanguage;
   const { say, unit, date } = receiptWords(locale);
   const money = (paisa: number) => formatMoney(paisa, business.grouping);
-  const shopName = locale === "ur" ? (business.nameUr ?? business.name) : business.name;
+  const shopName = nameIn(locale, business);
   return [
     `*${shopName}*`,
     `${say("bill")}: ${data.number}`,
     date(data.soldAt),
     "",
     ...data.lines.map((line) => {
-      const name = locale === "ur" ? (line.nameUr ?? line.name) : line.name;
+      const name = nameIn(locale, line);
       return `${name}, ${formatQuantity(line.quantity)} ${line.pack ?? unit(line.unit)}: ${money(line.gross)}`;
     }),
     "",
@@ -29,7 +30,7 @@ export function receiptMessage(data: ReceiptData, business: Business): string {
 
 export function reminderMessage(business: Business, party: { name: string; balance: number }): string {
   const { say } = receiptWords(business.receiptLanguage);
-  const shopName = business.receiptLanguage === "ur" ? (business.nameUr ?? business.name) : business.name;
+  const shopName = nameIn(business.receiptLanguage, business);
   return say("reminder")
     .replace("{name}", party.name)
     .replace("{shop}", shopName)

@@ -1,32 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { Field, SelectField } from "@/components/ui/field";
 import { Money } from "@/components/ui/money";
-import { amountText, parseMoney } from "@/shared/money";
+import type { PaidNow as Paid } from "@/logic/use-paid-now";
 
 type Method = { id: string; name: string };
 
-/** Money a delivery brought back. It starts as the full amount, because most people pay in full. */
-export function usePaidNow(total: number, methods: Method[]) {
-  const [text, setText] = useState<string | null>(null);
-  const [methodId, setMethodId] = useState(methods[0]?.id ?? "");
-  const amount = text === null ? total : text.trim() === "" ? 0 : parseMoney(text);
-  const isRight = amount !== null && amount <= total;
-  return {
-    total,
-    text: text ?? amountText(total),
-    setText,
-    methodId,
-    setMethodId,
-    isRight,
-    left: total - (amount ?? 0),
-    payments: amount ? [{ methodId, amount }] : [],
-  };
-}
-
-export function PaidNow({ paid, methods }: { paid: ReturnType<typeof usePaidNow>; methods: Method[] }) {
+export function PaidNow({ paid, methods }: { paid: Paid; methods: Method[] }) {
   const t = useTranslations("Delivery");
   const tCommon = useTranslations("Common");
   const tErrors = useTranslations("Errors");

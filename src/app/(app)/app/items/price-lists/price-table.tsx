@@ -8,7 +8,8 @@ import { Panel, Table } from "@/components/ui/layout";
 import { Money } from "@/components/ui/money";
 import { RecordDialog } from "@/components/ui/record-form";
 import { useToast } from "@/components/ui/toast";
-import { useErrorText, useSave } from "@/lib/api";
+import { useSave } from "@/lib/api";
+import { useErrorText } from "@/logic/use-error-text";
 import { amountText, parseMoney } from "@/shared/money";
 
 export function AddPriceList() {

@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { LinkButton } from "@/components/ui/button";
 import { Panel } from "@/components/ui/layout";
 import { can } from "@/server/auth/context";
+import { isInApp } from "@/server/in-app";
 import { pageContext } from "@/server/page";
 import { features, planFor } from "@/shared/plans";
 
@@ -27,7 +28,7 @@ export default async function LockedPage({ params }: PageProps<"/app/locked/[fea
       </span>
       <h1 className="mt-5 text-xl font-semibold">{t("lockedTitle", { feature: t(`feature_${feature}`), plan })}</h1>
       <p className="mt-2 text-soft">{t(`about_${feature}`)}</p>
-      {can(context, "billing.manage") ? (
+      {(await isInApp()) ? null : can(context, "billing.manage") ? (
         <LinkButton look="main" href="/app/settings/plan" className="mt-6">
           {t("lockedButton")}
         </LinkButton>

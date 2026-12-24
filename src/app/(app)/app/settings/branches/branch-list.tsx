@@ -7,8 +7,9 @@ import { useShop } from "@/components/app/shop";
 import { Button, LinkButton } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/field";
 import { Badge, Panel } from "@/components/ui/layout";
-import { RecordDialog, type FieldSpec } from "@/components/ui/record-form";
+import { RecordDialog } from "@/components/ui/record-form";
 import { useSave } from "@/lib/api";
+import type { FieldSpec } from "@/logic/record-fields";
 import type { Branch } from "@/server/auth/context";
 
 export function BranchList({ branches, limit }: { branches: Branch[]; limit: number }) {

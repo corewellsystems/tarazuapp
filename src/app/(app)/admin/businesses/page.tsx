@@ -45,7 +45,7 @@ export default async function BusinessesPage({ searchParams }: PageProps<"/admin
                 title: t("shop"),
                 cell: (row) => (
                   <>
-                    <span className="font-semibold">{row.name}</span> {row.suspended && <Badge tone="bad">{t("suspended")}</Badge>}
+                    <span className="font-semibold">{row.name}</span> {row.suspended && <Badge tone="bad">{t("suspended")}</Badge>} {row.closed && <Badge tone="bad">{t("closed")}</Badge>}
                     <span className="block text-sm text-soft">
                       {row.city}, <bdi dir="ltr">{row.phone}</bdi>
                     </span>

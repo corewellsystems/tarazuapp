@@ -7,7 +7,8 @@ import { AuthForm } from "@/components/auth/auth-form";
 import { BotCheck } from "@/components/auth/bot-check";
 import { CodeField, TestInboxLink } from "@/components/auth/code-field";
 import { Field } from "@/components/ui/field";
-import { authClient, authErrorCode } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
+import { authErrorCode } from "@/logic/auth-errors";
 
 export function ForgotForm({ isTesting }: { isTesting: boolean }) {
   const t = useTranslations("Account");

@@ -6,13 +6,15 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { uuidv7 } from "uuidv7";
 import { ItemSearch } from "@/components/app/item-search";
-import { PartyPicker, type PickedParty } from "@/components/app/party-picker";
+import { PartyPicker } from "@/components/app/party-picker";
 import { Button } from "@/components/ui/button";
 import { Field, SelectField } from "@/components/ui/field";
 import { Panel } from "@/components/ui/layout";
 import { Money } from "@/components/ui/money";
 import { useToast } from "@/components/ui/toast";
-import { useErrorText, useSave } from "@/lib/api";
+import { useSave } from "@/lib/api";
+import type { PickedParty } from "@/logic/use-bill";
+import { useErrorText } from "@/logic/use-error-text";
 import type { CatalogItem } from "@/server/services/items";
 import type { PartyRow } from "@/server/services/parties";
 import { addDays, today } from "@/shared/dates";
@@ -63,7 +65,7 @@ export function BookingForm({ items, customers, workers }: BookingFormProps) {
     });
     if (done === null) return;
     toast(tCommon("saved"));
-    router.push("/app/bookings");
+    router.replace("/app/bookings");
   }
 
   return (
@@ -88,8 +90,8 @@ export function BookingForm({ items, customers, workers }: BookingFormProps) {
         ) : (
           <ul className="divide-y divide-line">
             {read.map(({ line, quantity, price }) => (
-              <li key={line.key} className="grid grid-cols-2 items-end gap-3 px-5 py-3.5 sm:grid-cols-[2fr_1.2fr_1fr_1fr_auto]">
-                <p className="col-span-2 self-center font-semibold sm:col-span-1">{line.item.name}</p>
+              <li key={line.key} className="relative grid grid-cols-2 items-end gap-3 px-5 py-3.5 sm:grid-cols-[2fr_1.2fr_1fr_1fr_auto]">
+                <p className="col-span-2 pe-10 self-center font-semibold sm:col-span-1 sm:pe-0">{line.item.name}</p>
                 <SelectField
                   label={tItems("unit")}
                   value={line.packId ?? ""}
@@ -108,7 +110,7 @@ export function BookingForm({ items, customers, workers }: BookingFormProps) {
                   type="button"
                   aria-label={`${tCommon("remove")}: ${line.item.name}`}
                   onClick={() => setLines((old) => old.filter((one) => one.key !== line.key))}
-                  className="grid h-12 w-11 place-items-center justify-self-end rounded-xl text-soft hover:bg-owed-tint hover:text-owed"
+                  className="absolute end-2 top-1 grid h-12 w-11 place-items-center justify-self-end sm:static rounded-xl text-soft hover:bg-owed-tint hover:text-owed"
                 >
                   <TrashIcon size={20} />
                 </button>

@@ -4,7 +4,8 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { addDays, addMonths, monthOf, today } from "@/shared/dates";
+import { dayRanges } from "@/logic/day-ranges";
+import { today } from "@/shared/dates";
 
 /** Filters live in the page's address, so Back works and a page can be shared. */
 function useFilters() {
@@ -83,30 +84,20 @@ export function DateFilter({ label, name, value, kind = "date" }: { label: strin
 export function DateRange({ from, to }: { from: string; to: string }) {
   const t = useTranslations("Common");
   const filters = useFilters();
-  const now = today();
-  const month = monthOf(now);
-  const choices = [
-    { label: t("today"), from: now, to: now },
-    { label: t("yesterday"), from: addDays(now, -1), to: addDays(now, -1) },
-    { label: t("thisWeek"), from: addDays(now, -6), to: now },
-    { label: t("thisMonth"), from: month, to: now },
-    { label: t("lastMonth"), from: addMonths(month, -1), to: addDays(month, -1) },
-  ];
-
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="flex gap-1 slide-row rounded-xl border border-line bg-surface p-1">
-        {choices.map((choice) => {
+    <div className="flex max-w-full flex-wrap items-center gap-2">
+      <div className="flex max-w-full gap-1 slide-row rounded-xl border border-line bg-surface p-1">
+        {dayRanges().map((choice) => {
           const isOn = choice.from === from && choice.to === to;
           return (
             <button
-              key={choice.label}
+              key={choice.key}
               type="button"
               aria-pressed={isOn}
               onClick={() => filters.set({ from: choice.from, to: choice.to })}
               className={`min-h-9 shrink-0 rounded-lg px-3 text-sm font-medium whitespace-nowrap ${isOn ? "bg-ink text-white" : "text-soft hover:text-ink"}`}
             >
-              {choice.label}
+              {t(choice.key)}
             </button>
           );
         })}
@@ -114,7 +105,7 @@ export function DateRange({ from, to }: { from: string; to: string }) {
       <div className="flex items-center gap-1.5">
         <input type="date" aria-label={t("from")} value={from} max={to} onChange={(event) => event.target.value && filters.set({ from: event.target.value, to })} className={control} />
         <span className="text-soft">{t("to")}</span>
-        <input type="date" aria-label={t("to")} value={to} min={from} max={now} onChange={(event) => event.target.value && filters.set({ from, to: event.target.value })} className={control} />
+        <input type="date" aria-label={t("to")} value={to} min={from} max={today()} onChange={(event) => event.target.value && filters.set({ from, to: event.target.value })} className={control} />
       </div>
     </div>
   );

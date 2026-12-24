@@ -132,6 +132,23 @@ export function planReminderEmail({ business, plan, isTrial, reminder, endsAt }:
   };
 }
 
+/** To the owner who closed the shop, so that nobody can close it without them knowing. */
+export function shopClosedEmail(business: string, deletedOn: Date): Email {
+  const [day, dayUrdu] = [writeDate(deletedOn, "en"), writeDate(deletedOn, "ur")];
+  return {
+    subject: `Your shop is closed: ${business}`,
+    title: "Your shop is closed",
+    lines: [`Nobody can open it now, and its online store is off. On ${day} everything in it will be deleted for ever: items, bills, khata, pictures and logins.`, "Changed your mind? Sign in before that day and open it again. Nothing will be missing."],
+    facts: [["Shop", business], ["Deleted on", day]],
+    button: { label: "Open it again", href: `${siteUrl}/login` },
+    urdu: {
+      title: "آپ کی دکان بند ہو گئی ہے",
+      lines: [`${dayUrdu} کو اس کا سب کچھ ہمیشہ کے لیے حذف ہو جائے گا: اشیاء، بل، کھاتہ، تصویریں اور لاگ ان۔`, "ارادہ بدل جائے تو اس سے پہلے لاگ ان کر کے دکان دوبارہ کھول لیں۔ کچھ بھی ضائع نہیں ہوگا۔"],
+    },
+    safety: `If you did not do this, sign in now, open the shop again and change your password. ${neverAsk}`,
+  };
+}
+
 /** To us, so that a payment does not wait in the admin panel unseen. */
 export function paymentAlertEmail(payment: Payment, sender: { name: string; email: string; phone: string }): Email {
   return {

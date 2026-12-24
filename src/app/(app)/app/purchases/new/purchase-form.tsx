@@ -3,8 +3,7 @@
 import { TrashIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { uuidv7 } from "uuidv7";
 import { ItemSearch } from "@/components/app/item-search";
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,8 @@ import { Field, SelectField } from "@/components/ui/field";
 import { Panel } from "@/components/ui/layout";
 import { Money } from "@/components/ui/money";
 import { useToast } from "@/components/ui/toast";
-import { useErrorText, useSave } from "@/lib/api";
+import { useSave } from "@/lib/api";
+import { useErrorText } from "@/logic/use-error-text";
 import type { CatalogItem } from "@/server/services/items";
 import type { PartyRow } from "@/server/services/parties";
 import { startOf, today } from "@/shared/dates";
@@ -50,6 +50,12 @@ export function PurchaseForm({ items, suppliers, methods, priceLists }: Purchase
   const [methodId, setMethodId] = useState(methods[0]?.id ?? "");
   const [dueOn, setDueOn] = useState("");
 
+  // Coming back from adding a new item, it must be in the list.
+  useEffect(() => {
+    window.addEventListener("focus", router.refresh);
+    return () => window.removeEventListener("focus", router.refresh);
+  }, [router]);
+
   const read = lines.map((line) => ({ line, quantity: parseQuantity(line.quantity) || null, cost: parseMoney(line.cost) }));
   const discount = parseDiscount(discountText);
   const charges = chargesText.trim() ? parseMoney(chargesText) : 0;
@@ -85,7 +91,7 @@ export function PurchaseForm({ items, suppliers, methods, priceLists }: Purchase
     });
     if (saved === null) return;
     toast(tCommon("saved"));
-    router.push(`/app/purchases/${id}`);
+    router.replace(`/app/purchases/${id}`);
   }
 
   return (
@@ -116,9 +122,10 @@ export function PurchaseForm({ items, suppliers, methods, priceLists }: Purchase
 
         <ItemSearch label={t("addItem")} items={items} onPick={add} />
         <p>
-          <Link href="/app/items/new" className="text-sm font-medium underline underline-offset-4">
+          {/* In a tab of its own, so what is typed here stays. */}
+          <a href="/app/items/new" target="_blank" className="text-sm font-medium underline underline-offset-4">
             {t("newItem")}
-          </Link>
+          </a>
         </p>
 
         <Panel>
@@ -127,8 +134,8 @@ export function PurchaseForm({ items, suppliers, methods, priceLists }: Purchase
           ) : (
             <ul className="divide-y divide-line">
               {read.map(({ line, quantity, cost }) => (
-                <li key={line.key} className="grid grid-cols-2 items-start gap-3 px-4 py-3.5 sm:grid-cols-[2fr_1.2fr_1fr_1fr_1fr_auto] sm:items-end">
-                  <p className="col-span-2 self-center font-semibold sm:col-span-1">{line.item.name}</p>
+                <li key={line.key} className="relative grid grid-cols-2 items-start gap-3 px-4 py-3.5 sm:grid-cols-[2fr_1.2fr_1fr_1fr_1fr_auto] sm:items-end">
+                  <p className="col-span-2 pe-10 self-center font-semibold sm:col-span-1 sm:pe-0">{line.item.name}</p>
                   <SelectField
                     label={t("boughtAs")}
                     value={line.packId ?? ""}
@@ -161,7 +168,7 @@ export function PurchaseForm({ items, suppliers, methods, priceLists }: Purchase
                     type="button"
                     aria-label={`${tCommon("remove")}: ${line.item.name}`}
                     onClick={() => setLines((old) => old.filter((one) => one.key !== line.key))}
-                    className="grid h-12 w-11 place-items-center justify-self-end rounded-xl text-soft hover:bg-owed-tint hover:text-owed"
+                    className="absolute end-2 top-1 grid h-12 w-11 place-items-center justify-self-end sm:static rounded-xl text-soft hover:bg-owed-tint hover:text-owed"
                   >
                     <TrashIcon size={20} />
                   </button>

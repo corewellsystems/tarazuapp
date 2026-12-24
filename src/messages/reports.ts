@@ -9,7 +9,6 @@ export const reports = {
   thisBranch: ["This branch", "یہ برانچ"],
   empty: ["Nothing to show for these days.", "ان دنوں کے لیے کچھ نہیں۔"],
   total: ["Total", "کل"],
-  seeTable: ["See day by day", "دن بہ دن دیکھیں"],
 
   profit_loss: ["Profit and loss", "نفع نقصان"],
   about_profit_loss: ["What you earned after every cost.", "تمام خرچوں کے بعد اصل کمائی۔"],

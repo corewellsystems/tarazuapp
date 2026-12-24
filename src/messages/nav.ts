@@ -7,6 +7,7 @@ export const nav = {
   register: ["Cash drawer", "کیش گلّہ"],
   khata: ["Khata", "کھاتہ"],
   items: ["Items and stock", "اشیاء اور اسٹاک"],
+  itemsShort: ["Items", "اشیاء"],
   purchases: ["Purchases", "خریداری"],
   transfers: ["Stock transfer", "اسٹاک منتقلی"],
   money: ["Expenses and cash", "خرچہ اور کیش"],

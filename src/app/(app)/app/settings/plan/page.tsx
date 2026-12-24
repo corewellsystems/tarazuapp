@@ -4,6 +4,7 @@ import { HelpLink } from "@/components/help-link";
 import { Badge, Panel } from "@/components/ui/layout";
 import { Money } from "@/components/ui/money";
 import { When } from "@/components/ui/when";
+import { isInApp } from "@/server/in-app";
 import { pageContext } from "@/server/page";
 import { getPlatformSettings, listPlanPayments } from "@/server/services/plan";
 import { daysUntil } from "@/shared/dates";
@@ -15,6 +16,7 @@ const planNames = { basic: "planBasic", mid: "planMid", pro: "planPro" } as cons
 export default async function PlanPage() {
   const context = await pageContext("billing.manage");
   const t = await getTranslations("Settings");
+  const inApp = await isInApp();
   const [platform, payments] = await Promise.all([getPlatformSettings(), listPlanPayments(context)]);
   const waiting = payments.find((payment) => payment.accepted === null);
   const end = <When at={context.planEndsAt} />;
@@ -44,7 +46,7 @@ export default async function PlanPage() {
         </Panel>
       )}
 
-      <PlanPicker current={context.planKind === "trial" ? null : context.plan} platform={platform} />
+      {!inApp && <PlanPicker current={context.planKind === "trial" ? null : context.plan} platform={platform} />}
 
       {payments.length > 0 && (
         <Panel title={t("pastPayments")}>

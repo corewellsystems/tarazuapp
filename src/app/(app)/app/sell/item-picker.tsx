@@ -7,6 +7,8 @@ import { Button, LinkButton } from "@/components/ui/button";
 import { Empty } from "@/components/ui/layout";
 import { Money } from "@/components/ui/money";
 import { pictureUrl } from "@/lib/picture-url";
+import { barcodesOf, categoriesOf, itemFor, searchItems } from "@/logic/find-items";
+import { nameIn } from "@/logic/item-name";
 import type { CatalogItem } from "@/server/services/items";
 import { formatQuantity } from "@/shared/money";
 import { CameraScan } from "./camera-scan";
@@ -26,29 +28,11 @@ export function ItemPicker({ items, onPick }: ItemPickerProps) {
   const [shown, setShown] = useState(pageSize);
   const [isScanning, setScanning] = useState(false);
   const [missing, setMissing] = useState("");
-  const search = useDeferredValue(text.trim().toLowerCase());
+  const search = useDeferredValue(text);
 
-  const categories = useMemo(() => [...new Set(items.flatMap((item) => item.category ?? []))].sort(), [items]);
-
-  /** Every barcode, so a scan is found at once however long the list is. */
-  const byCode = useMemo(() => {
-    const codes = new Map<string, { item: CatalogItem; packId: string | null }>();
-    for (const item of items) {
-      for (const code of item.barcodes) codes.set(code, { item, packId: null });
-      for (const pack of item.packs) if (pack.barcode) codes.set(pack.barcode, { item, packId: pack.id });
-    }
-    return codes;
-  }, [items]);
-
-  const found = useMemo(
-    () =>
-      items.filter(
-        (item) =>
-          (!category || item.category === category) &&
-          (!search || item.name.toLowerCase().includes(search) || item.nameUr?.includes(search) || item.barcodes.some((code) => code.includes(search))),
-      ),
-    [items, category, search],
-  );
+  const categories = useMemo(() => categoriesOf(items), [items]);
+  const byCode = useMemo(() => barcodesOf(items), [items]);
+  const found = useMemo(() => searchItems(items, search, category), [items, category, search]);
 
   // A scanner types like a keyboard. Wherever the focus is, its letters land in the box.
   useEffect(() => {
@@ -74,11 +58,9 @@ export function ItemPicker({ items, onPick }: ItemPickerProps) {
   }
 
   function enter(code: string) {
-    const exact = byCode.get(code.trim());
-    if (exact) return pick(exact.item, exact.packId);
-    const match = items.filter((item) => item.name.toLowerCase().includes(code.trim().toLowerCase()) || item.nameUr?.includes(code.trim()));
-    if (code.trim() && match.length === 1) return pick(match[0]!, null);
-    if (code.trim() && match.length === 0) setMissing(code.trim());
+    const meant = itemFor(items, byCode, code);
+    if (meant === "none") setMissing(code.trim());
+    else if (meant) pick(meant.item, meant.packId);
   }
 
   if (items.length === 0) {
@@ -177,7 +159,7 @@ export function ItemPicker({ items, onPick }: ItemPickerProps) {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={pictureUrl(item.imageKey)} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
                   )}
-                  <span className="line-clamp-2 font-medium">{locale === "ur" ? (item.nameUr ?? item.name) : item.name}</span>
+                  <span className="line-clamp-2 font-medium">{nameIn(locale, item)}</span>
                 </span>
                 <span className="flex flex-wrap items-baseline justify-between gap-x-2">
                   <Money paisa={item.salePrice} className="font-semibold" />

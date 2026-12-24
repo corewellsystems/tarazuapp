@@ -9,4 +9,3 @@ export const shopKinds = [
   "distributor",
   "other",
 ] as const;
-export type ShopKind = (typeof shopKinds)[number];

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { printPage } from "@/lib/mobile-app";
 
 /**
  * Prints one thing, such as a receipt, without the rest of the page. Put `area`
@@ -15,7 +16,7 @@ export function usePrint() {
     const finish = () => setContent(null);
     window.addEventListener("afterprint", finish);
     // The Urdu font may still be loading the first time.
-    void document.fonts.ready.then(() => window.print());
+    void document.fonts.ready.then(printPage);
     return () => window.removeEventListener("afterprint", finish);
   }, [content]);
 

@@ -6,7 +6,7 @@ type Section = { title: string; text: string };
 type Document = { title: string; updated: string; sections: Section[] };
 type Both = { en: Document; ur: Document };
 
-export const legalUpdated = "2026-12-23";
+export const legalUpdated = "2026-12-24";
 
 export const terms: Both = {
   en: {
@@ -57,7 +57,8 @@ export const privacy: Both = {
       { title: "Cookies", text: "The system itself uses only the cookies it needs: to keep you signed in, and to remember your language, branch and counter." },
       { title: "Counting visits", text: "On our front page, these policy pages and the “your shop is ready” page, Google Analytics, Meta (Facebook and Instagram) and TikTok may count visits, so that we know which adverts work. They use their own cookies, and learn your device, your internet address and what you tapped, such as WhatsApp or “Start free trial”, and that a new shop was opened. We do not send them your name, email, mobile number or shop name. They are not on the pages where you type a password, inside your shop, or in a shop’s online store. If your browser sends the “Global Privacy Control” signal, they stay off." },
       { title: "On your device", text: "The sale screen keeps your item list and unsent bills on your device so that it works without internet. Signing out on a shared device is your responsibility." },
-      { title: "Your choices", text: "You can see, change and export your data at any time. To delete your account and its data, message us on WhatsApp. We confirm it through the owner’s email first." },
+      { title: "The mobile app", text: "The app keeps your item list and unsent bills on your phone, locked so that other apps cannot read them. It uses the camera only to scan barcodes and take item pictures, Bluetooth only for your receipt printer, and notices only to tell you about new online orders. It counts no visits and shows no adverts." },
+      { title: "Your choices", text: "You can see, change and export your data at any time. To delete your shop and every login in it, the owner opens My account in the settings and chooses “Delete shop and account”. The shop closes at once. For 30 days the owner can open it again. After that we delete everything for ever." },
       { title: "Your customers", text: "You decide which customers’ names and numbers to save. Keep only what your shop needs." },
     ],
   },
@@ -74,7 +75,8 @@ export const privacy: Both = {
       { title: "کوکیز", text: "سسٹم خود صرف ضروری کوکیز استعمال کرتا ہے: آپ کو لاگ ان رکھنے اور آپ کی زبان، برانچ اور کاؤنٹر یاد رکھنے کے لیے۔" },
       { title: "وزٹ کی گنتی", text: "ہمارے پہلے صفحے، ان پالیسی صفحوں اور ”آپ کی دکان تیار ہے“ والے صفحے پر Google Analytics، Meta (فیس بک اور انسٹاگرام) اور TikTok وزٹ گن سکتے ہیں، تاکہ ہمیں پتہ چلے کہ کون سا اشتہار کام کر رہا ہے۔ یہ اپنی کوکیز استعمال کرتے ہیں، اور انہیں آپ کی ڈیوائس، انٹرنیٹ پتہ، آپ نے کیا دبایا، جیسے واٹس ایپ یا مفت ٹرائل، اور نئی دکان کھلنے کا پتہ چلتا ہے۔ ہم انہیں آپ کا نام، ای میل، موبائل نمبر یا دکان کا نام نہیں بھیجتے۔ یہ ان صفحوں پر نہیں ہوتے جہاں آپ پاس ورڈ لکھتے ہیں، نہ آپ کی دکان کے اندر، اور نہ کسی دکان کے آن لائن اسٹور پر۔ اگر آپ کا براؤزر ”Global Privacy Control“ کا اشارہ بھیجے تو یہ بند رہتے ہیں۔" },
       { title: "آپ کی ڈیوائس پر", text: "فروخت والی اسکرین آپ کی اشیاء کی لسٹ اور نہ بھیجے گئے بل ڈیوائس پر رکھتی ہے تاکہ انٹرنیٹ کے بغیر بھی چلے۔ مشترکہ ڈیوائس پر لاگ آؤٹ کرنا آپ کی ذمہ داری ہے۔" },
-      { title: "آپ کے اختیار", text: "آپ کبھی بھی اپنا ڈیٹا دیکھ، بدل اور نکال سکتے ہیں۔ اکاؤنٹ اور اس کا ڈیٹا حذف کروانے کے لیے ہمیں واٹس ایپ کریں۔ ہم پہلے مالک کی ای میل سے تصدیق کرتے ہیں۔" },
+      { title: "موبائل ایپ", text: "ایپ آپ کی اشیاء کی لسٹ اور نہ بھیجے گئے بل فون پر تالے میں رکھتی ہے، دوسری ایپس انہیں نہیں پڑھ سکتیں۔ کیمرہ صرف بارکوڈ اور اشیاء کی تصویر کے لیے، بلوٹوتھ صرف رسید کے پرنٹر کے لیے، اور اطلاع صرف نئے آن لائن آرڈر کے لیے ہے۔ ایپ میں نہ وزٹ گنے جاتے ہیں اور نہ اشتہار ہیں۔" },
+      { title: "آپ کے اختیار", text: "آپ کبھی بھی اپنا ڈیٹا دیکھ، بدل اور نکال سکتے ہیں۔ دکان اور اس کے تمام لاگ ان حذف کرنے کے لیے مالک سیٹنگ میں ”میرا اکاؤنٹ“ کھول کر ”دکان اور اکاؤنٹ حذف کریں“ چنے۔ دکان فوراً بند ہو جاتی ہے۔ 30 دن تک مالک اسے دوبارہ کھول سکتا ہے۔ اس کے بعد ہم سب کچھ ہمیشہ کے لیے حذف کر دیتے ہیں۔" },
       { title: "آپ کے گاہک", text: "کن گاہکوں کے نام اور نمبر رکھنے ہیں، یہ آپ طے کرتے ہیں۔ صرف وہی رکھیں جو دکان کے لیے ضروری ہو۔" },
     ],
   },

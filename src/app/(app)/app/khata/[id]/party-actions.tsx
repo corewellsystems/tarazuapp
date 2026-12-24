@@ -2,14 +2,15 @@
 
 import { PrinterIcon, WhatsappLogoIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { uuidv7 } from "uuidv7";
 import { useShop } from "@/components/app/shop";
 import { reminderMessage } from "@/components/receipt/share";
 import { openWhatsapp } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
 import { RecordDialog } from "@/components/ui/record-form";
+import { printPage } from "@/lib/mobile-app";
+import { khataPaymentForm, likelyDirections, type SavedParty } from "@/logic/khata-forms";
 import type { MethodKind } from "@/shared/payments";
-import { PartyDialog, type SavedParty } from "../party-dialog";
+import { PartyDialog } from "../party-dialog";
 
 type PartyActionsProps = {
   party: SavedParty & { balance: number };
@@ -23,13 +24,11 @@ export function PartyActions({ party, methods, priceLists }: PartyActionsProps) 
   const { business, can, isReadOnly } = useShop();
   const canPay = can("khata.settle") && !isReadOnly;
 
-  /** The likely direction comes first and has the amount filled in. */
-  const theyOwe = party.balance > 0 || (party.balance === 0 && party.isCustomer);
-  const directions = theyOwe ? (["in", "out"] as const) : (["out", "in"] as const);
+  const directions = likelyDirections(party);
 
   return (
     <div className="no-print flex flex-wrap gap-2.5">
-      <Button onClick={() => window.print()}>
+      <Button onClick={printPage}>
         <PrinterIcon size={20} />
         {t("statement")}
       </Button>
@@ -49,14 +48,7 @@ export function PartyActions({ party, methods, priceLists }: PartyActionsProps) 
               title={t(direction === "in" ? "receiveFrom" : "giveTo", { name: party.name })}
               button={t(direction === "in" ? "receive" : "give")}
               buttonProps={{ look: isFirst ? "main" : "second" }}
-              path="/api/v1/payments/khata"
-              initial={{ methodId: methods[0]?.id, amount: isFirst && party.balance !== 0 ? Math.abs(party.balance) : null }}
-              toBody={(values) => ({ ...values, id: uuidv7(), partyId: party.id, direction })}
-              fields={[
-                { name: "amount", label: tCommon("amount"), kind: "money", required: true, half: true },
-                { name: "methodId", label: t("howPaid"), kind: "select", required: true, half: true, options: methods.map((method) => ({ value: method.id, label: method.name })) },
-                { name: "note", label: tCommon("note") },
-              ]}
+              {...khataPaymentForm({ say: t, common: tCommon, party, direction, methods })}
             />
           );
         })}

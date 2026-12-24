@@ -91,7 +91,6 @@ export const items = {
   labelsHow: ["How many labels?", "کتنے لیبل؟"],
   labelsRoll: ["Label roll, 50 × 25 mm", "لیبل رول، 50 × 25 ملی میٹر"],
   labelsSheet: ["A4 sticker sheet, 40 labels", "اے 4 اسٹیکر شیٹ، 40 لیبل"],
-  labelsNeedCode: ["This item has no barcode. Add one first.", "اس چیز کا بارکوڈ نہیں۔ پہلے شامل کریں۔"],
 
   priceLists: ["Price lists", "ریٹ لسٹیں"],
   priceListsText: ["Give some customers different prices, such as wholesale.", "کچھ گاہکوں کو الگ ریٹ دیں، جیسے ہول سیل۔"],

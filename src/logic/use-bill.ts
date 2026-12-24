@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { uuidv7 } from "uuidv7";
-import type { PickedParty } from "@/components/app/party-picker";
 import type { CatalogItem } from "@/server/services/items";
+import type { PartyRow } from "@/server/services/parties";
 import { billTotals, parseDiscount, parseMoney, type Discount } from "@/shared/money";
 import { priceFor } from "@/shared/price";
 import { takenFromShelf } from "@/shared/shelf";
+
+/** The part of a customer that a bill needs. */
+export type PickedParty = Pick<PartyRow, "id" | "name" | "phone" | "balance" | "priceListId" | "creditDays">;
 
 export type BillLine = {
   key: string;

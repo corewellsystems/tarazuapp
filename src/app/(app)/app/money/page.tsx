@@ -8,6 +8,7 @@ import { pageContext } from "@/server/page";
 import { period } from "@/server/services/inputs";
 import { listCash, listMethodBalances, listMoneyCategories } from "@/server/services/payments";
 import { today } from "@/shared/dates";
+import { inAndOut } from "@/shared/money";
 import { MoneyActions, MethodList } from "./money-actions";
 
 export default async function MoneyPage({ searchParams }: PageProps<"/app/money">) {
@@ -16,7 +17,7 @@ export default async function MoneyPage({ searchParams }: PageProps<"/app/money"
   const [rows, methods, categories] = await Promise.all([listCash(context, range), listMethodBalances(context), listMoneyCategories(context)]);
   const t = await getTranslations("Money");
   const tCommon = await getTranslations("Common");
-  const sum = (sign: 1 | -1) => rows.reduce((total, row) => total + Math.max(row.amount * sign, 0), 0);
+  const sums = inAndOut(rows.map((row) => row.amount));
 
   return (
     <>
@@ -74,7 +75,7 @@ export default async function MoneyPage({ searchParams }: PageProps<"/app/money"
                   ),
               },
             ]}
-            footer={[tCommon("total"), null, null, null, <Money key="in" paisa={sum(1)} />, <Money key="out" paisa={sum(-1)} />, null]}
+            footer={[tCommon("total"), null, null, null, <Money key="in" paisa={sums.in} />, <Money key="out" paisa={sums.out} />, null]}
           />
         )}
       </Panel>

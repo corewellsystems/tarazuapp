@@ -5,8 +5,9 @@ import { useState } from "react";
 import { AuthForm } from "@/components/auth/auth-form";
 import { CodeField, TestInboxLink } from "@/components/auth/code-field";
 import { Button } from "@/components/ui/button";
-import { authClient, authErrorCode } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { openFresh } from "@/lib/open-fresh";
+import { authErrorCode } from "@/logic/auth-errors";
 
 export function VerifyForm({ email, isTesting }: { email: string; isTesting: boolean }) {
   const t = useTranslations("Account");

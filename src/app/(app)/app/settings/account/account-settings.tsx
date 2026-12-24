@@ -12,7 +12,8 @@ import { Field } from "@/components/ui/field";
 import { Badge, Panel } from "@/components/ui/layout";
 import { useToast } from "@/components/ui/toast";
 import { When } from "@/components/ui/when";
-import { authClient, authErrorCode } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
+import { authErrorCode } from "@/logic/auth-errors";
 
 type Device = { id: string; token: string; browser: string; lastUsed: string; isThisOne: boolean };
 type AccountSettingsProps = { user: { name: string; email: string }; hasTwoFactor: boolean; devices: Device[] };

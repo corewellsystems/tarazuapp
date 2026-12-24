@@ -8,10 +8,12 @@ import { useShop } from "@/components/app/shop";
 import { Badge, Empty, Figure, PageHeader, Panel } from "@/components/ui/layout";
 import { Money } from "@/components/ui/money";
 import { When } from "@/components/ui/when";
+import { partiesOn, searchKhata } from "@/logic/find-parties";
+import type { Side } from "@/logic/khata-forms";
 import type { PartyRow } from "@/server/services/parties";
+import { inAndOut } from "@/shared/money";
 import { PartyDialog } from "./party-dialog";
 
-type Side = "customer" | "supplier";
 type KhataListProps = { parties: PartyRow[]; priceLists: { id: string; name: string }[]; startSide: Side };
 
 /** Everyone who owes the shop, and everyone the shop owes. */
@@ -22,10 +24,9 @@ export function KhataList({ parties, priceLists, startSide }: KhataListProps) {
   const [side, setSide] = useState<Side>(startSide);
   const [search, setSearch] = useState("");
 
-  const onSide = parties.filter((party) => (side === "customer" ? party.isCustomer : party.isSupplier));
-  const text = search.trim().toLowerCase();
-  const found = onSide.filter((party) => !text || [party.name, party.phone, party.area].some((value) => value?.toLowerCase().includes(text)));
-  const total = (sign: 1 | -1) => parties.reduce((sum, party) => sum + Math.max(party.balance * sign, 0), 0);
+  const onSide = partiesOn(parties, side);
+  const found = searchKhata(onSide, search);
+  const owed = inAndOut(parties.map((party) => party.balance));
 
   return (
     <>
@@ -35,10 +36,10 @@ export function KhataList({ parties, priceLists, startSide }: KhataListProps) {
 
       <div className="mb-5 grid max-w-2xl grid-cols-2 gap-3">
         <Figure label={t("toReceive")} tone="bad">
-          <Money paisa={total(1)} />
+          <Money paisa={owed.in} />
         </Figure>
         <Figure label={t("toGive")} tone="good">
-          <Money paisa={total(-1)} />
+          <Money paisa={owed.out} />
         </Figure>
       </div>
 

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { checkDigit, isEan13, makeBarcode } from "./barcode.ts";
 import { addDays, addMonths, dayOf, daysInMonth, monthOf, startOf, writeDate, writeTime } from "./dates.ts";
+import { isOlder } from "./mobile-app.ts";
 import { givablePermissions, permissions, permissionsOf } from "./permissions.ts";
 import { features, planDetails, planFor, planHas, plans } from "./plans.ts";
 
@@ -60,5 +61,14 @@ describe("permissions", () => {
   test("a custom role can never get the owner's own powers", () => {
     expect(givablePermissions).not.toContain("billing.manage");
     expect(permissionsOf("custom", ["staff.manage", "billing.manage", "sales.create"])).toEqual(["sales.create"]);
+  });
+});
+
+describe("the mobile app's version", () => {
+  test("compares numbers, not letters", () => {
+    expect(isOlder("1.9.0", "1.10.0")).toBe(true);
+    expect(isOlder("2.0.0", "1.10.0")).toBe(false);
+    expect(isOlder("1.2.3", "1.2.3")).toBe(false);
+    expect(isOlder("1.2", "1.2.1")).toBe(true);
   });
 });

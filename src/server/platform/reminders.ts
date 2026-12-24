@@ -33,7 +33,7 @@ export async function dueReminders(): Promise<Reminder[]> {
     join memberships o on o.business_id = b.id and o.role = 'owner'
     join auth.users u on u.id = o.user_id
     where l.ends_at between now() - interval '2 days' and now() + interval '3 days'
-      and not b.is_demo and b.suspended_at is null
+      and not b.is_demo and b.suspended_at is null and b.closed_at is null
       and not exists (select 1 from subscription_payments p where p.business_id = b.id and p.accepted is null)
       and not exists (
         select 1 from plan_reminders r where r.business_id = b.id and r.reminder = l.reminder and r.ends_at = l.ends_at

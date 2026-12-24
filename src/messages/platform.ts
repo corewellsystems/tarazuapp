@@ -25,6 +25,7 @@ export const platform = {
   kind_paid: ["Paid", "ادا شدہ"],
   kind_gift: ["Gift", "تحفہ"],
   suspended: ["Stopped", "روکی ہوئی"],
+  closed: ["Closed by the owner", "مالک نے بند کی"],
   giveDays: ["Give days", "دن دیں"],
   days: ["How many days", "کتنے دن"],
   suspend: ["Stop", "روکیں"],

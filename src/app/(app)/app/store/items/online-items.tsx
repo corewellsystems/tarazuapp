@@ -8,7 +8,8 @@ import { Money } from "@/components/ui/money";
 import { pictureUrl } from "@/lib/picture-url";
 import { RecordDialog } from "@/components/ui/record-form";
 import { useToast } from "@/components/ui/toast";
-import { callApi, useErrorText } from "@/lib/api";
+import { callApi } from "@/lib/api";
+import { useErrorText } from "@/logic/use-error-text";
 import type { OnlineItemRow } from "@/server/services/store";
 
 const most = 100;

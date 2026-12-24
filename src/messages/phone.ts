@@ -1,0 +1,53 @@
+import type { Texts } from ".";
+
+/** Only for the mobile app. */
+export const phone = {
+  noApp: ["No app on this phone can open this.", "اس فون پر اسے کھولنے والی کوئی ایپ نہیں۔"],
+  offlineNumbers: ["No internet. These are the last numbers this phone saw.", "انٹرنیٹ نہیں ہے۔ یہ اس فون کے آخری دیکھے ہوئے نمبر ہیں۔"],
+  readOnly: ["Your plan has ended. You can see everything, but not add anything new.", "آپ کا پلان ختم ہو گیا ہے۔ آپ سب کچھ دیکھ سکتے ہیں، لیکن نیا کچھ نہیں لکھ سکتے۔"],
+  oldAppTitle: ["This app is too old", "یہ ایپ پرانی ہو گئی ہے"],
+  oldAppText: ["Ask us for the new one on WhatsApp and install it over this one. Nothing in your shop is lost.", "واٹس ایپ پر ہم سے نئی ایپ لیں اور اسی کے اوپر لگا لیں۔ دکان کا کچھ بھی ضائع نہیں ہوگا۔"],
+
+  offlineExplain: ["Keep selling. Bills stay safe on this phone and are sent by themselves when the internet is back. Do not remove the app until then.", "فروخت جاری رکھیں۔ بل اس فون پر محفوظ ہیں اور انٹرنیٹ آتے ہی خود چلے جائیں گے۔ تب تک ایپ نہ ہٹائیں۔"],
+
+  thisPhone: ["This phone", "یہ فون"],
+  phoneSettings: ["App settings", "ایپ کی سیٹنگ"],
+  phoneSettingsHint: ["Language, lock and notices", "زبان، تالا اور اطلاعات"],
+  counter: ["Counter", "کاؤنٹر"],
+  version: ["Version {version}", "ورژن {version}"],
+  lock: ["Lock the app", "ایپ پر تالا"],
+  lockHint: ["Asks for your fingerprint or the phone’s PIN each time it is opened.", "ہر بار کھولنے پر فنگر پرنٹ یا فون کا پن مانگے گا۔"],
+  lockMissing: ["Set a PIN or fingerprint in the phone’s settings first.", "پہلے فون کی سیٹنگ میں پن یا فنگر پرنٹ لگائیں۔"],
+  unlock: ["Open Tarazu", "ترازو کھولیں"],
+  notices: ["Tell me about new online orders", "نئے آن لائن آرڈر کی اطلاع دیں"],
+  noticesHint: ["The phone checks every 15 minutes, and at once while the app is open.", "فون ہر 15 منٹ بعد دیکھتا ہے، اور ایپ کھلی ہو تو فوراً۔"],
+  noticesOff: ["Notices are off for Tarazu in the phone’s settings.", "فون کی سیٹنگ میں ترازو کی اطلاعات بند ہیں۔"],
+  openSettings: ["Open phone settings", "فون کی سیٹنگ کھولیں"],
+
+  printer: ["Receipt printer", "رسید کا پرنٹر"],
+  printerNone: ["Not chosen yet", "ابھی نہیں چنا"],
+  printerPaired: ["Bluetooth printers", "بلوٹوتھ پرنٹر"],
+  printerPairFirst: ["Turn on the printer and pair it in the phone’s Bluetooth settings. Then choose it here.", "پرنٹر چالو کریں اور فون کی بلوٹوتھ سیٹنگ میں اسے جوڑیں۔ پھر یہاں سے چنیں۔"],
+  printerShow: ["Show paired printers", "جڑے ہوئے پرنٹر دکھائیں"],
+  printerBluetooth: ["Bluetooth settings", "بلوٹوتھ سیٹنگ"],
+  printerNetwork: ["Printer on the shop’s Wi-Fi", "دکان کے وائی فائی والا پرنٹر"],
+  printerAddress: ["Its address, such as 192.168.1.50", "اس کا پتہ، جیسے 192.168.1.50"],
+  printerUse: ["Use this printer", "یہی پرنٹر لگائیں"],
+  printerForget: ["Remove the printer", "پرنٹر ہٹائیں"],
+  printerPaper: ["The paper size comes from Settings, Shop and receipt.", "کاغذ کا سائز سیٹنگ کے ”دکان اور رسید“ سے آتا ہے۔"],
+  printerA4: ["Your receipts are set to A4, so Android’s print box opens. Choose 80 mm or 58 mm paper in Settings to use a receipt printer.", "آپ کی رسید A4 پر ہے، اس لیے اینڈرائیڈ کا پرنٹ خانہ کھلے گا۔ رسید کے پرنٹر کے لیے سیٹنگ میں 80 یا 58 ملی میٹر کاغذ چنیں۔"],
+  testPrint: ["Print a test receipt", "آزمائشی رسید نکالیں"],
+  printed: ["Sent to the printer", "پرنٹر کو بھیج دیا"],
+  printOther: ["Other printer or PDF", "دوسرا پرنٹر یا PDF"],
+
+  allowCamera: ["Allow the camera", "کیمرے کی اجازت دیں"],
+  allowCameraText: ["The camera is used only to read barcodes and to take item pictures.", "کیمرہ صرف بارکوڈ پڑھنے اور اشیاء کی تصویر لینے کے لیے ہے۔"],
+  light: ["Light", "روشنی"],
+  scanAdded: ["{item} added", "{item} شامل ہو گئی"],
+  scanUnknown: ["No item has the barcode {code}.", "بارکوڈ {code} کسی شے کا نہیں ہے۔"],
+  takePicture: ["Take a picture", "تصویر کھینچیں"],
+  fromGallery: ["Choose from the phone", "فون سے چنیں"],
+  call: ["Call", "کال کریں"],
+  share: ["Share", "بھیجیں"],
+  otherDays: ["Other days", "دوسرے دن"],
+} satisfies Texts;

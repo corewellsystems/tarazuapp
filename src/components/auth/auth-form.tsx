@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useErrorText } from "@/lib/api";
+import { useErrorText } from "@/logic/use-error-text";
 
 type AuthFormProps = {
   submitLabel: string;

@@ -14,6 +14,7 @@ import { Logo, LogoMark } from "@/components/logo";
 import { PoweredBy } from "@/components/powered-by";
 import { ToastProvider } from "@/components/ui/toast";
 import { can } from "@/server/auth/context";
+import { isInApp } from "@/server/in-app";
 import { pageContext } from "@/server/page";
 import { countNewOrders } from "@/server/services/store";
 import { daysUntil } from "@/shared/dates";
@@ -29,6 +30,20 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const daysLeft = daysUntil(context.planEndsAt);
   const hasNotice = context.isReadOnly || daysLeft <= warnDays;
   const hasStore = can(context, "store.manage") && planHas(plan, "store");
+
+  // The mobile app has its own menu, bars and notices around the page.
+  if (await isInApp()) {
+    return (
+      <ShopProvider shop={shopFrom(context)}>
+        <ToastProvider>
+          <NewOrdersProvider loaded={null}>
+            <main className="px-4 py-5 [--top:0px]">{children}</main>
+          </NewOrdersProvider>
+        </ToastProvider>
+      </ShopProvider>
+    );
+  }
+
   const newOrders = hasStore ? { count: await countNewOrders(context) } : null;
 
   return (

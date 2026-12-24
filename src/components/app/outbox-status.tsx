@@ -9,9 +9,9 @@ import { Dialog } from "@/components/ui/dialog";
 import { Money } from "@/components/ui/money";
 import { useToast } from "@/components/ui/toast";
 import { When } from "@/components/ui/when";
-import { useErrorText } from "@/lib/api";
 import { startOfflineHelper, useIsOnline } from "@/lib/offline";
 import { dropWaitingBill, sendWaitingBills, useWaitingBills } from "@/lib/outbox";
+import { useErrorText } from "@/logic/use-error-text";
 import { useShop } from "./shop";
 
 const tryEvery = 20_000;

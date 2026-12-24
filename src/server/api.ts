@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { getContext, type Context } from "./auth/context";
+import { getContext, getLogin, type Context } from "./auth/context";
 import { AppError } from "./errors";
 
 type Params = Record<string, string>;
@@ -18,7 +18,7 @@ export function route<Body = undefined, Query = undefined>(
   return (request: Request, extra: { params: Promise<Params> }) =>
     answer(request, async () => {
       const context = await getContext();
-      if (!context) throw new AppError("sign_in", 401);
+      if (!context) throw (await getLogin()) ? new AppError("no_shop", 403) : new AppError("sign_in", 401);
       const query = input.query?.parse(Object.fromEntries(new URL(request.url).searchParams));
       const body = input.body ? await readBody(request, input.body) : undefined;
       return handle({ context, body: body as Body, query: query as Query, params: await extra.params, request });

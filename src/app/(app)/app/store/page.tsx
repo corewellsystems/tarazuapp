@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { LinkButton } from "@/components/ui/button";
 import { Empty, Panel } from "@/components/ui/layout";
+import { isFinished } from "@/logic/orders";
 import { pageContext } from "@/server/page";
 import { listMethods } from "@/server/services/payments";
 import { getStore, listOrders } from "@/server/services/store";
@@ -25,13 +26,12 @@ export default async function StoreOrdersPage() {
   }
 
   const [orders, methods] = await Promise.all([listOrders(context), listMethods(context)]);
-  const isFinished = (status: string) => status === "delivered" || status === "cancelled";
-  const open = orders.filter((order) => !isFinished(order.status));
-  const finished = orders.filter((order) => isFinished(order.status));
+  const open = orders.filter((order) => !isFinished(order));
+  const finished = orders.filter(isFinished);
   const cards = (list: typeof orders) => (
     <ul className="grid gap-4 lg:grid-cols-2">
       {list.map((order) => (
-        <OrderCard key={order.id} order={order} methods={methods} slug={store.slug} shopName={store.name} isReadOnly={context.isReadOnly} />
+        <OrderCard key={order.id} order={order} methods={methods} shop={store} isReadOnly={context.isReadOnly} />
       ))}
     </ul>
   );

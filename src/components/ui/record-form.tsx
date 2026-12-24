@@ -2,36 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { amountText, formatQuantity, parseMoney, parseQuantity } from "@/shared/money";
-import { useErrorText, useSave, type Method } from "@/lib/api";
+import { useSave, type Method } from "@/lib/api";
+import { leftToRight, numberKinds, readFields, shownFields, toText, type FieldSpec, type Value, type Values } from "@/logic/record-fields";
+import { useErrorText } from "@/logic/use-error-text";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
-import { Field, SelectField, TextareaField, ToggleField, type Option } from "./field";
+import { Field, SelectField, TextareaField, ToggleField } from "./field";
 import { PictureField } from "./picture-field";
 import { useToast } from "./toast";
-
-type Value = string | boolean | string[];
-type Values = Record<string, Value>;
-
-export type FieldSpec = {
-  name: string;
-  label: string;
-  hint?: string;
-  required?: boolean;
-  /** Takes half the row on wide screens. */
-  half?: boolean;
-  /** Only shown when this is true. Hidden fields are sent as null. */
-  showIf?: (values: Values) => boolean;
-} & (
-  | { kind?: "text" | "email" | "phone" | "code" | "password" | "date" | "textarea" }
-  | { kind: "money" | "quantity" | "percent" | "number" }
-  | { kind: "select"; options: Option[] }
-  /** Suggests words already used, but takes any. */
-  | { kind: "suggest"; suggestions: string[] }
-  | { kind: "checks"; options: Option[] }
-  | { kind: "toggle" }
-  | { kind: "picture" }
-);
 
 export type RecordFormProps = {
   fields: FieldSpec[];
@@ -47,29 +25,6 @@ export type RecordFormProps = {
   children?: React.ReactNode;
 };
 
-const numberKinds = ["money", "quantity", "percent", "number"];
-const leftToRight = ["email", "phone", "code", "password", ...numberKinds];
-
-function toText(field: FieldSpec, value: unknown): Value {
-  if (field.kind === "toggle") return Boolean(value);
-  if (field.kind === "checks") return (value as string[] | null) ?? [];
-  if (value === null || value === undefined) return "";
-  if (field.kind === "money" || field.kind === "percent") return amountText(value as number);
-  if (field.kind === "quantity") return formatQuantity(value as number);
-  return String(value);
-}
-
-/** What was typed, ready to send. Undefined means it is not a valid number. */
-function fromText(field: FieldSpec, value: Value): unknown {
-  if (typeof value !== "string") return value;
-  const text = value.trim();
-  if (text === "") return null;
-  if (field.kind === "money" || field.kind === "percent") return parseMoney(text) ?? undefined;
-  if (field.kind === "quantity") return parseQuantity(text) ?? undefined;
-  if (field.kind === "number") return /^\d{1,9}$/.test(text) ? Number(text) : undefined;
-  return text;
-}
-
 /**
  * Every simple form in the app. It reads money and quantities with the money
  * module, marks wrong boxes, and shows the server's answer in words.
@@ -83,9 +38,7 @@ export function RecordForm(props: RecordFormProps) {
   const [values, setValues] = useState<Values>(() =>
     Object.fromEntries(fields.map((field) => [field.name, toText(field, initial[field.name])])),
   );
-  const [wrong, setWrong] = useState<Record<string, string>>({});
-
-  const shown = fields.filter((field) => !field.showIf || field.showIf(values));
+  const [wrong, setWrong] = useState<Record<string, "amountInvalid" | "required">>({});
 
   function change(name: string, value: Value) {
     setValues((old) => ({ ...old, [name]: value }));
@@ -98,15 +51,7 @@ export function RecordForm(props: RecordFormProps) {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    const body: Record<string, unknown> = {};
-    const problems: Record<string, string> = {};
-    for (const field of fields) {
-      const value = shown.includes(field) ? fromText(field, values[field.name]!) : null;
-      const isEmpty = value === null || (Array.isArray(value) && value.length === 0);
-      if (value === undefined) problems[field.name] = tError("amountInvalid");
-      else if (isEmpty && field.required && shown.includes(field)) problems[field.name] = tError("required");
-      body[field.name] = value;
-    }
+    const { body, problems } = readFields(fields, values);
     setWrong(problems);
     if (Object.keys(problems).length > 0) return setError({ code: "invalid" });
 
@@ -116,13 +61,14 @@ export function RecordForm(props: RecordFormProps) {
 
   function problemWith(field: FieldSpec): string | undefined {
     const fromServer = error?.fields?.some((path) => path === field.name || path.startsWith(`${field.name}.`));
-    return wrong[field.name] ?? (fromServer ? tError("fieldInvalid") : undefined);
+    const problem = wrong[field.name] ?? (fromServer ? "fieldInvalid" : undefined);
+    return problem && tError(problem);
   }
 
   return (
     <form onSubmit={submit} noValidate>
       <div className="grid grid-cols-2 gap-x-4 gap-y-4">
-        {shown.map((field) => {
+        {shownFields(fields, values).map((field) => {
           const value = values[field.name]!;
           const frame = {
             label: field.label,

@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { RecordForm } from "@/components/ui/record-form";
+import { newPartyFrom, searchParties } from "@/logic/find-parties";
+import type { PickedParty } from "@/logic/use-bill";
 import type { PartyRow } from "@/server/services/parties";
 import { Balance } from "./balance";
-
-export type PickedParty = Pick<PartyRow, "id" | "name" | "phone" | "balance" | "priceListId" | "creditDays">;
 
 type PartyPickerProps = {
   open: boolean;
@@ -30,12 +30,7 @@ export function PartyPicker({ open, onClose, title, parties, onPick }: PartyPick
   const [isAdding, setAdding] = useState(false);
   const [newId, setNewId] = useState("");
 
-  const text = search.trim().toLowerCase();
-  const digits = text.replace(/\D/g, "");
-  const found = parties
-    .filter((party) => party.active)
-    .filter((party) => !text || party.name.toLowerCase().includes(text) || (digits.length > 2 && party.phone?.includes(digits)))
-    .slice(0, 50);
+  const found = searchParties(parties, search).slice(0, 50);
 
   function close() {
     setSearch("");
@@ -48,7 +43,7 @@ export function PartyPicker({ open, onClose, title, parties, onPick }: PartyPick
       {isAdding ? (
         <RecordForm
           path="/api/v1/parties/quick"
-          initial={/^\d/.test(search) ? { phone: search } : { name: search }}
+          initial={newPartyFrom(search)}
           toBody={(values) => ({ ...values, id: newId })}
           fields={[
             { name: "name", label: tKhata("name"), required: true },

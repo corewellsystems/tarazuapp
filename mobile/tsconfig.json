@@ -1,0 +1,20 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "types": [],
+    "paths": {
+      "~/*": ["./src/*"],
+      "@/*": ["../src/*"],
+      "react": ["./node_modules/@types/react"],
+      "next-intl": ["./node_modules/use-intl"],
+      "@phosphor-icons/react": ["./src/ui/icons.ts"],
+      "@phosphor-icons/react/ssr": ["./src/ui/icons.ts"]
+    }
+  },
+  "include": ["index.ts", "app.config.ts", "src", "modules", ".expo/types/**/*.ts", "expo-env.d.ts", "../src/i18n/types.d.ts"],
+  "exclude": ["node_modules", "android"]
+}

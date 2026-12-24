@@ -71,7 +71,6 @@ export const home = {
 
   priceTitle: ["One price. No extra charges.", "ایک قیمت۔ کوئی اضافی خرچہ نہیں۔"],
   priceText: ["Every plan starts with {days} free days and everything unlocked.", "ہر پلان {days} مفت دنوں سے شروع ہوتا ہے، سب کچھ کھلا ہوا۔"],
-  everyPlan: ["In every plan", "ہر پلان میں"],
   everyPlanList: [
     "Bills, returns, stock, khata, purchases, expenses, cash drawer, receipts, 10 reports, Excel, English and Urdu",
     "بل، واپسی، اسٹاک، کھاتہ، خریداری، خرچہ، گلّہ، رسید، 10 رپورٹس، ایکسل، اردو اور انگریزی",

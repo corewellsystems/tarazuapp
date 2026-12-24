@@ -1,0 +1,7 @@
+# The app has its own packages, so the website's build never sees them.
+packages:
+  - "."
+# Flat folders keep file names short enough for the Android tools on Windows.
+nodeLinker: hoisted
+# Only the packages named in package.json are built into the app. Without this, unused ones come along.
+autoInstallPeers: false

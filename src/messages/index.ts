@@ -11,6 +11,7 @@ import { khata, money, purchase, register } from "./khata";
 import { nav } from "./nav";
 import { offline } from "./offline";
 import { permissions } from "./permissions";
+import { phone } from "./phone";
 import { platform } from "./platform";
 import { ask, dashboard, reports, transfer } from "./reports";
 import { receipt, sale } from "./sale";
@@ -42,6 +43,7 @@ const areas = {
   Offline: offline,
   Payroll: payroll,
   Permissions: permissions,
+  Phone: phone,
   Platform: platform,
   Purchase: purchase,
   Receipt: receipt,

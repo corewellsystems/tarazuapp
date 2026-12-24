@@ -105,7 +105,7 @@ We copy ideas and features. We do not copy their text, images, design or code.
 | Languages | **next-intl** | English and Urdu with right-to-left |
 | Bot check | **Cloudflare Turnstile** | Free and usually invisible to the user |
 | Tests | **Vitest** | Money, data separation, and every service against the real database. Screens are checked by hand in the browser |
-| Mobile later | **Expo (React Native)** | Can reuse our money module and schemas |
+| Mobile app | **Expo (React Native)**, Android | Uses our money module, texts and receipt. See [MOBILE.md](MOBILE.md) |
 
 Exact versions are pinned in `package.json`. TypeScript stays on 6.0 for now, because the Next.js lint tools do not support 7 yet.
 
@@ -125,6 +125,7 @@ src/
     services/           All business logic, one file per area
     db/                 Schema, views, migrations
     auth/               Login and permissions
+  logic/                What a screen decides (a bill, a payment, a form), used by the website and the app
   shared/               No Next.js or React code, so mobile can reuse it
     money/              The only place money is calculated
     plans.ts            The only place plan limits are written
@@ -133,18 +134,20 @@ src/
     ui/                 Buttons, inputs, tables
   messages/             Every text, with English and Urdu side by side
 scripts/demo/           Makes the demo shops
+mobile/                 The Android app, with its own packages
 ```
 
-### Ready for mobile from day one
+### One server for the website and the app
 
 - Business logic lives only in `server/services`. The API is a thin layer over it.
-- Every write from the web goes through the same `/api/v1` that mobile will use. No logic is hidden in Server Actions, because a mobile app cannot call them.
+- Every write from the web goes through the same `/api/v1` that the app uses. No logic is hidden in Server Actions, because an app cannot call them.
 - Web sends a secure cookie, mobile sends a bearer token. Both lead to the same permission check.
 - Errors have fixed codes, so each app shows its own English or Urdu message.
-- Every input has one Zod schema in its service. An API description (OpenAPI) can be made from them when the mobile app starts.
+- Every input has one Zod schema in its service. The app reads the types of our own code, so a separate API description is not needed.
+- Phones keep old versions for months. In `/api/v1` we only add, and never remove or rename a field.
 - **No double bills.** The device creates each bill's ID and sends it with the request. If the internet drops and the app retries, the server returns the same bill.
 
-Until the mobile app exists, the web app works in a phone browser and can be added to the home screen.
+iPhone users keep the website, which works in a phone browser and can be added to the home screen.
 
 ---
 
@@ -420,6 +423,7 @@ Details that are easy to get wrong:
 - Strict security headers. Uploads are limited by type and size, and stored privately.
 - Every bill, cancel, discount, price change and stock adjustment is written to an audit log that the app can add to but not edit.
 - Package security updates are checked before each release.
+- The owner can close the shop with the password. It can be brought back for 30 days, then a daily job deletes everything.
 - Neon point-in-time restore. Our own separate backup is still to be set up before launch.
 
 No system is impossible to hack. These layers make it hard and limit the damage if one fails.
@@ -497,9 +501,10 @@ Each phase ends with something Ammar can open and test.
 | **5. Launch-ready** | Landing page, admin panel, AI screen, import and export, help, full security check | Ammar approves version 1 |
 | **6. Offline** | Keep selling without internet, then sync | A bill made offline syncs once, never twice |
 | **7. Pro modules** | Accounts, payroll, salesman and load form, assets, then online store | One module at a time |
-| **8. Mobile and AI** | Expo app, AI backend, FBR if needed | Separate plan at that time |
+| **8. Mobile app** | The Android app, given to shops as a file | Every daily job works on a phone, in both languages. Plan: [MOBILE.md](MOBILE.md) |
+| **9. AI** | AI backend, FBR if needed | They get their own plan at that time |
 
-Phases 0 to 7 were built on 2026-12-19 and 2026-12-20.
+Phases 0 to 7 were built on 2026-12-19 and 2026-12-20, phase 8 on 2026-12-24.
 
 **Corewell Trade** (the existing wholesale prototype in the Agency folder) is used only as reference for ideas. This is a new, separate codebase.
 
