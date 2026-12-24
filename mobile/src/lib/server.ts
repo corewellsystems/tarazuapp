@@ -16,7 +16,7 @@ export const getAccess = () => access;
 /** What to do when the server says this login cannot open the shop. */
 let onClosedDoor: (code: string) => void = () => {};
 export const whenClosedDoor = (listener: (code: string) => void) => void (onClosedDoor = listener);
-const closedDoors = ["sign_in", "no_shop", "suspended", "seat_locked", "no_branch", "shop_closed"];
+const closedDoors = ["sign_in", "no_shop", "suspended", "seat_locked", "no_branch", "shop_closed", "app_locked"];
 
 /** Sent with every request, by the app and by the pictures it shows. */
 export function accessHeaders(): Record<string, string> {

@@ -130,6 +130,7 @@ export function useShop() {
       email: context.user.email,
       planKind: context.planKind,
       planEndsAt: context.planEndsAt,
+      appEndsAt: context.appEndsAt,
       counters: context.branch.counters,
       can: (permission: Permission) => shop.permissions.includes(permission),
       has: (feature: Feature) => planHas(shop.plan, feature),

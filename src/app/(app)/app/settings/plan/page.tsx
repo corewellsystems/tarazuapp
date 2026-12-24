@@ -1,25 +1,39 @@
 import { ShieldCheckIcon } from "@phosphor-icons/react/ssr";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { HelpLink } from "@/components/help-link";
 import { Badge, Panel } from "@/components/ui/layout";
 import { Money } from "@/components/ui/money";
 import { When } from "@/components/ui/when";
+import { orderName, planNames } from "@/lib/plan-name";
+import { whatsappLink } from "@/lib/whatsapp";
+import { helpWhatsapp } from "@/server/help";
 import { isInApp } from "@/server/in-app";
 import { pageContext } from "@/server/page";
 import { getPlatformSettings, listPlanPayments } from "@/server/services/plan";
-import { daysUntil } from "@/shared/dates";
+import { daysUntil, writeDate } from "@/shared/dates";
 import { formatMoney } from "@/shared/money";
 import { PlanPicker } from "./plan-picker";
 
-const planNames = { basic: "planBasic", mid: "planMid", pro: "planPro" } as const;
 
 export default async function PlanPage() {
   const context = await pageContext("billing.manage");
   const t = await getTranslations("Settings");
   const inApp = await isInApp();
-  const [platform, payments] = await Promise.all([getPlatformSettings(), listPlanPayments(context)]);
+  const [platform, payments, whatsapp, locale] = await Promise.all([getPlatformSettings(), listPlanPayments(context), helpWhatsapp(), getLocale()]);
   const waiting = payments.find((payment) => payment.accepted === null);
   const end = <When at={context.planEndsAt} />;
+
+  const isTrial = context.planKind === "trial";
+  const isAppInTrial = isTrial && context.appEndsAt === context.planEndsAt;
+  const appUntil = context.appEndsAt && writeDate(new Date(context.appEndsAt), locale);
+  const app = {
+    isOn: context.hasApp,
+    isPaid: context.hasApp && !isAppInTrial,
+    status: !context.hasApp ? t("appOff") : appUntil && t(isAppInTrial ? "appInTrial" : "appOn", { date: appUntil }),
+    // Someone on trial pays for a plan first, or the app would open an empty shop.
+    canPayAlone: !context.isReadOnly && (!isTrial || payments.some((payment) => payment.accepted && payment.plan)),
+    askLink: whatsapp && whatsappLink(whatsapp, t("appAsk", { shop: context.business.name })),
+  };
 
   return (
     <>
@@ -27,7 +41,7 @@ export default async function PlanPage() {
         <div>
           <p className="text-soft">{t("yourPlan")}</p>
           <p className="text-xl font-semibold">{t(planNames[context.plan])}</p>
-          {context.planKind === "trial" && <p>{t("onTrial")}</p>}
+          {isTrial && <p>{t("onTrial")}</p>}
         </div>
         <div className="text-end">
           <p className="text-lg font-semibold">{context.isReadOnly ? t("planEnded") : t("daysLeft", { days: daysUntil(context.planEndsAt) })}</p>
@@ -46,7 +60,7 @@ export default async function PlanPage() {
         </Panel>
       )}
 
-      {!inApp && <PlanPicker current={context.planKind === "trial" ? null : context.plan} platform={platform} />}
+      {!inApp && <PlanPicker current={isTrial ? null : context.plan} platform={platform} app={app} />}
 
       {payments.length > 0 && (
         <Panel title={t("pastPayments")}>
@@ -54,7 +68,7 @@ export default async function PlanPage() {
             {payments.map((payment) => (
               <li key={payment.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
                 <span>
-                  <span className="font-semibold">{t(planNames[payment.plan])}</span>, {payment.months === 12 ? t("yearly") : t("monthly")}
+                  <span className="font-semibold">{orderName(t, payment)}</span>, {payment.months === 12 ? t("yearly") : t("monthly")}
                   <span className="block text-sm text-soft">
                     <When at={payment.createdAt} />
                     {payment.reason && `: ${payment.reason}`}

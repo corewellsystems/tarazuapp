@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Plan approved by Ammar on 2026-12-24, with three changes: **no Play Store for now**, he gives the app file (APK) to shops himself, and it is built in full at once |
-| Built | 2026-12-24, version 1.0.0. What was tested, and what was not, is in section 8 |
+| Built | 2026-12-24, now version 1.1.0. What was tested, and what was not, is in section 8 |
 | Rules | [../rules.md](../rules.md) |
 | System plan | [SPEC.md](SPEC.md). This file is its phase 8, without the AI part |
 | Code | [../mobile](../mobile) |
@@ -16,7 +16,7 @@
 - **Android only for now.** About 91% of phones in Pakistan are Android ([StatCounter, August 2026](https://gs.statcounter.com/os-market-share/mobile/pakistan)). iPhone users keep the website, added to the home screen.
 - **Same server, same database, same logins.** A bill made on the phone shows on the computer at once.
 - **The daily work is made for the phone. The rare work opens our own web page inside the app.** So the app can do everything from the first day, and we do not build 45 screens twice.
-- **Included in every plan.** No separate price.
+- **An extra on top of any plan: Rs 300 a month** (Ammar, 2026-12-24). Free in the trial. The rules are in SPEC.md, under the price table.
 
 ---
 
@@ -51,6 +51,7 @@ Google does not let an app lead people to another way of paying for it, not even
 - The app shows the plan's name and its last day. No prices, bank details, QR code or upload.
 - The "Plan and payment" page is closed inside the app **by the server**, not only hidden.
 - When a plan ends, the app goes read-only, as on the website. The renewal message goes by email and WhatsApp.
+- When the app's own days end, it shows one screen: the shop still opens in the browser, and a button for WhatsApp. It names no price. The owner sees a notice in the app from 5 days before, and gets an email 3 days before.
 
 ---
 
@@ -106,6 +107,7 @@ Google does not let an app lead people to another way of paying for it, not even
 1. Raise `version` in `mobile/package.json`. A phone only takes a higher one.
 2. In `mobile`: `pnpm install`, then `pnpm build-apk`. The Android tools and Java 17 must be on the PC (`ANDROID_HOME`, `JAVA_HOME`).
 3. The file is in `mobile/apk`. Installed over the old app, it keeps everything on the phone.
+4. If a screen changed a lot, take its picture again for the website: `public/phone`, 540 by 1200, one in English and one in Urdu. Only from the sample shop, and without phone numbers.
 
 **The key.** `mobile/signing` holds the key that signs the app, and its password. It is not on GitHub. Without it no phone can ever be updated, only installed again. **Ammar keeps a second copy of that folder.**
 
@@ -122,7 +124,8 @@ On test phones on this PC (Android 16 and 17), against the test database, in Eng
 - Camera scanning, an item photo, the lock with a PIN, a new-order notice with the app closed.
 - Receipts at 58 mm and 80 mm sent to a pretend Wi-Fi printer, and Android's print box.
 - Installing a new version over the old one: login and printer stay.
-- The finished file's own ARM code, up to the sign-in screen on the real site. These test phones have an Intel processor, so `tarazu-1.0.0.apk` itself does not open on them. For testing on them, make one in `mobile/android` with `gradlew assembleRelease -PreactNativeArchitectures=x86_64`.
+- The mobile app's days: the notice before they end, the closed screen after, a bill waiting on the phone still sent, and the app opening again once days are added.
+- The finished file's own ARM code, up to the sign-in screen on the real site. These test phones have an Intel processor, so `tarazu-1.1.0.apk` itself does not open on them. For testing on them, make one in `mobile/android` with `gradlew assembleRelease -PreactNativeArchitectures=x86_64`.
 
 **Not tested, because it was not here:** a real Bluetooth printer, a real Wi-Fi printer, a real phone, a real fingerprint. Test these before giving the app to many shops.
 

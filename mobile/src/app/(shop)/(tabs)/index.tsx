@@ -3,6 +3,9 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
 import type { HomeNumbers } from "@/server/services/reports";
+import { daysUntil, writeDate } from "@/shared/dates";
+import { warnDays } from "@/shared/plans";
+import { locale } from "~/lib/language";
 import { useNewOrders } from "~/lib/new-orders";
 import { openLink } from "~/lib/open-link";
 import { useShop } from "~/lib/session";
@@ -50,6 +53,9 @@ export default function HomeScreen() {
         </View>
 
         {shop.isReadOnly && <Notice>{tPhone("readOnly")}</Notice>}
+        {shop.can("billing.manage") && shop.appEndsAt && daysUntil(shop.appEndsAt) <= warnDays && (
+          <Notice>{tPhone("appEnding", { date: writeDate(new Date(shop.appEndsAt), locale) })}</Notice>
+        )}
         {newOrders > 0 && (
           <Pressable accessibilityRole="button" onPress={() => router.push("/orders")} style={styles.orders}>
             <StorefrontIcon size={24} color={colors.ink} />

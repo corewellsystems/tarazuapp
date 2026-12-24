@@ -27,6 +27,7 @@ export const errors = {
     "آپ کی دکان کے پلان میں اس لاگ ان کی جگہ نہیں۔ مالک سے پلان بڑھانے کو کہیں۔",
   ],
   shop_closed: ["This shop was closed by its owner.", "یہ دکان مالک نے بند کر دی ہے۔"],
+  app_locked: ["This shop does not have the mobile app now.", "اس دکان کے پاس ابھی موبائل ایپ نہیں ہے۔"],
   no_shop: ["This login has no shop yet.", "اس لاگ ان کی ابھی کوئی دکان نہیں۔"],
   printer_off: ["The printer did not answer. Check that it is on, near, and has paper.", "پرنٹر نے جواب نہیں دیا۔ دیکھیں کہ وہ چالو ہے، قریب ہے اور اس میں کاغذ ہے۔"],
   bluetooth_off: ["Turn on Bluetooth first.", "پہلے بلوٹوتھ چالو کریں۔"],

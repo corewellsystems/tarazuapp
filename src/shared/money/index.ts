@@ -4,6 +4,7 @@
  */
 export { billTotals, lineTotal, profit, purchaseTotals, refundShare, roundMoney, settleBill } from "./bill.ts";
 export { multiplyDivide } from "./math.ts";
+export { planPrice } from "./plan-price.ts";
 export { inAndOut, sumBills } from "./sums.ts";
 export { depreciationAfter, monthsBetween, salaryFor } from "./yearly.ts";
 export type { Bill, BillLine, Discount } from "./bill.ts";

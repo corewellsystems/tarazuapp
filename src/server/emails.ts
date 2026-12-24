@@ -3,7 +3,7 @@ import { siteUrl } from "@/lib/site";
 import { settings } from "@/messages/settings";
 import { writeDate } from "@/shared/dates";
 import { formatMoney } from "@/shared/money";
-import { planDetails, type Plan } from "@/shared/plans";
+import { mobileApp, planDetails, type Plan, type PlanOrder } from "@/shared/plans";
 import type { Email } from "./email-layout";
 
 /** Every email Tarazu sends, in English and Urdu together because we do not know which one the reader prefers. */
@@ -54,47 +54,61 @@ export function passwordChangedEmail(): Email {
   };
 }
 
-type Payment = { business: string; plan: Plan; months: number; amount: number; reference: string | null };
+export type PaymentInEmail = PlanOrder & { business: string; months: number; amount: number; reference: string | null };
 
-const paymentFacts = (payment: Payment): [string, string][] => [
+/** "Basic plan", "mobile app", or "Basic plan and mobile app", in English and Urdu. */
+const orderNames = ({ plan, withApp }: PlanOrder): [string, string] => [
+  [plan && `${planNames[plan][0]} plan`, withApp && "mobile app"].filter(Boolean).join(" and "),
+  [plan && `${planNames[plan][1]} پلان`, withApp && "موبائل ایپ"].filter(Boolean).join(" اور "),
+];
+
+const paymentFacts = (payment: PaymentInEmail): [string, string][] => [
   ["Shop", payment.business],
-  ["Plan", `${planNames[payment.plan][0]}, ${payment.months === 12 ? "1 year" : "1 month"}`],
+  ["For", `${orderNames(payment)[0]}, ${payment.months === 12 ? "1 year" : "1 month"}`],
   ["Amount", formatMoney(payment.amount)],
   ["Transaction ID", payment.reference ?? "Not given"],
 ];
 
 /** To the shop, as soon as it sends a payment screenshot. */
-export function paymentReceivedEmail(payment: Payment): Email {
+export function paymentReceivedEmail(payment: PaymentInEmail): Email {
   return {
     subject: `We got your payment screenshot: ${formatMoney(payment.amount)}`,
     title: "We are checking your payment",
-    lines: ["Thank you. Your payment screenshot has reached us. We will match it with our bank account and then turn your plan on. We will email you as soon as it is done.", "Want to ask something? Message or call us on the WhatsApp number below."],
+    lines: ["Thank you. Your payment screenshot has reached us. We will match it with our bank account and then turn it on for your shop. We will email you as soon as it is done.", "Want to ask something? Message or call us on the WhatsApp number below."],
     facts: paymentFacts(payment),
     button: { label: "See your payment", href: planPage },
     urdu: {
       title: "ہم آپ کی ادائیگی دیکھ رہے ہیں",
-      lines: ["شکریہ۔ آپ کی ادائیگی کا اسکرین شاٹ ہمیں مل گیا ہے۔ بینک سے ملا کر ہم آپ کا پلان چالو کر دیں گے اور آپ کو ای میل کریں گے۔", "کوئی بات پوچھنی ہو تو نیچے دیے گئے واٹس ایپ نمبر پر میسج یا کال کریں۔"],
+      lines: ["شکریہ۔ آپ کی ادائیگی کا اسکرین شاٹ ہمیں مل گیا ہے۔ بینک سے ملا کر ہم اسے آپ کی دکان کے لیے چالو کر دیں گے اور آپ کو ای میل کریں گے۔", "کوئی بات پوچھنی ہو تو نیچے دیے گئے واٹس ایپ نمبر پر میسج یا کال کریں۔"],
     },
     safety: "You do not need to pay again while we check. Your shop’s data is safe.",
   };
 }
 
 /** To the shop, when we have found the money in the bank. */
-export function planOnEmail(payment: Payment, startsAt: Date, endsAt: Date): Email {
-  const plan = planNames[payment.plan];
+export function planOnEmail(payment: PaymentInEmail, { startsAt, endsAt, appEndsAt }: { startsAt: Date; endsAt: Date; appEndsAt: Date | null }): Email {
+  const [name, nameUrdu] = orderNames(payment);
   return {
-    subject: `Payment accepted: your ${plan[0]} plan`,
+    subject: `Payment accepted: your ${name}`,
     title: "Payment accepted. Thank you!",
-    lines: [startsAt > new Date() ? `Your ${plan[0]} plan starts by itself when your current days end, so you lose nothing.` : `Your ${plan[0]} plan is on.`],
-    facts: [...paymentFacts(payment), ["Starts", writeDate(startsAt, "en")], ["Ends", writeDate(endsAt, "en")]],
+    lines: [
+      startsAt > new Date() ? `Your ${name} will start when your current days end, so you lose nothing.` : `Your ${name} can be used now.`,
+      ...(appEndsAt ? ["Do not have the app yet? Message us on the WhatsApp number below and we will send it to you."] : []),
+    ],
+    facts: [
+      ...paymentFacts(payment),
+      ["Starts", writeDate(startsAt, "en")],
+      ["Ends", writeDate(endsAt, "en")],
+      ...(payment.plan && appEndsAt ? ([["Mobile app until", writeDate(appEndsAt, "en")]] as [string, string][]) : []),
+    ],
     button: { label: "Open my shop", href: `${siteUrl}/app` },
-    urdu: { title: "ادائیگی منظور ہو گئی، شکریہ", lines: [`آپ کا ${plan[1]} پلان ${writeDate(startsAt, "ur")} سے ${writeDate(endsAt, "ur")} تک ہے۔`] },
+    urdu: { title: "ادائیگی منظور ہو گئی، شکریہ", lines: [`${nameUrdu}: ${writeDate(startsAt, "ur")} سے ${writeDate(endsAt, "ur")} تک۔`, ...(appEndsAt ? ["موبائل ایپ ابھی نہیں ملی؟ نیچے دیے گئے واٹس ایپ نمبر پر میسج کریں، ہم بھیج دیں گے۔"] : [])] },
     safety: "Keep this email as proof of your payment.",
   };
 }
 
 /** To the shop, when we could not accept a payment. */
-export function paymentRefusedEmail(payment: Payment, reason: string | null): Email {
+export function paymentRefusedEmail(payment: PaymentInEmail, reason: string | null): Email {
   return {
     subject: "We could not accept your payment",
     title: "We could not accept your payment",
@@ -106,29 +120,52 @@ export function paymentRefusedEmail(payment: Payment, reason: string | null): Em
   };
 }
 
-type Ending = { business: string; plan: Plan; isTrial: boolean; reminder: "soon" | "ended"; endsAt: Date };
+/** `hasApp` means the mobile app ends on the same day. */
+type Ending = { business: string; plan: Plan; isTrial: boolean; hasApp: boolean; isOver: boolean; endsAt: Date };
 
 /** To the shop, a few days before its trial or plan ends, and once more when it has. */
-export function planReminderEmail({ business, plan, isTrial, reminder, endsAt }: Ending): Email {
+export function planReminderEmail({ business, plan, isTrial, hasApp, isOver, endsAt }: Ending): Email {
   const what = isTrial ? "free trial" : `${planNames[plan][0]} plan`;
   const whatUrdu = isTrial ? "مفت ٹرائل" : `${planNames[plan][1]} پلان`;
   const [day, dayUrdu] = [writeDate(endsAt, "en"), writeDate(endsAt, "ur")];
-  const isOver = reminder === "ended";
   return {
     subject: isOver ? `Your Tarazu ${what} has ended` : `Your Tarazu ${what} ends on ${day}`,
     title: isOver ? `Your ${what} has ended` : `Your ${what} ends on ${day}`,
-    lines: isOver
-      ? ["You can still see, print and export everything. To make new bills again, choose a plan."]
-      : [`Choose a plan before that day, and your shop keeps running without a break. ${isTrial ? "The free days you still have are not lost." : "If you renew the same plan, it is added after the days you still have."}`],
+    lines: [
+      isOver
+        ? "You can still see, print and export everything. To make new bills again, choose a plan."
+        : `Choose a plan before that day, and your shop keeps running without a break. ${isTrial ? "The free days you still have are not lost." : "If you renew the same plan, it is added after the days you still have."}`,
+      ...(hasApp ? [`The mobile app ${isOver ? "ended" : "ends"} on the same day. To keep it, tick it when you pay: ${formatMoney(mobileApp.monthlyPrice)} a month with any plan.`] : []),
+    ],
     facts: [["Shop", business], [isOver ? "Ended" : "Ends", day], ["Plans start at", `${formatMoney(planDetails.basic.monthlyPrice)} a month`]],
     button: { label: "Choose a plan", href: planPage },
     urdu: {
       title: isOver ? `آپ کا ${whatUrdu} ختم ہو گیا ہے` : `آپ کا ${whatUrdu} ${dayUrdu} کو ختم ہو رہا ہے`,
-      lines: isOver
-        ? ["آپ اب بھی سب کچھ دیکھ، پرنٹ اور نکال سکتے ہیں۔ نئے بل بنانے کے لیے پلان چنیں۔"]
-        : [`اس سے پہلے پلان چن لیں تاکہ دکان کا کام نہ رکے۔ ${isTrial ? "آپ کے باقی مفت دن ضائع نہیں ہوں گے۔" : "یہی پلان دوبارہ لیں تو وہ باقی دنوں کے بعد شروع ہوگا۔"}`],
+      lines: [
+        isOver
+          ? "آپ اب بھی سب کچھ دیکھ، پرنٹ اور نکال سکتے ہیں۔ نئے بل بنانے کے لیے پلان چنیں۔"
+          : `اس سے پہلے پلان چن لیں تاکہ دکان کا کام نہ رکے۔ ${isTrial ? "آپ کے باقی مفت دن ضائع نہیں ہوں گے۔" : "یہی پلان دوبارہ لیں تو وہ باقی دنوں کے بعد شروع ہوگا۔"}`,
+        ...(hasApp ? [`موبائل ایپ بھی اسی دن ${isOver ? "بند ہو گئی ہے" : "بند ہو گی"}۔ اسے جاری رکھنے کے لیے ادائیگی کرتے وقت اس پر نشان لگائیں: کسی بھی پلان کے ساتھ ${formatMoney(mobileApp.monthlyPrice)} ماہانہ۔`] : []),
+      ],
     },
     safety: "Your shop’s data is safe. We do not delete it when a plan ends.",
+  };
+}
+
+/** The same for the mobile app, when it does not end together with the plan. */
+export function appReminderEmail({ business, isOver, endsAt }: Pick<Ending, "business" | "isOver" | "endsAt">): Email {
+  const [day, dayUrdu] = [writeDate(endsAt, "en"), writeDate(endsAt, "ur")];
+  return {
+    subject: isOver ? "Your Tarazu mobile app has ended" : `Your Tarazu mobile app ends on ${day}`,
+    title: isOver ? "Your mobile app has ended" : `Your mobile app ends on ${day}`,
+    lines: [isOver ? "Renew it and the app opens again, with everything as it was." : "Renew it before that day, and the app keeps working without a break.", "Your shop itself is not affected. It opens in any browser, on a phone or a computer."],
+    facts: [["Shop", business], [isOver ? "Ended" : "Ends", day], ["Mobile app", `${formatMoney(mobileApp.monthlyPrice)} a month`]],
+    button: { label: "Renew the app", href: planPage },
+    urdu: {
+      title: isOver ? "آپ کی موبائل ایپ کے دن ختم ہو گئے ہیں" : `آپ کی موبائل ایپ ${dayUrdu} کو بند ہو رہی ہے`,
+      lines: [isOver ? "ادائیگی کریں تو ایپ پہلے کی طرح کھل جائے گی۔" : "اس سے پہلے ادائیگی کر دیں تاکہ ایپ چلتی رہے۔", "آپ کی دکان پر کوئی اثر نہیں۔ وہ فون یا کمپیوٹر کے براؤزر میں کھلتی رہے گی۔"],
+    },
+    safety: "Your shop’s data is safe. Bills waiting on a phone are not lost.",
   };
 }
 
@@ -150,7 +187,7 @@ export function shopClosedEmail(business: string, deletedOn: Date): Email {
 }
 
 /** To us, so that a payment does not wait in the admin panel unseen. */
-export function paymentAlertEmail(payment: Payment, sender: { name: string; email: string; phone: string }): Email {
+export function paymentAlertEmail(payment: PaymentInEmail, sender: { name: string; email: string; phone: string }): Email {
   return {
     subject: `Payment to check: ${formatMoney(payment.amount)} from ${payment.business}`,
     title: "A shop sent a payment",

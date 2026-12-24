@@ -10,6 +10,7 @@ export const home = {
   navFeatures: ["Features", "خوبیاں"],
   navPrice: ["Price", "قیمت"],
   navQuestions: ["Questions", "سوالات"],
+  navApp: ["Android app", "اینڈرائیڈ ایپ"],
   signIn: ["Sign in", "لاگ ان"],
   start: ["Start free trial", "مفت ٹرائل شروع کریں"],
   noCard: ["{days} days free. No card needed.", "{days} دن مفت۔ کارڈ کی ضرورت نہیں۔"],
@@ -69,7 +70,7 @@ export const home = {
     "صرف چند لفظ نہیں۔ ہر اسکرین، ہر پیغام اور ہر رسید۔ ہر شخص اپنی زبان چنتا ہے۔",
   ],
 
-  priceTitle: ["One price. No extra charges.", "ایک قیمت۔ کوئی اضافی خرچہ نہیں۔"],
+  priceTitle: ["Clear prices. Nothing hidden.", "صاف قیمت۔ کچھ چھپا ہوا نہیں۔"],
   priceText: ["Every plan starts with {days} free days and everything unlocked.", "ہر پلان {days} مفت دنوں سے شروع ہوتا ہے، سب کچھ کھلا ہوا۔"],
   everyPlanList: [
     "Bills, returns, stock, khata, purchases, expenses, cash drawer, receipts, 10 reports, Excel, English and Urdu",
@@ -78,6 +79,7 @@ export const home = {
   planBasicFor: ["For one person and one shop", "ایک شخص اور ایک دکان کے لیے"],
   planMidFor: ["For a shop with a helper or a second branch", "ایک مددگار یا دوسری برانچ والی دکان کے لیے"],
   planProFor: ["For a growing business", "بڑھتے ہوئے کاروبار کے لیے"],
+  seeApp: ["See the app", "ایپ دیکھیں"],
   plus: ["Everything in {plan}, and:", "{plan} کا سب کچھ، اور:"],
 
   questionsTitle: ["Questions shopkeepers ask", "دکاندار یہ پوچھتے ہیں"],
@@ -87,7 +89,7 @@ export const home = {
     "فروخت جاری رکھیں۔ بل آپ کی ڈیوائس پر محفوظ رہتے ہیں اور انٹرنیٹ آتے ہی خود چلے جاتے ہیں۔ ایک بار انٹرنیٹ کے ساتھ فروخت والی اسکرین کھول لیں تاکہ وہ تیار رہے۔",
   ],
   q2: ["Do I need a computer?", "کیا کمپیوٹر ضروری ہے؟"],
-  a2: ["No. It works in the browser of any phone, tablet or computer. Your data is the same on all of them.", "نہیں۔ یہ کسی بھی فون، ٹیبلٹ یا کمپیوٹر کے براؤزر میں چلتا ہے۔ سب پر آپ کا ڈیٹا ایک ہی رہتا ہے۔"],
+  a2: ["No. It works in the browser of any phone, tablet or computer, and your data is the same on all of them. For Android phones there is also our own app, for a little extra.", "نہیں۔ یہ کسی بھی فون، ٹیبلٹ یا کمپیوٹر کے براؤزر میں چلتا ہے، اور سب پر آپ کا ڈیٹا ایک ہی رہتا ہے۔ اینڈرائیڈ فون کے لیے ہماری اپنی ایپ بھی ہے، تھوڑی سی اضافی قیمت پر۔"],
   q3: ["Which printer works?", "کون سا پرنٹر چلے گا؟"],
   a3: ["Any printer your device can print to: 80 mm or 58 mm thermal, or an ordinary A4 printer.", "کوئی بھی پرنٹر جس پر آپ کی ڈیوائس پرنٹ کر سکے: 80 یا 58 ملی میٹر تھرمل، یا عام اے 4 پرنٹر۔"],
   q4: ["Is my data safe?", "کیا میرا ڈیٹا محفوظ ہے؟"],

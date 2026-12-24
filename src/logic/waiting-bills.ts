@@ -34,7 +34,7 @@ type Device = {
 };
 
 // A login or plan that ended is not the bill's fault, so the bill keeps waiting.
-const tryAgainLater = ["offline", "sign_in", "unexpected", "plan_ended", "suspended", "seat_locked", "shop_closed"];
+const tryAgainLater = ["offline", "sign_in", "unexpected", "plan_ended", "suspended", "seat_locked", "shop_closed", "app_locked"];
 
 export function billSender(device: Device) {
   /** Sent to the branch and counter it was made on, even if this device has moved since. */

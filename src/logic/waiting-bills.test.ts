@@ -66,7 +66,7 @@ describe("sending the waiting bills", () => {
     expect([...kept.keys()]).toEqual(["other"]);
   });
 
-  test.each(["offline", "sign_in", "plan_ended", "shop_closed", "unexpected"])("stops and keeps every bill when the answer is %s", async (code) => {
+  test.each(["offline", "sign_in", "plan_ended", "shop_closed", "app_locked", "unexpected"])("stops and keeps every bill when the answer is %s", async (code) => {
     answer = (id) => (id === "2" ? { error: { code } } : { data: { id } });
     expect(await sender.sendWaiting("shop")).toBe(1);
     expect([...kept.keys()]).toEqual(["other", "2", "3"]);

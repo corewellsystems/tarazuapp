@@ -114,7 +114,7 @@ Exact versions are pinned in `package.json`. TypeScript stays on 6.0 for now, be
 ```
 src/
   app/
-    (en)/ and (ur)/     Landing page, terms and privacy, in English and under /ur
+    (en)/ and (ur)/     Landing page, the Android app's page, terms and privacy, in English and under /ur
     (app)/(auth)/       Sign up, login, verify, reset
     (app)/app/          The POS itself
     (app)/admin/        Corewell admin panel
@@ -222,6 +222,12 @@ Users are limited more tightly than the reference (they give 2 users for Rs 1,00
 | Yearly (2 months free) | Rs 7,990 | Rs 14,990 | Rs 29,990 |
 
 This is a starting point, not a cost calculation. Ammar decides.
+
+**The Android app is an extra** (Ammar, 2026-12-24): Rs 300 a month or Rs 3,000 a year, on top of any plan. One price for the shop, not for each phone. The free trial has it. All prices are written only in `src/shared/plans.ts`.
+
+- It can be bought together with a plan, or alone while a plan is running. It has its own days: a new month starts when the old one ends.
+- Without it the server refuses the app (`app_locked`), and the shop still opens in any browser. Bills that wait on a phone are still taken.
+- The admin panel shows it on each payment, and "Give days" can give it too.
 
 ### Trial and expiry
 
@@ -461,6 +467,8 @@ Needed to run the product, for Corewell only:
 - Space is kept for tutorial videos for the later marketing phase.
 - Visits and adverts are counted by Google Analytics, Meta and TikTok, each off until its ID is set (`src/lib/visit-tracking.ts`). They run only on the public pages and on `/ready`, the page after a new shop is made. They are never on a page with a password or shop data, and the security headers refuse them there. No name, email, number or shop name is sent.
 
+**The Android app** has a part on the front page and a page of its own, `/android` and `/ur/android`. The pictures are real screens of the app with the sample shop, in both languages (`public/phone`).
+
 ### Demo accounts
 A realistic sample general store with about 3 months of data, reset by one command.
 
@@ -517,7 +525,7 @@ Phases 0 to 7 were built on 2026-12-19 and 2026-12-20, phase 8 on 2026-12-24.
 | 1 | ~~Final name~~ | **Decided: Tarazu, `tarazuapp.com`** |
 | 2 | Logo: design it here, or will you provide it? | First made here. Ammar's own logo replaced it on 2026-12-24 |
 | 3 | Which shops first? | General retail: kiryana, cosmetics, garments, electronics |
-| 4 | Plan prices | Rs 799, Rs 1,499, Rs 2,999 |
+| 4 | Plan prices | Rs 799, Rs 1,499, Rs 2,999. Android app: Rs 300 more (2026-12-24) |
 | 5 | Branches: 2 on Mid, 5 on Pro? | Yes |
 | 6 | Is version 1 phases 1 to 5, with Pro modules after it? | Yes |
 | 7 | Sign-up code by email, or SMS (costs money per message)? | Email first, mobile number also saved |

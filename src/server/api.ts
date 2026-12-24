@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { getContext, getLogin, type Context } from "./auth/context";
+import { getContext, getLogin, refuseLockedApp, type Context } from "./auth/context";
 import { AppError } from "./errors";
 
 type Params = Record<string, string>;
@@ -12,13 +12,19 @@ type Call<Body, Query> = { context: Context; body: Body; query: Query; params: P
  * problem into a fixed code. Permissions are checked inside the services.
  */
 export function route<Body = undefined, Query = undefined>(
-  input: { body?: z.ZodType<Body>; query?: z.ZodType<Query> },
+  input: {
+    body?: z.ZodType<Body>;
+    query?: z.ZodType<Query>;
+    /** Also for the mobile app of a shop that no longer has it. */
+    evenLockedApp?: boolean;
+  },
   handle: (call: Call<Body, Query>) => Promise<unknown>,
 ) {
   return (request: Request, extra: { params: Promise<Params> }) =>
     answer(request, async () => {
       const context = await getContext();
       if (!context) throw (await getLogin()) ? new AppError("no_shop", 403) : new AppError("sign_in", 401);
+      if (!input.evenLockedApp) await refuseLockedApp(context);
       const query = input.query?.parse(Object.fromEntries(new URL(request.url).searchParams));
       const body = input.body ? await readBody(request, input.body) : undefined;
       return handle({ context, body: body as Body, query: query as Query, params: await extra.params, request });

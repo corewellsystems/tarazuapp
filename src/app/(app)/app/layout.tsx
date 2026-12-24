@@ -18,9 +18,7 @@ import { isInApp } from "@/server/in-app";
 import { pageContext } from "@/server/page";
 import { countNewOrders } from "@/server/services/store";
 import { daysUntil } from "@/shared/dates";
-import { planHas } from "@/shared/plans";
-
-const warnDays = 5;
+import { planHas, warnDays } from "@/shared/plans";
 
 /** The frame around every page of the app. */
 export default async function AppLayout({ children }: LayoutProps<"/app">) {

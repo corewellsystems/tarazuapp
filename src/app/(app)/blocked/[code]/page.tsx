@@ -7,7 +7,7 @@ import { daysToReopen } from "@/shared/close-shop";
 import { addDays, dayOf } from "@/shared/dates";
 import { ReopenButton } from "./reopen-button";
 
-const reasons = ["suspended", "seat_locked", "no_branch", "shop_closed"] as const;
+const reasons = ["suspended", "seat_locked", "no_branch", "shop_closed", "app_locked"] as const;
 
 /** Shown when a login works but the shop cannot be opened. */
 export default async function BlockedPage({ params }: PageProps<"/blocked/[code]">) {

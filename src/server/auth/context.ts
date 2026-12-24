@@ -7,6 +7,7 @@ import { planDetails, planHas, type Feature, type Plan } from "@/shared/plans";
 import { db } from "../db/client";
 import { withBusiness, type BusinessDb } from "../db/with-business";
 import { AppError } from "../errors";
+import { isInApp } from "../in-app";
 import { auth } from "./auth";
 
 export type Branch = {
@@ -44,6 +45,7 @@ type SessionRow = {
   business: Business;
   branches: Branch[];
   subscription: { plan: Plan; kind: "trial" | "paid" | "gift"; endsAt: string } | null;
+  appEndsAt: string | null;
 };
 
 /** The signed-in person, their shop, and what they may do right now. */
@@ -62,6 +64,9 @@ export type Context = {
   planEndsAt: string;
   /** The plan ended. Everything can be seen and exported, but nothing can be added. */
   isReadOnly: boolean;
+  /** Does the shop have the mobile app now, and until when? A demo shop always has it. */
+  hasApp: boolean;
+  appEndsAt: string | null;
 };
 
 export const branchCookie = "branch";
@@ -121,7 +126,14 @@ export async function loadContext(
     planKind: row.subscription.kind,
     planEndsAt: row.subscription.endsAt,
     isReadOnly: new Date(row.subscription.endsAt) <= new Date(),
+    hasApp: row.business.isDemo || (row.appEndsAt !== null && new Date(row.appEndsAt) > new Date()),
+    appEndsAt: row.appEndsAt,
   };
+}
+
+/** The mobile app is paid for on its own. Without it the shop still opens in any browser. */
+export async function refuseLockedApp(context: Context): Promise<void> {
+  if (!context.hasApp && (await isInApp())) throw new AppError("app_locked", 403);
 }
 
 export function can(context: Context, permission: Permission): boolean {

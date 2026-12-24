@@ -2,11 +2,11 @@ import { getTranslations } from "next-intl/server";
 import { SearchBox } from "@/components/app/filters";
 import { Badge, Empty, Figure, PageHeader, Panel, Table } from "@/components/ui/layout";
 import { When } from "@/components/ui/when";
+import { planNames } from "@/lib/plan-name";
 import { adminPage } from "@/server/platform/context";
-import { getPlatformNumbers, listBusinesses, type BusinessRow } from "@/server/platform/services";
+import { getPlatformNumbers, listBusinesses } from "@/server/platform/services";
 import { BusinessActions } from "./business-actions";
 
-const planNames = { basic: "planBasic", mid: "planMid", pro: "planPro" } as const;
 
 export default async function BusinessesPage({ searchParams }: PageProps<"/admin/businesses">) {
   await adminPage();
@@ -15,7 +15,7 @@ export default async function BusinessesPage({ searchParams }: PageProps<"/admin
   const t = await getTranslations("Platform");
   const tSettings = await getTranslations("Settings");
 
-  const isLive = (row: BusinessRow) => row.endsAt !== null && new Date(row.endsAt) > new Date();
+  const isLive = (endsAt: string | null) => endsAt !== null && new Date(endsAt) > new Date();
 
   return (
     <>
@@ -69,13 +69,25 @@ export default async function BusinessesPage({ searchParams }: PageProps<"/admin
                 cell: (row) =>
                   row.plan && (
                     <span className="inline-flex flex-wrap gap-1.5">
-                      <Badge tone={isLive(row) ? (row.planKind === "paid" ? "good" : "warn") : "bad"}>
+                      <Badge tone={isLive(row.endsAt) ? (row.planKind === "paid" ? "good" : "warn") : "bad"}>
                         {tSettings(planNames[row.plan])}, {row.planKind && t(`kind_${row.planKind}`)}
                       </Badge>
                     </span>
                   ),
               },
-              { title: t("until"), cell: (row) => row.endsAt && <When at={row.endsAt} /> },
+              {
+                title: t("until"),
+                cell: (row) => (
+                  <>
+                    {row.endsAt && <When at={row.endsAt} />}
+                    {isLive(row.appEndsAt) && (
+                      <span className="block text-sm text-soft">
+                        {t("appUntil")} <When at={row.appEndsAt!} />
+                      </span>
+                    )}
+                  </>
+                ),
+              },
               { title: t("lastSeen"), wideOnly: true, cell: (row) => row.lastSeenAt && <When at={row.lastSeenAt} /> },
               { title: "", cell: (row) => <BusinessActions business={row} /> },
             ]}

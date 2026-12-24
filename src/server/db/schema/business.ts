@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgPolicy, pgTable, primaryKey, text, unique, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, jsonb, pgPolicy, pgTable, primaryKey, text, unique, uuid } from "drizzle-orm/pg-core";
 import type { Permission, Role } from "../../../shared/permissions.ts";
 import type { Plan } from "../../../shared/plans.ts";
 import { appRole, link, moment, onlyOwnBusiness, owned, ownedBy, paisa, platformRole } from "./columns.ts";
@@ -97,11 +97,26 @@ export const subscriptions = pgTable(
   (table) => [...ownedBy(table), platformAccess()],
 );
 
+/** Days of the mobile app that were paid for or given. The free trial has the app too, see app_ends_at() in 0013. */
+export const appAccess = pgTable(
+  "app_access",
+  {
+    ...owned,
+    startsAt: moment("starts_at").notNull(),
+    endsAt: moment("ends_at").notNull(),
+    /** Null when we gave the days. */
+    paymentId: uuid("payment_id"),
+  },
+  (table) => [...ownedBy(table), platformAccess()],
+);
+
 export const subscriptionPayments = pgTable(
   "subscription_payments",
   {
     ...owned,
-    plan: text("plan").$type<Plan>().notNull(),
+    /** Null when only the mobile app was paid for. */
+    plan: text("plan").$type<Plan>(),
+    withApp: boolean("with_app").notNull().default(false),
     months: integer("months").notNull(),
     amount: paisa("amount").notNull(),
     method: text("method").notNull(),
@@ -113,7 +128,11 @@ export const subscriptionPayments = pgTable(
     accepted: boolean("accepted"),
     reason: text("reason"),
   },
-  (table) => [...ownedBy(table), platformAccess()],
+  (table) => [
+    ...ownedBy(table),
+    platformAccess(),
+    check("subscription_payments_for_something", sql`${table.plan} is not null or ${table.withApp}`),
+  ],
 );
 
 /** Which reminders were sent, so that nobody gets one twice. A renewed plan has a new end, so it gets its own. */
@@ -121,7 +140,7 @@ export const planReminders = pgTable(
   "plan_reminders",
   {
     businessId: uuid("business_id").notNull(),
-    reminder: text("reminder").$type<"soon" | "ended">().notNull(),
+    reminder: text("reminder").$type<"soon" | "ended" | "app_soon" | "app_ended">().notNull(),
     endsAt: moment("ends_at").notNull(),
     sentAt: moment("sent_at").notNull().defaultNow(),
   },

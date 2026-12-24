@@ -14,7 +14,8 @@ export function BusinessActions({ business }: { business: { id: string; name: st
         button={t("giveDays")}
         buttonProps={{ size: "small" }}
         path={`/api/platform/businesses/${business.id}/days`}
-        initial={{ plan: "pro", days: 7 }}
+        initial={{ plan: "pro", days: 7, withApp: true }}
+        toBody={(values) => (values.plan === "app" ? { ...values, plan: null, withApp: true } : values)}
         fields={[
           {
             name: "plan",
@@ -26,9 +27,11 @@ export function BusinessActions({ business }: { business: { id: string; name: st
               { value: "basic", label: tSettings("planBasic") },
               { value: "mid", label: tSettings("planMid") },
               { value: "pro", label: tSettings("planPro") },
+              { value: "app", label: t("onlyApp") },
             ],
           },
           { name: "days", label: t("days"), kind: "number", required: true, half: true },
+          { name: "withApp", label: tSettings("mobileApp"), kind: "toggle", showIf: (values) => values.plan !== "app" },
         ]}
       />
       <ConfirmButton

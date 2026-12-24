@@ -39,7 +39,7 @@ test("its setup, staff logins and plan payments are fixed", async () => {
   await expect(
     addStaff(demo, { name: "Someone", role: "cashier", permissions: null, branchIds: null, username: "someone", password: "long-enough" }),
   ).rejects.toMatchObject(fixed);
-  const payment = { plan: "pro", period: "month", method: "bank", reference: null, proofKey: `${demo.business.id}/x.png` } as const;
+  const payment = { plan: "pro", withApp: false, period: "month", method: "bank", reference: null, proofKey: `${demo.business.id}/x.png` } as const;
   expect(() => sendPlanPayment(demo, payment)).toThrow(expect.objectContaining(fixed));
 });
 

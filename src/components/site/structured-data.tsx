@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { siteUrl } from "@/lib/site";
-import { planDetails, plans } from "@/shared/plans";
+import { mobileApp, planDetails, plans } from "@/shared/plans";
 
 export const questionNumbers = [1, 2, 3, 4, 5, 6] as const;
 
@@ -16,13 +16,13 @@ export function StructuredData() {
       url: siteUrl,
       description: t("description"),
       applicationCategory: "BusinessApplication",
-      operatingSystem: "Web",
+      operatingSystem: "Web, Android",
       inLanguage: ["en", "ur"],
       publisher: { "@type": "Organization", name: "Corewell Systems", url: "https://www.corewellsystems.com" },
-      offers: plans.map((plan) => ({
+      offers: [...plans.map((plan) => [plan, planDetails[plan].monthlyPrice] as const), ["Android app, with any plan", mobileApp.monthlyPrice] as const].map(([name, price]) => ({
         "@type": "Offer",
-        name: plan,
-        price: planDetails[plan].monthlyPrice / 100,
+        name,
+        price: price / 100,
         priceCurrency: "PKR",
       })),
     },

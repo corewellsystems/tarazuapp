@@ -1,7 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import type { Plan } from "@/shared/plans";
-import { planReminderEmail } from "../emails";
+import { appReminderEmail, planReminderEmail } from "../emails";
 import { sendMail } from "../mail";
 import { platformDb } from "./context";
 
@@ -9,25 +9,37 @@ export type Reminder = {
   businessId: string;
   business: string;
   email: string;
-  plan: Plan;
+  /** Null when only the mobile app ends. */
+  plan: Plan | null;
   isTrial: boolean;
-  reminder: "soon" | "ended";
+  /** Does the mobile app end together with the plan? */
+  hasApp: boolean;
+  reminder: "soon" | "ended" | "app_soon" | "app_ended";
   /** The database's own text, because it is more exact than a JavaScript date. */
   endsAt: string;
 };
 
 /**
- * Owners whose trial or plan ends within 3 days, or ended in the last 2, and who
- * have not been told. The rest wait a day, as sign-up codes share our email limit.
+ * Owners whose trial, plan or mobile app ends within 3 days, or ended in the last
+ * 2, and who have not been told. When the plan and the app end within a day of each
+ * other, one email speaks of both. The free trial's app is not named alone. The rest wait a day, as sign-up codes share our email limit.
  */
 export async function dueReminders(): Promise<Reminder[]> {
   const { rows } = await platformDb().execute(sql`
-    with last as (
-      select distinct on (business_id) business_id, plan, kind, ends_at,
-        case when ends_at > now() then 'soon' else 'ended' end as reminder
+    with plans as (
+      select distinct on (business_id) business_id, plan, kind, ends_at, app_ends_at(business_id) as app_ends_at
       from subscriptions order by business_id, ends_at desc
+    ), last as (
+      select business_id, plan, kind, ends_at, abs(extract(epoch from app_ends_at - ends_at)) < 86400 as has_app,
+        case when ends_at > now() then 'soon' else 'ended' end as reminder
+      from plans
+      union all
+      select business_id, null, 'app', app_ends_at, true, case when app_ends_at > now() then 'app_soon' else 'app_ended' end
+      from plans p where abs(extract(epoch from app_ends_at - ends_at)) >= 86400
+        and exists (select 1 from app_access a where a.business_id = p.business_id and a.ends_at = p.app_ends_at)
     )
-    select b.id as "businessId", b.name as business, u.email, l.plan, l.kind = 'trial' as "isTrial", l.reminder, l.ends_at::text as "endsAt"
+    select b.id as "businessId", b.name as business, u.email, l.plan, l.kind = 'trial' as "isTrial", coalesce(l.has_app, false) as "hasApp",
+      l.reminder, l.ends_at::text as "endsAt"
     from last l
     join businesses b on b.id = l.business_id
     join memberships o on o.business_id = b.id and o.role = 'owner'
@@ -50,7 +62,9 @@ export async function remind(due: Reminder): Promise<boolean> {
     on conflict do nothing`);
   if (!rowCount) return false;
   try {
-    await sendMail(due.email, planReminderEmail({ ...due, endsAt: new Date(endsAt) }));
+    const { business, plan, isTrial, hasApp } = due;
+    const ending = { business, isTrial, hasApp, isOver: reminder.endsWith("ended"), endsAt: new Date(endsAt) };
+    await sendMail(due.email, plan ? planReminderEmail({ ...ending, plan }) : appReminderEmail(ending));
     return true;
   } catch (error) {
     console.error(error);

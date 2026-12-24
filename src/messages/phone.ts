@@ -5,6 +5,11 @@ export const phone = {
   noApp: ["No app on this phone can open this.", "اس فون پر اسے کھولنے والی کوئی ایپ نہیں۔"],
   offlineNumbers: ["No internet. These are the last numbers this phone saw.", "انٹرنیٹ نہیں ہے۔ یہ اس فون کے آخری دیکھے ہوئے نمبر ہیں۔"],
   readOnly: ["Your plan has ended. You can see everything, but not add anything new.", "آپ کا پلان ختم ہو گیا ہے۔ آپ سب کچھ دیکھ سکتے ہیں، لیکن نیا کچھ نہیں لکھ سکتے۔"],
+  appLockedText: [
+    "Nothing is lost. The shop still opens in your phone’s browser at tarazuapp.com. For the app, the owner can message us on WhatsApp.",
+    "کچھ بھی ضائع نہیں ہوا۔ دکان آپ کے فون کے براؤزر میں tarazuapp.com پر کھلتی رہے گی۔ ایپ چاہیے ہو تو مالک ہمیں واٹس ایپ پر لکھیں۔",
+  ],
+  appEnding: ["The mobile app for this shop works until {date}. After that the shop still opens in your phone’s browser.", "اس دکان کی موبائل ایپ {date} تک چلے گی۔ اس کے بعد بھی دکان فون کے براؤزر میں کھلتی رہے گی۔"],
   oldAppTitle: ["This app is too old", "یہ ایپ پرانی ہو گئی ہے"],
   oldAppText: ["Ask us for the new one on WhatsApp and install it over this one. Nothing in your shop is lost.", "واٹس ایپ پر ہم سے نئی ایپ لیں اور اسی کے اوپر لگا لیں۔ دکان کا کچھ بھی ضائع نہیں ہوگا۔"],
 

@@ -9,6 +9,7 @@ import {
   parseDiscount,
   parseMoney,
   parseQuantity,
+  planPrice,
   profit,
   purchaseTotals,
   refundShare,
@@ -270,4 +271,13 @@ describe("sums below a list", () => {
 test("a discount is written the way it is typed", () => {
   for (const typed of ["50", "12.50", "5%", "2.50%"]) expect(discountText(parseDiscount(typed)!)).toBe(typed);
   expect(discountText(null)).toBe("");
+});
+
+describe("what a shop pays us", () => {
+  test("a plan, the mobile app, or both", () => {
+    expect(planPrice({ plan: "basic", withApp: false }, "month")).toBe(799_00);
+    expect(planPrice({ plan: "basic", withApp: true }, "month")).toBe(1_099_00);
+    expect(planPrice({ plan: null, withApp: true }, "month")).toBe(300_00);
+    expect(planPrice({ plan: "pro", withApp: true }, "year")).toBe(32_990_00);
+  });
 });

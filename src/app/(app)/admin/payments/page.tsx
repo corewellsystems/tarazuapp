@@ -2,11 +2,11 @@ import { getTranslations } from "next-intl/server";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Badge, Empty, PageHeader, Panel } from "@/components/ui/layout";
 import { When } from "@/components/ui/when";
+import { orderName } from "@/lib/plan-name";
 import { adminPage } from "@/server/platform/context";
 import { listPayments } from "@/server/platform/services";
 import { formatMoney } from "@/shared/money";
 
-const planNames = { basic: "planBasic", mid: "planMid", pro: "planPro" } as const;
 const methodNames: Record<string, string> = { bank: "Bank", easypaisa: "Easypaisa", jazzcash: "JazzCash" };
 
 export default async function PaymentsPage() {
@@ -24,7 +24,7 @@ export default async function PaymentsPage() {
         ) : (
           <ul className="divide-y divide-line">
             {payments.map((payment) => {
-              const plan = tSettings(planNames[payment.plan]);
+              const plan = orderName(tSettings, payment);
               const amount = formatMoney(payment.amount);
               return (
                 <li key={payment.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">

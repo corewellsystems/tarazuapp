@@ -6,7 +6,7 @@ import { appFiles, receiptToShow } from "~/lib/receipt-page";
 import { useShop } from "~/lib/session";
 import { colors, radius } from "~/theme";
 
-const tellHeight = `document.fonts.ready.then(() => window.ReactNativeWebView.postMessage(String(document.documentElement.scrollHeight))); true;`;
+const tellHeight = `document.fonts.ready.then(() => window.ReactNativeWebView.postMessage(String(document.documentElement.offsetHeight))); true;`;
 
 /** The receipt on the screen, the same as it prints. It is as tall as its paper. */
 export function ReceiptView({ receipt }: { receipt: ReceiptData }) {
@@ -22,6 +22,7 @@ export function ReceiptView({ receipt }: { receipt: ReceiptData }) {
         onMessage={(event) => setHeight(Number(event.nativeEvent.data))}
         onShouldStartLoadWithRequest={(request) => request.url.startsWith(appFiles) || request.url === "about:blank"}
         scrollEnabled={false}
+        showsVerticalScrollIndicator={false}
         style={styles.page}
       />
     </View>

@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/locales";
 import { account } from "./account";
 import { accounts } from "./accounts";
 import { activity } from "./activity";
+import { android } from "./android";
 import { bill, design } from "./design";
 import { common } from "./common";
 import { errors } from "./errors";
@@ -27,6 +28,7 @@ const areas = {
   Account: account,
   Accounts: accounts,
   Activity: activity,
+  Android: android,
   Ask: ask,
   Assets: assets,
   Bill: bill,

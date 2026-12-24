@@ -5,7 +5,7 @@
  * It runs only on the pages listed here. None of them has a password field or a
  * shop's data, because a script from another company can read the page it is on.
  */
-export const countedPages = ["/", "/ur", "/privacy", "/ur/privacy", "/terms", "/ur/terms", "/ready"];
+export const countedPages = ["/", "/ur", "/android", "/ur/android", "/privacy", "/ur/privacy", "/terms", "/ur/terms", "/ready"];
 
 /** An ID goes into a script, so anything that does not look like one is refused. */
 function idFrom(name: string, shape: RegExp): string | null {

@@ -92,6 +92,13 @@
       "when": 1798103355561,
       "tag": "0012_close_shop",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798126154041,
+      "tag": "0013_mobile_app",
+      "breakpoints": true
     }
   ]
 }

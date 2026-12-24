@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { sql } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
-import { loadContext } from "@/server/auth/context";
+import { inBusiness, loadContext } from "@/server/auth/context";
 import { db, poolFor } from "@/server/db/client";
 import { user } from "@/server/db/schema";
 import { decidePayment, emailDecision, giveDays, listBusinesses, listPayments, setSuspended, settingsInput } from "@/server/platform/services";
@@ -8,9 +9,11 @@ import { dueReminders, remind } from "@/server/platform/reminders";
 import { addBranch, createBusiness } from "@/server/services/business";
 import { getCatalog } from "@/server/services/items";
 import { readTestInbox } from "@/server/mail";
-import { emailAboutPayment, getPlatformSettings, sendPlanPayment } from "@/server/services/plan";
+import { emailAboutPayment, getPlatformSettings, planPayment, sendPlanPayment } from "@/server/services/plan";
 import { addStaff } from "@/server/services/staff";
 import { daysUntil } from "@/shared/dates";
+import { formatMoney, planPrice } from "@/shared/money";
+import type { Plan } from "@/shared/plans";
 import { openTestShop, removeTestShop, type TestShop } from "./shop";
 
 const admin = poolFor(process.env.DATABASE_ADMIN_URL);
@@ -26,9 +29,10 @@ const passDays = (days: number) =>
     days,
   ]);
 
-async function pay(plan: "basic" | "mid" | "pro", accepted = true) {
+async function pay(plan: Plan | null, accepted = true, withApp = false) {
   const { id } = await sendPlanPayment(await reload(), {
     plan,
+    withApp,
     period: "month",
     method: "easypaisa",
     reference: "TX123",
@@ -69,9 +73,12 @@ describe("the life of a plan", () => {
 
   test("the shop and we both get an email about a payment, and shops never see that address", async () => {
     const reference = uuidv7();
-    await emailAboutPayment(await reload(), { plan: "mid", period: "year", method: "bank", reference, proofKey: "x" });
+    await emailAboutPayment(await reload(), { plan: "mid", withApp: true, period: "year", method: "bank", reference, proofKey: "x" });
     const mails = (await readTestInbox()).filter((one) => one.text.includes(reference));
-    expect(mails.find((one) => one.to === shop.owner.email)?.text).toContain("wa.me");
+    const mine = mails.find((one) => one.to === shop.owner.email)?.text;
+    expect(mine).toContain("wa.me");
+    expect(mine).toContain(`Mid plan and mobile app, 1 year`);
+    expect(mine).toContain(formatMoney(planPrice({ plan: "mid", withApp: true }, "year")));
     expect(mails.find((one) => one.to !== shop.owner.email)?.text).toContain("/admin/payments");
     expect(await getPlatformSettings()).not.toHaveProperty("email");
   });
@@ -85,7 +92,9 @@ describe("the life of a plan", () => {
     const soon = (await mine())!;
     expect(soon).toMatchObject({ reminder: "soon", isTrial: true, email: shop.owner.email });
     expect((await Promise.all([remind(soon), remind(soon)])).sort()).toEqual([false, true]);
-    expect((await readTestInbox())[0]?.subject).toContain("free trial ends on");
+    const [first] = await readTestInbox();
+    expect(first?.subject).toContain("free trial ends on");
+    expect(first?.text).toContain("The mobile app ends on the same day");
     expect(await mine()).toBeUndefined();
 
     await move(-3);
@@ -135,7 +144,7 @@ describe("the life of a plan", () => {
   test("a payment proof from another shop is refused", async () => {
     const context = await reload();
     expect(() =>
-      sendPlanPayment(context, { plan: "pro", period: "month", method: "bank", reference: null, proofKey: `${uuidv7()}/proof.png` }),
+      sendPlanPayment(context, { plan: "pro", withApp: false, period: "month", method: "bank", reference: null, proofKey: `${uuidv7()}/proof.png` }),
     ).toThrow(code("not_found"));
   });
 
@@ -149,7 +158,7 @@ describe("the life of a plan", () => {
   });
 
   test("extra days from Corewell open it again", async () => {
-    await giveDays(shop.context.business.id, { plan: "mid", days: 7 });
+    await giveDays(shop.context.business.id, { plan: "mid", withApp: false, days: 7 });
     const context = await reload();
     expect([context.plan, context.planKind, context.isReadOnly, daysUntil(context.planEndsAt)]).toEqual(["mid", "gift", false, 7]);
   });
@@ -176,4 +185,75 @@ test("a QR code for another account cannot be saved", () => {
   expect(settingsInput.safeParse({ ...settings, bankQr: null }).success).toBe(true);
   expect(settingsInput.safeParse({ ...settings, bankIban: null }).success).toBe(false);
   expect(settingsInput.safeParse({ ...settings, bankIban: "PK00MEZN0000000000000000" }).success).toBe(false);
+});
+
+// Its own shop, because the shop above has lived through all its plans by now.
+describe("the mobile app", () => {
+  let other: TestShop;
+  const mine = async () => (await loadContext(other.owner))!;
+  const move = (table: "subscriptions" | "app_access", days: number) =>
+    admin.query(`update ${table} set starts_at = starts_at + make_interval(days => $2), ends_at = ends_at + make_interval(days => $2) where business_id = $1`, [other.context.business.id, days]);
+  const order = async (plan: Plan | null, withApp: boolean) => {
+    const proofKey = `${other.context.business.id}/proof.png`;
+    const { id } = await sendPlanPayment(await mine(), { plan, withApp, period: "month", method: "bank", reference: null, proofKey });
+    await decidePayment("admin", id, { accepted: true, reason: null });
+    return id;
+  };
+
+  beforeAll(async () => {
+    other = await openTestShop();
+  });
+  afterAll(() => removeTestShop(other.context.business.id, other.owner.id));
+
+  test("the free trial has it, and a plan bought without it does not", async () => {
+    expect([(await mine()).hasApp, daysUntil((await mine()).appEndsAt!)]).toEqual([true, 14]);
+    await order("basic", false);
+    await move("subscriptions", -15);
+    const context = await mine();
+    expect([context.plan, context.isReadOnly, context.hasApp]).toEqual(["basic", false, false]);
+  });
+
+  test("it can be added to a running plan, and starts at once with its own days", async () => {
+    await emailDecision(await order(null, true));
+    const context = await mine();
+    expect([context.plan, context.hasApp]).toEqual(["basic", true]);
+    expect(daysUntil(context.appEndsAt!)).toBeGreaterThanOrEqual(28);
+    const [mail] = await readTestInbox();
+    expect([mail?.to, mail?.subject]).toEqual([other.owner.email, "Payment accepted: your mobile app"]);
+    expect(mail?.text).toContain("Do not have the app yet?");
+  });
+
+  test("paying again before it ends adds the new month after the old one", async () => {
+    const before = daysUntil((await mine()).appEndsAt!);
+    await emailDecision(await order("basic", true));
+    expect(daysUntil((await mine()).appEndsAt!)).toBeGreaterThanOrEqual(before + 28);
+    expect((await readTestInbox())[0]?.subject).toBe("Payment accepted: your Basic plan and mobile app");
+    expect((await listPayments()).find((payment) => payment.withApp && payment.plan === null)).toBeTruthy();
+  });
+
+  test("the owner is told when only the app is about to end", async () => {
+    await move("app_access", 2 - daysUntil((await mine()).appEndsAt!));
+    const due = (await dueReminders()).find((one) => one.businessId === other.context.business.id)!;
+    expect(due).toMatchObject({ reminder: "app_soon", plan: null });
+    expect(await remind(due)).toBe(true);
+    expect((await readTestInbox())[0]?.subject).toContain("mobile app ends on");
+  });
+
+  test("days given by us can be for the app alone", async () => {
+    const [plan, before] = [(await mine()).planEndsAt, daysUntil((await mine()).appEndsAt!)];
+    await giveDays(other.context.business.id, { plan: null, withApp: true, days: 10 });
+    expect([(await mine()).planEndsAt, daysUntil((await mine()).appEndsAt!)]).toEqual([plan, before + 10]);
+  });
+
+  test("a shop cannot give itself the app, or pay for nothing", async () => {
+    const add = inBusiness(other.context, (tx) => tx.execute(sql`insert into app_access (id, business_id, starts_at, ends_at) values (${uuidv7()}, ${other.context.business.id}, now(), now() + interval '1 year')`));
+    await expect(add).rejects.toMatchObject({ cause: { code: "42501" } });
+    expect(planPayment.safeParse({ plan: null, period: "month", method: "bank", reference: null, proofKey: "x" }).success).toBe(false);
+  });
+
+  test("a shop whose plan has ended cannot pay for the app alone", async () => {
+    await move("subscriptions", -400);
+    const context = await mine();
+    expect(() => sendPlanPayment(context, { plan: null, withApp: true, period: "month", method: "bank", reference: null, proofKey: `${context.business.id}/proof.png` })).toThrow(code("plan_ended"));
+  });
 });

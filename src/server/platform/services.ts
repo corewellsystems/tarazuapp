@@ -1,10 +1,10 @@
 import "server-only";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { z } from "zod";
-import { plans, type Plan } from "@/shared/plans";
+import { isForSomething, plans, type Plan } from "@/shared/plans";
 import { businesses, platformSettings, subscriptionPayments, subscriptions } from "../db/schema";
-import { planOnEmail, paymentRefusedEmail } from "../emails";
+import { planOnEmail, paymentRefusedEmail, type PaymentInEmail } from "../emails";
 import { AppError } from "../errors";
 import { sendMail } from "../mail";
 import { platformDb } from "./context";
@@ -22,6 +22,8 @@ export type BusinessRow = {
   plan: Plan | null;
   planKind: "trial" | "paid" | "gift" | null;
   endsAt: string | null;
+  /** Until when the mobile app works. Null when the shop never had it. */
+  appEndsAt: string | null;
   suspended: boolean;
   closed: boolean;
 };
@@ -33,7 +35,7 @@ export async function listBusinesses(search: string): Promise<BusinessRow[]> {
   const { rows } = await platformDb().execute(sql`
     select b.id, b.name, b.kind, b.city, b.phone, u.name as owner, u.email, b.created_at as "joinedAt",
       (select max(x.updated_at) from memberships m join auth.sessions x on x.user_id = m.user_id where m.business_id = b.id) as "lastSeenAt",
-      p.plan, p.kind as "planKind", p.ends_at as "endsAt", b.suspended_at is not null as suspended, b.closed_at is not null as closed
+      p.plan, p.kind as "planKind", p.ends_at as "endsAt", app_ends_at(b.id) as "appEndsAt", b.suspended_at is not null as suspended, b.closed_at is not null as closed
     from businesses b
     left join memberships o on o.business_id = b.id and o.role = 'owner'
     left join auth.users u on u.id = o.user_id
@@ -66,7 +68,8 @@ export async function getPlatformNumbers(): Promise<PlatformNumbers> {
 export type PaymentRow = {
   id: string;
   business: string;
-  plan: Plan;
+  plan: Plan | null;
+  withApp: boolean;
   months: number;
   amount: number;
   method: string;
@@ -79,7 +82,7 @@ export type PaymentRow = {
 
 export async function listPayments(): Promise<PaymentRow[]> {
   const { rows } = await platformDb().execute(sql`
-    select p.id, b.name as business, p.plan, p.months, p.amount, p.method, p.reference, p.proof_key as "proofKey",
+    select p.id, b.name as business, p.plan, p.with_app as "withApp", p.months, p.amount, p.method, p.reference, p.proof_key as "proofKey",
       p.created_at as "sentAt", p.accepted, p.reason
     from subscription_payments p join businesses b on b.id = p.business_id
     order by p.accepted is not null, p.created_at desc limit 200`);
@@ -91,6 +94,7 @@ export const decision = z.object({ accepted: z.boolean(), reason: z.string().tri
 /**
  * Accepts or refuses a payment. An accepted plan starts now, or when the plan
  * they already have ends, so nobody loses days they have paid for or their trial.
+ * The mobile app follows the same rule, with its own days.
  */
 export async function decidePayment(adminId: string, paymentId: string, input: z.infer<typeof decision>): Promise<void> {
   await platformDb().transaction(async (tx) => {
@@ -101,6 +105,8 @@ export async function decidePayment(adminId: string, paymentId: string, input: z
       .returning();
     if (!payment) throw new AppError("already_cancelled", 409);
     if (!input.accepted) return;
+    if (payment.withApp) await addAppDays(tx, payment.businessId, sql`make_interval(months => ${payment.months})`, payment.id);
+    if (!payment.plan) return;
 
     // An upgrade starts at once. The same or a smaller plan waits for the current one to end.
     const asGood = plans.slice(plans.indexOf(payment.plan));
@@ -115,33 +121,52 @@ export async function decidePayment(adminId: string, paymentId: string, input: z
   });
 }
 
+/** The days start now, or when the shop's present days with the app end. */
+async function addAppDays(tx: Pick<ReturnType<typeof platformDb>, "execute">, businessId: string, length: SQL, paymentId: string | null): Promise<void> {
+  await tx.execute(sql`
+    insert into app_access (id, business_id, starts_at, ends_at, payment_id)
+    select ${uuidv7()}, ${businessId}, t.at, t.at + ${length}, ${paymentId}::uuid
+    from (select greatest(now(), app_ends_at(${businessId})) as at) t`);
+}
+
 /** Tells the shop's owner what we decided. */
 export async function emailDecision(paymentId: string): Promise<void> {
   const { rows } = await platformDb().execute(sql`
-    select b.name as business, p.plan, p.months, p.amount::int, p.reference, p.accepted, p.reason, u.email,
-      s.starts_at as "startsAt", s.ends_at as "endsAt"
+    select b.name as business, p.plan, p.with_app as "withApp", p.months, p.amount::int, p.reference, p.accepted, p.reason, u.email,
+      coalesce(s.starts_at, a.starts_at) as "startsAt", coalesce(s.ends_at, a.ends_at) as "endsAt", a.ends_at as "appEndsAt"
     from subscription_payments p
     join businesses b on b.id = p.business_id
     join memberships o on o.business_id = b.id and o.role = 'owner'
     join auth.users u on u.id = o.user_id
     left join subscriptions s on s.payment_id = p.id
+    left join app_access a on a.payment_id = p.id
     where p.id = ${paymentId} limit 1`);
   const payment = rows[0] as
-    | { business: string; plan: Plan; months: number; amount: number; reference: string | null; accepted: boolean; reason: string | null; email: string; startsAt: string | null; endsAt: string | null }
+    | (PaymentInEmail & { accepted: boolean; reason: string | null; email: string; startsAt: string | null; endsAt: string | null; appEndsAt: string | null })
     | undefined;
   if (!payment) return;
-  const { startsAt, endsAt } = payment;
-  await sendMail(payment.email, payment.accepted && startsAt && endsAt ? planOnEmail(payment, new Date(startsAt), new Date(endsAt)) : paymentRefusedEmail(payment, payment.reason));
+  const { startsAt, endsAt, appEndsAt } = payment;
+  const mail =
+    payment.accepted && startsAt && endsAt
+      ? planOnEmail(payment, { startsAt: new Date(startsAt), endsAt: new Date(endsAt), appEndsAt: appEndsAt ? new Date(appEndsAt) : null })
+      : paymentRefusedEmail(payment, payment.reason);
+  await sendMail(payment.email, mail);
 }
 
-export const giftInput = z.object({ plan: z.enum(plans), days: z.int().min(1).max(400) });
+export const giftInput = z
+  .object({ plan: z.enum(plans).nullable(), withApp: z.boolean().default(false), days: z.int().min(1).max(400) })
+  .refine(isForSomething);
 
-/** Extra days, such as a longer trial. They start when the current plan ends. */
-export async function giveDays(businessId: string, { plan, days }: z.infer<typeof giftInput>): Promise<void> {
-  await platformDb().execute(sql`
-    insert into subscriptions (id, business_id, plan, kind, starts_at, ends_at)
-    select ${uuidv7()}, ${businessId}, ${plan}, 'gift', t.at, t.at + make_interval(days => ${days})
-    from (select greatest(now(), coalesce(max(ends_at), now())) as at from ${subscriptions} where business_id = ${businessId}) t`);
+/** Extra days of a plan, the mobile app or both, such as a longer trial. They start when the present days end. */
+export async function giveDays(businessId: string, { plan, withApp, days }: z.infer<typeof giftInput>): Promise<void> {
+  await platformDb().transaction(async (tx) => {
+    if (withApp) await addAppDays(tx, businessId, sql`make_interval(days => ${days})`, null);
+    if (!plan) return;
+    await tx.execute(sql`
+      insert into subscriptions (id, business_id, plan, kind, starts_at, ends_at)
+      select ${uuidv7()}, ${businessId}, ${plan}, 'gift', t.at, t.at + make_interval(days => ${days})
+      from (select greatest(now(), coalesce(max(ends_at), now())) as at from ${subscriptions} where business_id = ${businessId}) t`);
+  });
 }
 
 export const suspendInput = z.object({ suspended: z.boolean() });

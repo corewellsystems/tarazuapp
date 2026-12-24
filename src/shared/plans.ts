@@ -41,6 +41,18 @@ export const planDetails: Record<Plan, PlanDetails> = {
 
 export const trialDays = 14;
 
+/** From this many days before the end, the shop is told every time it opens. */
+export const warnDays = 5;
+
+/** The Android app costs this much on top of any plan. The free trial has it. Prices are in paisa. */
+export const mobileApp = { monthlyPrice: 30_000, yearlyPrice: 300_000 };
+
+export type PlanPeriod = "month" | "year";
+
+/** What a shop pays for: a plan, the mobile app for the plan it already has, or both. */
+export type PlanOrder = { plan: Plan | null; withApp: boolean };
+export const isForSomething = ({ plan, withApp }: PlanOrder) => plan !== null || withApp;
+
 export function planHas(plan: Plan, feature: Feature): boolean {
   return planDetails[plan].features.includes(feature);
 }

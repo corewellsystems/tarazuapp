@@ -9,13 +9,13 @@ import { messagesFor } from "@/messages";
 import type { Locale } from "@/i18n/locales";
 import { trialDays } from "@/shared/plans";
 import { LiveBill } from "./live-bill";
+import { PhoneApp } from "./phone-app";
 import { Plans } from "./plans";
+import { Questions } from "./questions";
 import { Safety } from "./safety";
 import { SiteFrame } from "./site-frame";
 import { questionNumbers, StructuredData } from "./structured-data";
-
-const wide = "mx-auto max-w-6xl px-5 sm:px-8";
-const heading = "text-[clamp(1.75rem,4vw,2.75rem)] leading-(--leading-title) font-semibold text-balance";
+import { heading, wide } from "./style";
 
 /** The front page. The first thing a shopkeeper sees is a bill that works. */
 export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
@@ -36,6 +36,7 @@ export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
           </div>
         </section>
 
+        <PhoneApp whatsapp={whatsapp} />
         <Problems />
         <Steps />
         <Features />
@@ -49,7 +50,7 @@ export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
           <Plans />
         </section>
 
-        <Questions />
+        <Questions title={t("questionsTitle")} questions={questionNumbers.map((number) => ({ question: t(`q${number}`), answer: t(`a${number}`) }))} />
 
         <section className="border-t border-line bg-cream-fade">
           <div className={`${wide} flex flex-wrap items-center justify-between gap-10 py-16`}>
@@ -94,7 +95,7 @@ function Start({ whatsapp, onCream = false }: { whatsapp: string | null; onCream
 function Problems() {
   const t = useTranslations("Home");
   return (
-    <section className="border-y border-line bg-surface">
+    <section className="border-b border-line bg-surface">
       <div className={`${wide} py-16 lg:py-24`}>
         <h2 className={heading}>{t("problemsTitle")}</h2>
         <dl className="mt-8 border-t-2 border-owed/60">
@@ -269,30 +270,6 @@ function BothLanguages() {
       <div className="flex flex-wrap items-start justify-center gap-6 lg:flex-nowrap">
         <SampleReceipt locale="en" />
         <SampleReceipt locale="ur" />
-      </div>
-    </section>
-  );
-}
-
-function Questions() {
-  const t = useTranslations("Home");
-  return (
-    <section id="questions" className="scroll-mt-20 border-t border-line bg-surface">
-      <div className={`${wide} grid gap-x-14 gap-y-8 py-16 lg:grid-cols-[1fr_1.6fr] lg:py-24`}>
-        <h2 className={heading}>{t("questionsTitle")}</h2>
-        <div className="divide-y divide-line border-y border-line">
-          {questionNumbers.map((number) => (
-            <details key={number} className="group py-1">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
-                {t(`q${number}`)}
-                <span aria-hidden className="text-2xl font-normal transition-transform group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p className="max-w-2xl pb-4 text-soft">{t(`a${number}`)}</p>
-            </details>
-          ))}
-        </div>
       </div>
     </section>
   );

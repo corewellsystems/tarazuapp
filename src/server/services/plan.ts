@@ -2,7 +2,8 @@ import "server-only";
 import { desc, getTableColumns, sql } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { z } from "zod";
-import { planDetails, plans } from "@/shared/plans";
+import { planPrice } from "@/shared/money";
+import { isForSomething, plans } from "@/shared/plans";
 import { allowRead, inBusiness, notInDemo, type Context } from "../auth/context";
 import { db } from "../db/client";
 import { platformSettings, subscriptionPayments } from "../db/schema";
@@ -11,13 +12,16 @@ import { paymentAlertEmail, paymentReceivedEmail } from "../emails";
 import { sendMail } from "../mail";
 import { record } from "./audit";
 
-export const planPayment = z.object({
-  plan: z.enum(plans),
-  period: z.enum(["month", "year"]),
-  method: z.enum(["bank", "easypaisa", "jazzcash"]),
-  reference: z.string().trim().max(60).nullable(),
-  proofKey: z.string().max(200),
-});
+export const planPayment = z
+  .object({
+    plan: z.enum(plans).nullable(),
+    withApp: z.boolean().default(false),
+    period: z.enum(["month", "year"]),
+    method: z.enum(["bank", "easypaisa", "jazzcash"]),
+    reference: z.string().trim().max(60).nullable(),
+    proofKey: z.string().max(200),
+  })
+  .refine(isForSomething);
 
 const { email: alertEmail, ...shownToShops } = getTableColumns(platformSettings);
 
@@ -35,16 +39,17 @@ export function listPlanPayments(context: Context) {
   );
 }
 
-/** How long a payment is for, and what it costs. */
-function termsOf({ plan, period }: Pick<z.infer<typeof planPayment>, "plan" | "period">) {
-  const { monthlyPrice, yearlyPrice } = planDetails[plan];
-  return period === "year" ? { months: 12, amount: yearlyPrice } : { months: 1, amount: monthlyPrice };
+/** What a payment is for, for how long, and what it costs. */
+function termsOf({ plan, withApp, period }: z.infer<typeof planPayment>) {
+  return { plan, withApp, months: period === "year" ? 12 : 1, amount: planPrice({ plan, withApp }, period) };
 }
 
 /** Works after the plan has ended too, because that is when people pay. */
 export function sendPlanPayment(context: Context, input: z.infer<typeof planPayment>) {
   allowRead(context, "billing.manage");
   notInDemo(context);
+  // The app alone is of no use to a shop whose plan has ended.
+  if (!input.plan && context.isReadOnly) throw new AppError("plan_ended", 403);
   if (!input.proofKey.startsWith(`${context.business.id}/`)) throw new AppError("not_found", 404);
 
   return inBusiness(context, async (tx) => {
@@ -52,14 +57,13 @@ export function sendPlanPayment(context: Context, input: z.infer<typeof planPaym
     await tx.insert(subscriptionPayments).values({
       id,
       businessId: context.business.id,
-      plan: input.plan,
       ...termsOf(input),
       method: input.method,
       reference: input.reference,
       proofKey: input.proofKey,
       createdBy: context.user.id,
     });
-    await record(tx, context, "plan.payment_sent", id, { plan: input.plan, period: input.period });
+    await record(tx, context, "plan.payment_sent", id, { plan: input.plan, withApp: input.withApp, period: input.period });
     return { id };
   });
 }
@@ -76,7 +80,7 @@ export async function emailAboutPayment(context: Context, input: z.infer<typeof 
   if (!settings || today!.count > paymentEmailsPerDay) return;
 
   const { business, user } = context;
-  const payment = { business: business.name, plan: input.plan, reference: input.reference, ...termsOf(input) };
+  const payment = { business: business.name, reference: input.reference, ...termsOf(input) };
   // One failing must not stop the other.
   await sendMail(settings.email, paymentAlertEmail(payment, { ...user, phone: business.phone }), user.email).catch(console.error);
   await sendMail(user.email, paymentReceivedEmail(payment));
