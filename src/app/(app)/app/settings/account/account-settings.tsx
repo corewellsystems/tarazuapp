@@ -120,7 +120,7 @@ function SafetyPoint({ isMissing = false, children }: { isMissing?: boolean; chi
   const Icon = isMissing ? WarningCircleIcon : CheckCircleIcon;
   return (
     <li className="flex gap-2.5">
-      <Icon size={22} weight="fill" className={`mt-0.5 shrink-0 ${isMissing ? "text-brass-deep" : "text-paid"}`} />
+      <Icon size={22} weight="fill" className={`mt-0.5 shrink-0 ${isMissing ? "text-ink" : "text-paid"}`} />
       {children}
     </li>
   );

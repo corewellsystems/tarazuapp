@@ -300,7 +300,7 @@ Below them: today's sales, cash in hand, udhaar to collect, and items running lo
 - A mistake can be undone or corrected. Error messages say what to do next.
 - The sale screen keeps the item list on the device, so search is instant on slow internet.
 
-**Look:** calm light background, one strong brand colour used only for the main action, clear numbers, real shop photos on the landing page. No gradients, glowing cards, emoji icons or decorative charts. The logo is a weighing scale with a tick that folds out of one pan, and the name "tarazuapp" beside it (made by Ammar, 2026-12-24). The files are in [docs/brand](brand), and its shapes are in `src/lib/logo-shapes.ts`. The main colour is brass yellow, like the pans of a shop scale, with near-black text. The sale screen uses the same scale: it sits level, and gets its tick, only when the bill is fully paid.
+**Look:** calm light background, one soft yellow for the main action, notices and brand panels, clear numbers, real shop photos on the landing page. No glowing cards, emoji icons or decorative charts. The logo is a weighing scale with a tick that folds out of one pan, and the name "tarazuapp" beside it (made by Ammar, 2026-12-24). The files are in [docs/brand](brand), and its shapes are in `src/lib/logo-shapes.ts`. The yellow is always light and fades from white (`cream-box` and `bg-cream-fade` in `src/app/globals.css`), with near-black text. The strong brass yellow is only in the logo, never on a button or a panel (Ammar, 2026-12-24). The sale screen uses the same scale: it sits level, and gets its tick, only when the bill is fully paid.
 
 ---
 

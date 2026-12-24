@@ -17,7 +17,7 @@ function roundTop(paisa: number): number {
 
 /**
  * Sales of the last days as thin columns. One colour, because it is one thing;
- * today stands out in brass. Pointing at a day, or moving with Tab, shows its amount.
+ * today stands out in light yellow. Pointing at a day, or moving with Tab, shows its amount.
  */
 export function SalesBars({ days }: { days: Day[] }) {
   const t = useTranslations("Dashboard");
@@ -65,7 +65,7 @@ export function SalesBars({ days }: { days: Day[] }) {
                 className="group flex h-full flex-1 items-end justify-center rounded-t-md"
               >
                 <span
-                  className={`block w-3/5 max-w-6 rounded-t ${isToday ? "bg-brass ring-1 ring-ink" : "bg-ink-soft"} ${picked !== null && picked !== index ? "opacity-40" : ""}`}
+                  className={`block w-3/5 max-w-6 rounded-t ${isToday ? "bg-cream-fade ring-1 ring-ink" : "bg-ink-soft"} ${picked !== null && picked !== index ? "opacity-40" : ""}`}
                   style={{ height: `${Math.max((day.sales / top) * 100, day.sales > 0 ? 1.5 : 0)}%` }}
                 />
               </button>

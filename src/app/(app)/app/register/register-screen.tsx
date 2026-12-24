@@ -191,7 +191,7 @@ function CountForm({ shift, seesExpected, onDone }: { shift: Shift; seesExpected
           {errorText(error)}
         </p>
       )}
-      {waiting > 0 && <p className="mt-3 rounded-xl bg-brass-tint px-4 py-2.5">{tOffline("closeFirst", { count: waiting })}</p>}
+      {waiting > 0 && <p className="mt-3 rounded-xl cream-box px-4 py-2.5">{tOffline("closeFirst", { count: waiting })}</p>}
       <Button type="submit" look="main" className="mt-5 w-full" disabled={isSaving || counted === null || waiting > 0}>
         {t("close")}
       </Button>

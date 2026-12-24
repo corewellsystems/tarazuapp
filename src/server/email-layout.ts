@@ -29,7 +29,7 @@ export function emailHtml(email: Email, whatsapp: string | null): string {
   const paragraph = (text: string) => `<p style="margin:0 0 12px;font-size:16px;line-height:25px;color:${ink};">${escape(text)}</p>`;
 
   const code = email.code
-    ? `<div style="margin:20px 0;padding:18px 12px;border-radius:14px;background:#fdf0cc;text-align:center;font-size:36px;line-height:44px;font-weight:700;letter-spacing:10px;color:${ink};">${escape(email.code)}</div>`
+    ? `<div style="margin:20px 0;padding:18px 12px;border:1px solid #ecd593;border-radius:14px;background-color:#fef5d6;background-image:linear-gradient(135deg,#ffffff,#fdeaac);text-align:center;font-size:36px;line-height:44px;font-weight:700;letter-spacing:10px;color:${ink};">${escape(email.code)}</div>`
     : "";
 
   const facts = email.facts

@@ -38,7 +38,7 @@ export default async function HomePage() {
             <Link
               key={action.href}
               href={action.href}
-              className={`flex min-h-24 items-center gap-4 rounded-2xl border px-5 text-lg font-semibold shadow-card transition-colors ${action.isMain ? "border-brass bg-brass hover:border-brass-deep hover:bg-brass-deep" : "border-line bg-surface hover:border-ink"}`}
+              className={`flex min-h-24 items-center gap-4 rounded-2xl px-5 text-lg font-semibold shadow-card transition-colors hover:border-ink ${action.isMain ? "cream-box" : "border border-line bg-surface"}`}
             >
               <action.icon size={32} className="shrink-0" />
               {t(action.text)}

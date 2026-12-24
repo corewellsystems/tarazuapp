@@ -27,7 +27,7 @@ export function SavedDialog({ receipt, onPrint, onNext }: SavedDialogProps) {
           <p className="mt-3 text-soft">
             <bdi dir="ltr">{receipt.number}</bdi>
           </p>
-          {receipt.isOffline && <p className="mt-2 rounded-xl bg-brass-tint px-4 py-2.5">{t("savedOffline")}</p>}
+          {receipt.isOffline && <p className="mt-2 rounded-xl cream-box px-4 py-2.5">{t("savedOffline")}</p>}
           <p className="mt-1 text-lg">
             {receipt.change > 0 ? t("giveBack") : receipt.onKhata > 0 ? t("goesToKhata") : t("total")}
           </p>

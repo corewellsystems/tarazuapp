@@ -4,7 +4,7 @@ type Look = "main" | "second" | "quiet" | "danger" | "dark";
 type Size = "normal" | "small";
 
 const looks: Record<Look, string> = {
-  main: "bg-brass text-ink hover:bg-brass-deep",
+  main: "cream-box text-ink hover:border-ink",
   dark: "bg-ink text-white hover:bg-ink-soft",
   second: "border border-line-strong bg-surface text-ink hover:border-ink",
   quiet: "text-ink hover:bg-canvas",
@@ -21,7 +21,7 @@ type LookProps = { look?: Look; size?: Size };
 function classes({ look = "second", size = "normal" }: LookProps, extra = "") {
   return [
     "inline-flex items-center justify-center gap-2 rounded-xl font-semibold whitespace-nowrap transition-colors",
-    "disabled:cursor-not-allowed disabled:border-transparent disabled:bg-line disabled:text-soft",
+    "disabled:cursor-not-allowed disabled:border-transparent disabled:bg-line disabled:bg-none disabled:text-soft",
     looks[look],
     sizes[size],
     extra,

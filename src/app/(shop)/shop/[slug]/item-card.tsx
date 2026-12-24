@@ -45,7 +45,7 @@ export function ItemCard({ item, picture, isTall, showCategory, count, onChange 
     <Stepper item={item} name={name} count={count} onChange={onChange} />
   );
   const note = left !== null && left > 0 && left <= fewLeft && (
-    <span className="absolute start-2.5 top-2.5 rounded-lg bg-brass px-2 py-0.5 text-sm font-semibold">{t("onlyLeft", { count: left })}</span>
+    <span className="absolute start-2.5 top-2.5 rounded-lg cream-box px-2 py-0.5 text-sm font-semibold">{t("onlyLeft", { count: left })}</span>
   );
 
   return (

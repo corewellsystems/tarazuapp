@@ -22,7 +22,7 @@ export default async function LockedPage({ params }: PageProps<"/app/locked/[fea
 
   return (
     <Panel className="mx-auto mt-6 max-w-lg p-8 text-center">
-      <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-brass-tint">
+      <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl cream-box">
         <LockSimpleIcon size={30} weight="bold" />
       </span>
       <h1 className="mt-5 text-xl font-semibold">{t("lockedTitle", { feature: t(`feature_${feature}`), plan })}</h1>

@@ -16,10 +16,11 @@
   --color-soft: #57605d;
   --color-line: #e2e5e1;
   --color-line-strong: #b9c0bb;
+  /* The app's yellow is always light, and fades from white. See bg-cream-fade. */
+  --color-cream: #fdeaac;
+  --color-cream-line: #ecd593;
+  /* The strong yellow is only for the logo, with two darker ones for the folds of its ribbon. */
   --color-brass: #f5b51b;
-  --color-brass-deep: #e0a005;
-  --color-brass-tint: #fdf0cc;
-  /* Only for the two folds of the logo's ribbon. */
   --color-brass-shade: #eaa81c;
   --color-brass-fold: #d6951d;
   --color-paid: #14683c;
@@ -122,7 +123,7 @@
   }
 
   ::selection {
-    background: var(--color-brass);
+    background: var(--color-cream);
   }
 }
 
@@ -130,6 +131,16 @@
   [class*="animate-"] {
     animation: none;
   }
+}
+
+/* White that turns light yellow: large panels, and the chosen row in a list. */
+@utility bg-cream-fade {
+  background-image: linear-gradient(135deg, var(--color-white), var(--color-cream));
+}
+
+/* The same with an edge: the main button, notices and badges. */
+@utility cream-box {
+  @apply border border-cream-line bg-cream-fade;
 }
 
 /* A row of tabs or chips that slides sideways. The cut-off one shows there is more. */

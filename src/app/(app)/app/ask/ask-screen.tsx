@@ -46,7 +46,7 @@ export function AskScreen() {
             disabled={isLocked}
             aria-pressed={picked?.text === question.text}
             onClick={() => setPicked(question)}
-            className="min-h-12 w-full rounded-xl border border-line px-4 py-2.5 text-start hover:border-ink disabled:text-soft disabled:hover:border-line aria-pressed:border-ink aria-pressed:bg-brass-tint"
+            className="min-h-12 w-full rounded-xl border border-line px-4 py-2.5 text-start hover:border-ink disabled:text-soft disabled:hover:border-line aria-pressed:border-ink aria-pressed:bg-cream-fade"
           >
             {t(question.text)}
           </button>

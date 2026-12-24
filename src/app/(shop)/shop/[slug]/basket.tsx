@@ -68,7 +68,7 @@ export function Basket({ store, basket, customer, hideTitle = false }: BasketPro
           </ul>
           <Totals {...basket} />
           {basket.toMinimum === 0 && basket.isFree && <p className="mt-3 rounded-xl bg-paid-tint px-4 py-2.5 font-medium text-paid">{t("freeNow")}</p>}
-          {basket.toMinimum > 0 && <p className="mt-3 rounded-xl bg-brass-tint px-4 py-2.5">{t("minimum", { amount: formatMoney(store.minimumOrder) })}</p>}
+          {basket.toMinimum > 0 && <p className="mt-3 rounded-xl cream-box px-4 py-2.5">{t("minimum", { amount: formatMoney(store.minimumOrder) })}</p>}
           {basket.toMinimum === 0 && basket.toFree > 0 && <p className="mt-3 rounded-xl bg-canvas px-4 py-2.5">{t("toFree", { amount: formatMoney(basket.toFree) })}</p>}
           <button type="button" className={`mt-4 ${mainButton}`} disabled={basket.toMinimum > 0} onClick={() => setCheckingOut(true)}>
             {t("checkout")}

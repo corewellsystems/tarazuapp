@@ -24,7 +24,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 md:bottom-6">
         {text && (
           <p className="flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 font-medium text-white shadow-raised">
-            <CheckCircleIcon size={20} weight="fill" className="text-brass" />
+            <CheckCircleIcon size={20} weight="fill" className="text-cream" />
             {text}
           </p>
         )}

@@ -41,7 +41,7 @@ const tones: Record<Tone, string> = {
   plain: "bg-canvas text-soft",
   good: "bg-paid-tint text-paid",
   bad: "bg-owed-tint text-owed",
-  warn: "bg-brass-tint text-ink",
+  warn: "cream-box text-ink",
 };
 
 export function Badge({ tone = "plain", children }: { tone?: Tone; children: React.ReactNode }) {

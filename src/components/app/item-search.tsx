@@ -79,7 +79,7 @@ export function ItemSearch({ label, items, onPick }: ItemSearchProps) {
               aria-selected={index === active}
               onMouseEnter={() => setActive(index)}
               onClick={() => pick(item)}
-              className={`flex min-h-12 cursor-pointer items-center justify-between gap-4 px-4 py-2 ${index === active ? "bg-brass-tint" : ""}`}
+              className={`flex min-h-12 cursor-pointer items-center justify-between gap-4 px-4 py-2 ${index === active ? "bg-cream-fade" : ""}`}
             >
               <span className="font-medium">{item.name}</span>
               {item.tracksStock && <Quantity value={item.stock} unit={item.unit} />}

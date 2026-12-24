@@ -8,7 +8,7 @@ import { Field } from "@/components/ui/field";
 import { BillPreview } from "./bill-preview";
 
 const colours = [
-  ["brass", "bg-brass"],
+  ["cream", "bg-cream-fade"],
   ["ink", "bg-ink"],
   ["paid", "bg-paid"],
   ["owed", "bg-owed"],

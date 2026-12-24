@@ -37,7 +37,7 @@ export function OrderCard({ order, methods, slug, shopName, isReadOnly }: OrderC
   const isOpen = order.status === "new" || order.status === "confirmed" || order.status === "sent";
 
   return (
-    <li className={`flex flex-col rounded-2xl border bg-surface p-5 shadow-card ${order.status === "new" ? "border-brass" : "border-line"}`}>
+    <li className={`flex flex-col rounded-2xl border bg-surface p-5 shadow-card ${order.status === "new" ? "border-cream-line" : "border-line"}`}>
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-lg font-semibold">{t("order", { number: order.serial })}</p>

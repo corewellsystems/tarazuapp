@@ -10,7 +10,7 @@ export const contentType = "image/png";
 export default function Image() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 90px", background: "#ffffff", color: logoColors.ink, borderBottom: `28px solid ${logoColors.brass}` }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 90px", background: "linear-gradient(135deg, #ffffff 40%, #fdeaac)", color: logoColors.ink }}>
         <LogoPicture height={150} withName />
         <div style={{ fontSize: 56, marginTop: 64, lineHeight: 1.2 }}>Your shop’s hisaab, always balanced.</div>
         <div style={{ fontSize: 30, marginTop: 28, color: "#57605d" }}>Powered by Corewell Systems</div>

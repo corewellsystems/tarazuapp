@@ -78,7 +78,7 @@ export function Plans() {
 function Point({ isPro, children }: { isPro: boolean; children: React.ReactNode }) {
   return (
     <li className="flex gap-2.5">
-      <CheckIcon size={18} weight="bold" className={`mt-1 shrink-0 ${isPro ? "text-brass" : "text-paid"}`} />
+      <CheckIcon size={18} weight="bold" className={`mt-1 shrink-0 ${isPro ? "text-cream" : "text-paid"}`} />
       {children}
     </li>
   );

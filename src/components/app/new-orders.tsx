@@ -60,7 +60,7 @@ export function NewOrdersBadge({ className = "" }: { className?: string }) {
   const count = useContext(NewOrdersContext);
   if (count === 0) return null;
   return (
-    <span className={`grid h-6 min-w-6 place-items-center rounded-full bg-brass px-1.5 text-sm font-bold text-ink tabular-nums ${className}`}>
+    <span className={`grid h-6 min-w-6 place-items-center rounded-full cream-box px-1.5 text-sm font-bold text-ink tabular-nums ${className}`}>
       <span aria-hidden>{count > 99 ? "99+" : count}</span>
       <span className="sr-only">{t("newOrders", { count })}</span>
     </span>

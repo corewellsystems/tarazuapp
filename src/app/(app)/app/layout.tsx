@@ -91,7 +91,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
 
 function Notice({ text, link, strong }: { text: string; link: string; strong?: boolean }) {
   return (
-    <p className={`no-print flex h-(--notice) items-center gap-3 px-4 md:px-8 ${strong ? "bg-owed text-white" : "bg-brass-tint"}`}>
+    <p className={`no-print flex h-(--notice) items-center gap-3 px-4 md:px-8 ${strong ? "bg-owed text-white" : "border-b border-cream-line bg-cream-fade"}`}>
       <span className="min-w-0 truncate">{text}</span>
       <Link href="/app/settings/plan" className="shrink-0 font-semibold underline underline-offset-4">
         {link}

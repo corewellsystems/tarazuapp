@@ -51,13 +51,13 @@ export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
 
         <Questions />
 
-        <section className="bg-brass">
+        <section className="border-t border-line bg-cream-fade">
           <div className={`${wide} flex flex-wrap items-center justify-between gap-10 py-16`}>
             <div className="max-w-xl">
               <h2 className={heading}>{t("lastTitle")}</h2>
-              <Start whatsapp={whatsapp} onBrass />
+              <Start whatsapp={whatsapp} onCream />
             </div>
-            <BalanceBeam total={1} paid={1} look="ink" className="w-64 max-sm:hidden" />
+            <BalanceBeam total={1} paid={1} className="w-64 max-sm:hidden" />
           </div>
         </section>
       </main>
@@ -65,12 +65,12 @@ export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
   );
 }
 
-function Start({ whatsapp, onBrass = false }: { whatsapp: string | null; onBrass?: boolean }) {
+function Start({ whatsapp, onCream = false }: { whatsapp: string | null; onCream?: boolean }) {
   const t = useTranslations("Home");
   return (
     <>
       <div className="mt-8 flex flex-wrap gap-3">
-        <LinkButton href="/signup" look={onBrass ? "dark" : "main"} className="min-h-14 px-7 text-lg">
+        <LinkButton href="/signup" look={onCream ? "dark" : "main"} className="min-h-14 px-7 text-lg">
           {t("start")}
         </LinkButton>
         {whatsapp && (
@@ -79,8 +79,8 @@ function Start({ whatsapp, onBrass = false }: { whatsapp: string | null; onBrass
           </LinkButton>
         )}
       </div>
-      <p className={`mt-3 ${onBrass ? "" : "text-soft"}`}>{t("noCard", { days: trialDays })}</p>
-      {!onBrass && (
+      <p className={`mt-3 ${onCream ? "" : "text-soft"}`}>{t("noCard", { days: trialDays })}</p>
+      {!onCream && (
         <a href="#safety" className="mt-1 inline-flex min-h-11 items-center gap-2 text-paid underline-offset-4 hover:underline">
           <ShieldCheckIcon size={22} className="shrink-0" />
           {t("safeLine")}
@@ -126,7 +126,7 @@ function Steps() {
                 ["itemTea", 48_000],
               ] as const
             ).map(([item, price], index) => (
-              <div key={item} className={`flex min-h-20 flex-col justify-between rounded-2xl border bg-surface p-3 text-sm ${index === 1 ? "border-ink bg-brass-tint" : "border-line"}`}>
+              <div key={item} className={`flex min-h-20 flex-col justify-between rounded-2xl border bg-surface p-3 text-sm ${index === 1 ? "border-ink bg-cream-fade" : "border-line"}`}>
                 <span className="font-medium">{t(item)}</span>
                 <Money paisa={price} className="font-semibold" />
               </div>
@@ -139,7 +139,7 @@ function Steps() {
               <span className="font-semibold">{tSale("total")}</span>
               <Money paisa={54_500} className="text-2xl font-bold" />
             </div>
-            <div className="grid min-h-14 place-items-center rounded-xl bg-brass text-lg font-semibold">
+            <div className="grid min-h-14 place-items-center rounded-xl cream-box text-lg font-semibold">
               <span>
                 {tSale("cash")} <Money paisa={54_500} />
               </span>
@@ -241,7 +241,7 @@ function Features() {
         <div className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {(["sell", "stock", "khata", "know"] as const).map((group) => (
             <section key={group}>
-              <h3 className="border-b-2 border-brass pb-2 text-xl font-semibold text-brass">{t(group)}</h3>
+              <h3 className="border-b-2 border-cream pb-2 text-xl font-semibold text-cream">{t(group)}</h3>
               <ul className="mt-1 divide-y divide-white/15">
                 {([1, 2, 3, 4] as const).map((number) => (
                   <li key={number} className="py-3">

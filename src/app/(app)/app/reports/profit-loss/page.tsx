@@ -44,7 +44,7 @@ export default async function ProfitLossPage({ searchParams }: PageProps<"/app/r
         <PrintButton />
       </ReportHeader>
 
-      {result.missingCost > 0 && <p className="mb-4 max-w-2xl rounded-xl bg-brass-tint px-4 py-3">{t("pl_missing", { count: formatQuantity(result.missingCost) })}</p>}
+      {result.missingCost > 0 && <p className="mb-4 max-w-2xl rounded-xl cream-box px-4 py-3">{t("pl_missing", { count: formatQuantity(result.missingCost) })}</p>}
 
       <Panel className="max-w-2xl">
         <dl>

@@ -58,7 +58,7 @@ export function OutboxStatus() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold ${problems.length ? "bg-owed-tint text-owed" : "bg-brass-tint"}`}
+        className={`flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-semibold ${problems.length ? "bg-owed-tint text-owed" : "cream-box"}`}
       >
         {problems.length ? <WarningIcon size={18} weight="bold" /> : isOnline ? <ArrowsClockwiseIcon size={18} weight="bold" /> : <WifiSlashIcon size={18} weight="bold" />}
         <span className="max-sm:hidden">{isOnline ? t("waiting", { count: waiting.length }) : t("noInternet")}</span>

@@ -23,7 +23,7 @@ export function CodeField({ label }: { label?: string }) {
 export function TestInboxLink() {
   const t = useTranslations("Account");
   return (
-    <p className="mt-4 rounded-xl bg-brass-tint px-4 py-2.5 text-sm">
+    <p className="mt-4 rounded-xl cream-box px-4 py-2.5 text-sm">
       <a href="/dev/mail" target="_blank" className="font-medium underline underline-offset-4">
         {t("testInbox")}
       </a>

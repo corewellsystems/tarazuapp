@@ -31,9 +31,9 @@ export function AuthShell({ title, text, children }: { title: string; text?: str
           <HelpLink />
         </footer>
       </div>
-      <div className="hidden flex-col items-center justify-center gap-12 bg-brass px-10 lg:flex">
+      <div className="hidden flex-col items-center justify-center gap-12 border-s border-line bg-cream-fade px-10 lg:flex">
         <div aria-hidden className="w-full max-w-sm">
-          <BalanceBeam total={1} paid={1} look="ink" swings className="mx-auto w-4/5" />
+          <BalanceBeam total={1} paid={1} swings className="mx-auto w-4/5" />
         </div>
         <ul className="max-w-sm space-y-4">
           {(["encrypted", "apart", "yours"] as const).map((point) => {

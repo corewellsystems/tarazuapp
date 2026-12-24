@@ -10,7 +10,7 @@ export default function OfflinePage() {
       <h1 className="mt-4 text-2xl font-semibold">{t("pageTitle")}</h1>
       <p className="mt-2 text-lg text-soft">{t("pageText")}</p>
       {/* A full page load, so that the kept copy opens. */}
-      <a href="/app/sell" className="mt-6 inline-flex min-h-14 items-center rounded-xl bg-brass px-7 text-lg font-semibold hover:bg-brass-deep">
+      <a href="/app/sell" className="mt-6 inline-flex min-h-14 items-center rounded-xl cream-box px-7 text-lg font-semibold hover:border-ink">
         {t("openSale")}
       </a>
     </main>

@@ -44,7 +44,7 @@ export function SellButton() {
   return (
     <Link
       href="/app/sell"
-      className="flex min-h-13 items-center justify-center gap-2 rounded-xl bg-brass px-4 font-semibold hover:bg-brass-deep"
+      className="flex min-h-13 items-center justify-center gap-2 rounded-xl cream-box px-4 font-semibold hover:border-ink"
     >
       <PlusIcon size={20} weight="bold" />
       {t("sell")}
@@ -74,7 +74,7 @@ export function PhoneBar({ permissions }: { permissions: Permission[] }) {
         {links.slice(0, middle).map(item)}
         {permissions.includes("sales.create") && (
           <li className="px-2">
-            <Link href="/app/sell" aria-label={t("sell")} className="grid h-13 w-13 place-items-center rounded-2xl bg-brass">
+            <Link href="/app/sell" aria-label={t("sell")} className="grid h-13 w-13 place-items-center rounded-2xl cream-box">
               <PlusIcon size={26} weight="bold" />
             </Link>
           </li>

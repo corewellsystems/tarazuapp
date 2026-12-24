@@ -55,7 +55,7 @@ export function ImportForm() {
   return (
     <div className="max-w-4xl space-y-5">
       <Panel className="flex flex-wrap items-center gap-3 p-5">
-        <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl bg-brass px-5 font-semibold hover:bg-brass-deep has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+        <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl cream-box px-5 font-semibold hover:border-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
           <FileXlsIcon size={22} />
           {t("importChoose")}
           <input type="file" accept=".xlsx" className="sr-only" onChange={(event) => choose(event.target.files?.[0])} />

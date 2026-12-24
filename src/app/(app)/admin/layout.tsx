@@ -32,7 +32,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         </div>
       </header>
       {!admin.hasTwoFactor && (
-        <p className="bg-brass-tint px-4 py-2.5 md:px-8">
+        <p className="border-b border-cream-line bg-cream-fade px-4 py-2.5 md:px-8">
           {t("twoFactorNeeded")}{" "}
           <Link href="/two-step" className="font-semibold underline underline-offset-4">
             {t("turnOn")}

@@ -12,7 +12,7 @@ const choices = ["present", "half", "absent", "leave"] as const;
 type Status = (typeof choices)[number];
 const colours: Record<Status, string> = {
   present: "bg-paid text-white",
-  half: "bg-brass text-ink",
+  half: "cream-box text-ink",
   absent: "bg-owed text-white",
   leave: "bg-ink text-white",
 };

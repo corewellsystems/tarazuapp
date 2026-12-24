@@ -203,7 +203,7 @@ export function SellScreen({ data, correcting }: SellScreenProps) {
     <div data-full-width className="-mx-4 -mt-6 -mb-28 flex h-[calc(100dvh-var(--top)-var(--notice,0px))] max-md:h-[calc(100dvh-4rem-var(--top)-var(--notice,0px))] md:-mx-8 md:-mb-10 lg:grid lg:grid-cols-[1fr_25rem] lg:grid-rows-1">
       <section className="flex min-w-0 flex-1 flex-col p-4 max-lg:pb-24 lg:p-5">
         <h1 className="sr-only">{t("title")}</h1>
-        {replaces && <p className="mb-3 rounded-xl bg-brass-tint px-4 py-2.5">{t("correcting", { number: replaces.number })}</p>}
+        {replaces && <p className="mb-3 rounded-xl cream-box px-4 py-2.5">{t("correcting", { number: replaces.number })}</p>}
         <ItemPicker items={items} onPick={bill.add} />
       </section>
 

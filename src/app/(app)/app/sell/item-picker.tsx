@@ -169,7 +169,7 @@ export function ItemPicker({ items, onPick }: ItemPickerProps) {
               <button
                 type="button"
                 onClick={() => pick(item, null)}
-                className="flex h-full min-h-24 w-full flex-col justify-between gap-2 rounded-2xl border border-line bg-surface p-3 text-start shadow-card hover:border-ink active:bg-brass-tint"
+                className="flex h-full min-h-24 w-full flex-col justify-between gap-2 rounded-2xl border border-line bg-surface p-3 text-start shadow-card hover:border-ink active:bg-cream-fade"
               >
                 <span className="flex gap-2.5">
                   {item.imageKey && (

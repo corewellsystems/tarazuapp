@@ -19,7 +19,7 @@ export const design = {
   phone: ["Mobile number", "موبائل نمبر"],
   phoneError: ["Enter 11 digits, such as 0300 1234567.", "11 ہندسے لکھیں، جیسے 0300 1234567۔"],
   colours: ["Colours", "رنگ"],
-  brass: ["Main action", "اہم بٹن"],
+  cream: ["Main action", "اہم بٹن"],
   ink: ["Text", "تحریر"],
   paid: ["Money in", "وصول رقم"],
   owed: ["Udhaar", "ادھار"],
