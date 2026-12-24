@@ -39,7 +39,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
             <aside className="no-print sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-e border-line bg-surface md:flex">
               <div className="px-5 pt-5 pb-4">
                 <Link href="/app" className="inline-block rounded-lg">
-                  <Logo />
+                  <Logo className="h-9" />
                 </Link>
               </div>
               {permissions.includes("sales.create") && (
@@ -62,7 +62,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
             <div className={`flex min-w-0 flex-1 flex-col [--top:5.5rem] lg:[--top:4rem] ${hasNotice ? "[--notice:2.75rem]" : ""}`}>
               <header className="no-print sticky top-0 z-20 flex h-(--top) flex-col border-b border-line bg-surface/95 px-4 backdrop-blur md:px-8 lg:flex-row lg:items-center">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <LogoMark className="h-7 w-7 md:hidden" />
+                  <LogoMark className="h-6 shrink-0 md:hidden" />
                   <p dir="auto" className="min-w-0 flex-1 truncate font-semibold rtl:text-right">
                     {business.name}
                   </p>

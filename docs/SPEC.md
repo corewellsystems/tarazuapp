@@ -300,7 +300,7 @@ Below them: today's sales, cash in hand, udhaar to collect, and items running lo
 - A mistake can be undone or corrected. Error messages say what to do next.
 - The sale screen keeps the item list on the device, so search is instant on slow internet.
 
-**Look:** calm light background, one strong brand colour used only for the main action, clear numbers, real shop photos on the landing page. No gradients, glowing cards, emoji icons or decorative charts. The logo is a weighing scale that is also the letter T. The main colour is brass yellow, like the pans of a shop scale, with near-black text. The sale screen uses the same scale: it sits level only when the bill is fully paid.
+**Look:** calm light background, one strong brand colour used only for the main action, clear numbers, real shop photos on the landing page. No gradients, glowing cards, emoji icons or decorative charts. The logo is a weighing scale with a tick that folds out of one pan, and the name "tarazuapp" beside it (made by Ammar, 2026-12-24). The files are in [docs/brand](brand), and its shapes are in `src/lib/logo-shapes.ts`. The main colour is brass yellow, like the pans of a shop scale, with near-black text. The sale screen uses the same scale: it sits level, and gets its tick, only when the bill is fully paid.
 
 ---
 
@@ -510,7 +510,7 @@ Phases 0 to 7 were built on 2026-12-19 and 2026-12-20.
 | # | Question | Decision |
 |---|---|---|
 | 1 | ~~Final name~~ | **Decided: Tarazu, `tarazuapp.com`** |
-| 2 | Logo: design it here, or will you provide it? | Design it here |
+| 2 | Logo: design it here, or will you provide it? | First made here. Ammar's own logo replaced it on 2026-12-24 |
 | 3 | Which shops first? | General retail: kiryana, cosmetics, garments, electronics |
 | 4 | Plan prices | Rs 799, Rs 1,499, Rs 2,999 |
 | 5 | Branches: 2 on Mid, 5 on Pro? | Yes |
@@ -531,7 +531,6 @@ Phases 0 to 7 were built on 2026-12-19 and 2026-12-20.
 | An email service key (Resend) | Sign-up codes go to a test inbox on this PC until then |
 | Real Cloudflare Turnstile keys | The test keys let every visitor through |
 | Easypaisa and JazzCash details | Not set, so shops only see the Meezan account and its QR code. Change them, the bank and the WhatsApp number in the admin panel under "Payment details" |
-| Final logo | The current one was made here |
 | A lawyer's look at the terms and the privacy policy | They are a plain first version |
 | Trademark check for the name Tarazu | |
 | How long to keep the data of an ended account | Now it is kept for ever |

@@ -60,10 +60,7 @@ export function emailHtml(email: Email, whatsapp: string | null): string {
 <div style="display:none;max-height:0;overflow:hidden;">${escape(email.lines[0]!)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f2;${font}"><tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;">
-<tr><td style="padding:0 8px 18px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td><img src="${siteUrl}/email-logo.png" width="44" height="44" alt="" style="display:block;border:0;border-radius:10px;"></td>
-<td style="padding-left:12px;font-size:22px;font-weight:700;color:${ink};">Tarazu <span style="font-weight:400;color:${soft};${urduFont}">ترازو</span></td>
-</tr></table></td></tr>
+<tr><td style="padding:0 8px 18px;"><img src="${siteUrl}/tarazu-logo.png" width="200" height="36" alt="Tarazu" style="display:block;border:0;font-size:22px;font-weight:700;color:${ink};"></td></tr>
 <tr><td style="padding:30px 26px 26px;border:1px solid ${line};border-radius:18px;background:#ffffff;">
 <h1 style="margin:0 0 14px;font-size:23px;line-height:30px;font-weight:700;color:${ink};">${escape(email.title)}</h1>
 ${email.lines.map(paragraph).join("")}${code}${facts}${button}${urdu}

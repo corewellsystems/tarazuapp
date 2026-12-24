@@ -13,7 +13,8 @@ export function siteMetadata(locale: Locale, path: string, title: string, descri
     title,
     description,
     alternates: { canonical: address, languages: { en: path, ur: urdu, "x-default": path } },
-    openGraph: { type: "website", siteName: "Tarazu", title, description, url: address, locale: locale === "ur" ? "ur_PK" : "en_PK" },
+    // The picture is src/app/opengraph-image.tsx. Next.js does not add it by itself to pages with their own tags.
+    openGraph: { type: "website", siteName: "Tarazu", title, description, url: address, locale: locale === "ur" ? "ur_PK" : "en_PK", images: [{ url: "/opengraph-image", width: 1200, height: 630 }] },
     twitter: { card: "summary_large_image" },
   };
 }

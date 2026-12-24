@@ -20,7 +20,7 @@ export function SiteFrame({ path, children }: { path: string; children: React.Re
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur">
         <div className="mx-auto flex min-h-18 max-w-6xl items-center gap-x-6 px-5 sm:px-8">
           <Link href={to("/")} className="rounded-lg">
-            <Logo />
+            <Logo className="h-7 sm:h-9" />
           </Link>
           <nav aria-label={t("navFeatures")} className="hidden gap-6 font-medium md:flex">
             {(["features", "safety", "price", "questions"] as const).map((id) => (

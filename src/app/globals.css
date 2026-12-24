@@ -19,6 +19,9 @@
   --color-brass: #f5b51b;
   --color-brass-deep: #e0a005;
   --color-brass-tint: #fdf0cc;
+  /* Only for the two folds of the logo's ribbon. */
+  --color-brass-shade: #eaa81c;
+  --color-brass-fold: #d6951d;
   --color-paid: #14683c;
   --color-paid-tint: #e3f2e9;
   --color-owed: #b3261e;
@@ -43,6 +46,42 @@
   --text-2xl--line-height: var(--leading-title);
   --text-3xl: clamp(2.25rem, 6vw, 3.75rem);
   --text-3xl--line-height: var(--leading-headline);
+}
+
+/* The moving logo: the scale swings, settles, and is ticked off. "inline" lets each scale set its own --tick-delay. */
+@theme inline {
+  --animate-swing: swing 1.3s ease-in-out;
+  --animate-swing-left: swing-left 1.3s ease-in-out;
+  --animate-swing-right: swing-right 1.3s ease-in-out;
+  --animate-make-room: make-room 0.15s var(--tick-delay, 0.25s) backwards;
+  --animate-draw-tick: draw-tick 0.45s var(--tick-delay, 0.25s) ease-out backwards;
+
+  @keyframes swing {
+    0%, 100% { transform: rotate(0deg); }
+    30% { transform: rotate(-11deg); }
+    62% { transform: rotate(6deg); }
+    84% { transform: rotate(-2deg); }
+  }
+  /* The pans stay upright. These are the heights of the beam's ends at the same moments. */
+  @keyframes swing-left {
+    0%, 100% { transform: translateY(0); }
+    30% { transform: translateY(36px); }
+    62% { transform: translateY(-20px); }
+    84% { transform: translateY(6.5px); }
+  }
+  @keyframes swing-right {
+    0%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-36px); }
+    62% { transform: translateY(20px); }
+    84% { transform: translateY(-6.5px); }
+  }
+  @keyframes make-room {
+    from { opacity: 1; }
+  }
+  @keyframes draw-tick {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
 }
 
 :root {
@@ -84,6 +123,12 @@
 
   ::selection {
     background: var(--color-brass);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-"] {
+    animation: none;
   }
 }
 

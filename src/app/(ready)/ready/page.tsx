@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { BalanceBeam } from "@/components/balance-beam";
 import { VisitTracking } from "@/components/site/visit-tracking";
 import { LinkButton } from "@/components/ui/button";
 import { getContext, type Context } from "@/server/auth/context";
@@ -22,6 +23,7 @@ export default async function ReadyPage() {
   const t = await getTranslations("Account");
   return (
     <AuthShell title={t("ready")} text={t("readyText", { days: trialDays })}>
+      <BalanceBeam total={1} paid={1} swings className="mx-auto mb-8 w-48 lg:hidden" />
       <LinkButton href="/app" look="main" className="min-h-14 w-full text-lg">
         {t("goToShop")}
       </LinkButton>

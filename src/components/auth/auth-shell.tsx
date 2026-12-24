@@ -14,7 +14,7 @@ export function AuthShell({ title, text, children }: { title: string; text?: str
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,26rem)_1fr] lg:gap-0 xl:grid-cols-2">
       <div className="flex flex-col px-5 sm:px-10 lg:col-span-2 xl:col-span-1">
         <header className="flex items-center justify-between gap-4 py-5">
-          <Logo />
+          <Logo className="h-7 sm:h-9" />
           <LanguageSwitch />
         </header>
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
@@ -33,7 +33,7 @@ export function AuthShell({ title, text, children }: { title: string; text?: str
       </div>
       <div className="hidden flex-col items-center justify-center gap-12 bg-brass px-10 lg:flex">
         <div aria-hidden className="w-full max-w-sm">
-          <BalanceBeam total={1} paid={1} look="ink" className="w-full" />
+          <BalanceBeam total={1} paid={1} look="ink" swings className="mx-auto w-4/5" />
         </div>
         <ul className="max-w-sm space-y-4">
           {(["encrypted", "apart", "yours"] as const).map((point) => {

@@ -88,7 +88,7 @@ export function BillPreview() {
 
         <div className="mt-6">
           <BalanceBeam total={bill.grandTotal} paid={settled.paid} className="mx-auto w-52" />
-          <div className="mx-auto flex w-52 justify-between text-sm text-soft">
+          <div dir="ltr" className="mx-auto flex w-52 justify-between text-sm text-soft">
             <span className="w-16 text-center">{t("bill")}</span>
             <span className="w-16 text-center">{t("paid")}</span>
           </div>

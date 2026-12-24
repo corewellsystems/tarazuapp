@@ -65,10 +65,10 @@ export default async function DesignPage() {
 
       <Section title={t("logo")}>
         <div className="flex flex-wrap items-end gap-8">
-          <LogoMark className="h-24 w-24" />
-          <LogoMark className="h-12 w-12" />
-          <LogoMark className="h-6 w-6" />
-          <LogoMark className="h-4 w-4" />
+          <LogoMark className="h-24" />
+          <LogoMark className="h-12" />
+          <LogoMark className="h-6" />
+          <LogoMark className="h-4" />
           <Logo />
         </div>
       </Section>

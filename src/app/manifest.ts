@@ -15,6 +15,8 @@ export default function manifest(): MetadataRoute.Manifest {
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/apple-icon", sizes: "512x512", type: "image/png" },
+      // The same picture may also be cut to a circle, because the mark stays inside it.
+      { src: "/apple-icon", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [{ name: "New sale", url: "/app/sell" }],
   };

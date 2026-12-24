@@ -1,8 +1,10 @@
+import { markBox, markShapes } from "@/lib/logo-shapes";
 import type { Paisa } from "@/shared/money";
+import { Tick } from "./logo";
 
-const armLength = 84;
+const armLength = 187.5;
 const steepest = 11; // degrees
-const pivot = { x: 120, y: 26 };
+const pivot = "750px 735px";
 const move = "transition-transform duration-300 ease-out motion-reduce:transition-none";
 
 type BalanceBeamProps = {
@@ -10,41 +12,49 @@ type BalanceBeamProps = {
   paid: Paisa;
   /** "ink" is all black, for a brass background. */
   look?: "normal" | "ink";
+  /** Swings once before it settles, like the moving logo. */
+  swings?: boolean;
   className?: string;
 };
 
 /**
- * Tarazu's scale: the bill on one side, the money paid on the other. It sits
- * level only when the bill is fully paid. The words beside it say the same.
+ * The logo's scale, at work: the bill on one side, the money paid on the other.
+ * It sits level, and gets its tick, only when the bill is fully paid. The words
+ * beside it say the same.
  */
-export function BalanceBeam({ total, paid, look = "normal", className = "" }: BalanceBeamProps) {
+export function BalanceBeam({ total, paid, look = "normal", swings = false, className = "" }: BalanceBeamProps) {
   const unpaid = total === 0 ? 0 : (total - Math.min(paid, total)) / total;
+  const isPaid = total > 0 && unpaid === 0;
   const angle = -steepest * unpaid;
   const radians = (angle * Math.PI) / 180;
-  const reach = { x: armLength * Math.cos(radians), y: armLength * Math.sin(radians) };
-  const bowl = look === "ink" ? "fill-ink" : "fill-brass";
+  const inward = armLength * (1 - Math.cos(radians));
+  const drop = armLength * Math.sin(radians);
+
+  const pan = look === "ink" ? "fill-ink" : "fill-brass";
+  /** The parts that the tick cuts through stay whole until it comes. */
+  const whole = isPaid ? "animate-make-room opacity-0" : "";
 
   return (
-    <svg viewBox="0 0 240 132" aria-hidden className={`rtl:-scale-x-100 ${className}`}>
-      <g className="fill-ink">
-        <rect x={pivot.x - 3} y={pivot.y} width="6" height="96" />
-        <rect x={pivot.x - 34} y="122" width="68" height="6" rx="3" />
-        <g className={move} style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${pivot.x}px ${pivot.y}px` }}>
-          <rect x={pivot.x - armLength - 4} y={pivot.y - 3.5} width={armLength * 2 + 8} height="7" rx="3.5" />
-        </g>
-        <circle cx={pivot.x} cy={pivot.y} r="8" />
+    <svg viewBox={markBox} aria-hidden className={`${swings ? "[--tick-delay:1.3s]" : ""} ${className}`}>
+      <path d={markShapes.stand} className="fill-ink" />
+      <path d={markShapes.post} className={`fill-ink ${whole}`} />
+      <g className={move} style={{ transform: `rotate(${angle}deg)`, transformOrigin: pivot }}>
+        <path d={markShapes.beam} className={`fill-ink ${swings ? "animate-swing" : ""}`} style={{ transformOrigin: pivot }} />
       </g>
-      <Pan bowl={bowl} x={pivot.x - reach.x} y={pivot.y - reach.y} />
-      <Pan bowl={bowl} x={pivot.x + reach.x} y={pivot.y + reach.y} />
+      <g className={move} style={{ transform: `translate(${inward}px, ${-drop}px)` }}>
+        <g className={swings ? "animate-swing-left" : ""}>
+          <path d={markShapes.leftPan} className={pan} />
+          <path d={markShapes.rightPan} transform="translate(-375 0)" className={`${pan} ${whole}`} />
+        </g>
+      </g>
+      <g className={move} style={{ transform: `translate(${-inward}px, ${drop}px)` }}>
+        <path d={markShapes.rightPan} className={`${pan} ${swings ? "animate-swing-right" : ""}`} />
+      </g>
+      {isPaid && (
+        <g className={`animate-draw-tick ${look === "ink" ? "[&_path]:fill-white" : ""}`}>
+          <Tick />
+        </g>
+      )}
     </svg>
-  );
-}
-
-function Pan({ x, y, bowl }: { x: number; y: number; bowl: string }) {
-  return (
-    <g className={move} style={{ transform: `translate(${x}px, ${y}px)` }}>
-      <path d="M-24 46 0 0 24 46" className="fill-none stroke-ink" strokeWidth="2" />
-      <path d="M-30 46h60a30 18 0 0 1-60 0Z" className={bowl} />
-    </g>
   );
 }

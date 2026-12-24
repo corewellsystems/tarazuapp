@@ -1,27 +1,44 @@
 import { useTranslations } from "next-intl";
+import { logoBox, markBox, markShapes, nameShapes } from "@/lib/logo-shapes";
 
-/** A weighing scale that is also the letter T, with the name beside it. */
-export function Logo() {
+/** The scale with the name beside it. It is the same in both languages. */
+export function Logo({ className = "h-8" }: { className?: string }) {
   const t = useTranslations("Common");
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <LogoMark className="h-8 w-8" />
-      <span className="text-xl font-semibold">{t("name")}</span>
-    </span>
+    <svg viewBox={logoBox} role="img" aria-label={t("name")} className={`w-auto ${className}`}>
+      <Mark />
+      <path d={nameShapes.tarazu} className="fill-ink" />
+      <path d={nameShapes.app} className="fill-brass" />
+    </svg>
   );
 }
 
-export function LogoMark({ className }: { className?: string }) {
+/** The scale alone, for small places. */
+export function LogoMark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <g className="fill-ink">
-        <rect x="1" y="4" width="30" height="4.5" rx="2.25" />
-        <rect x="13.75" y="4" width="4.5" height="26" rx="2.25" />
-      </g>
-      <g className="fill-brass">
-        <path d="M1 13.5h10.5a5.25 6 0 0 1-10.5 0Z" />
-        <path d="M20.5 13.5H31a5.25 6 0 0 1-10.5 0Z" />
-      </g>
+    <svg viewBox={markBox} aria-hidden className={`w-auto ${className}`}>
+      <Mark />
     </svg>
+  );
+}
+
+function Mark() {
+  return (
+    <>
+      <path d={markShapes.stand + markShapes.beam} className="fill-ink" />
+      <path d={markShapes.leftPan + markShapes.rightPan} className="fill-brass" />
+      <Tick />
+    </>
+  );
+}
+
+/** The ribbon that folds out of the left pan and becomes a tick. */
+export function Tick() {
+  return (
+    <>
+      <path d={markShapes.tickBack} className="fill-brass-fold" />
+      <path d={markShapes.tickFold} className="fill-brass-shade" />
+      <path d={markShapes.tick} className="fill-brass" />
+    </>
   );
 }
