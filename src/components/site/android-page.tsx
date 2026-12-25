@@ -2,11 +2,13 @@ import { CheckIcon } from "@phosphor-icons/react/ssr";
 import { useTranslations } from "next-intl";
 import { LinkButton } from "@/components/ui/button";
 import { Money } from "@/components/ui/money";
+import { androidAppData, breadcrumbData } from "@/lib/search-data";
 import { planPrice } from "@/shared/money";
 import { GetApp } from "./phone-app";
 import { PhoneShot } from "./phone-shot";
 import { Questions } from "./questions";
 import { SiteFrame, useSitePath } from "./site-frame";
+import { StructuredData } from "./structured-data";
 import { heading, wide } from "./style";
 
 const screens = ["today", "sell", "receipt", "offline", "khata", "stock"] as const;
@@ -16,8 +18,19 @@ const numbers = [1, 2, 3, 4, 5, 6] as const;
 export function AndroidPage({ whatsapp }: { whatsapp: string | null }) {
   const t = useTranslations("Android");
   const tHome = useTranslations("Home");
+  const tCommon = useTranslations("Common");
+  const to = useSitePath();
   return (
     <SiteFrame path="/android">
+      <StructuredData
+        data={[
+          breadcrumbData([
+            { name: tCommon("name"), path: to("/") },
+            { name: t("name"), path: to("/android") },
+          ]),
+          androidAppData(t("pageDescription")),
+        ]}
+      />
       <main>
         <section className="overflow-hidden border-b border-line bg-cream-fade">
           <div className={`${wide} grid items-center gap-x-10 gap-y-12 pt-12 lg:grid-cols-[1.15fr_1fr] lg:pt-16`}>
@@ -79,7 +92,7 @@ export function AndroidPage({ whatsapp }: { whatsapp: string | null }) {
 
         <Price />
 
-        <Questions title={tHome("questionsTitle")} questions={numbers.map((number) => ({ question: t(`q${number}`), answer: t(`a${number}`) }))} />
+        <Questions title={tHome("questionsTitle")} questions={numbers.map((number) => [t(`q${number}`), t(`a${number}`)])} />
 
         <section className="border-t border-line bg-cream-fade">
           <div className={`${wide} py-16`}>
@@ -135,7 +148,7 @@ function Price() {
               </dd>
             </div>
           </dl>
-          <LinkButton href={`${to("/")}#price`} className="mt-3 w-full">
+          <LinkButton href={to("/pricing")} className="mt-3 w-full">
             {t("allPrices")}
           </LinkButton>
         </div>

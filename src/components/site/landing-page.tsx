@@ -1,10 +1,11 @@
-import { ShieldCheckIcon } from "@phosphor-icons/react/ssr";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { Receipt } from "@/components/receipt/receipt";
 import type { ReceiptData } from "@/components/receipt/receipt-data";
 import { BalanceBeam } from "@/components/balance-beam";
-import { LinkButton } from "@/components/ui/button";
 import { Money } from "@/components/ui/money";
+import { priceWords } from "@/lib/price-words";
+import { organizationData, siteData, softwareData } from "@/lib/search-data";
 import { messagesFor } from "@/messages";
 import type { Locale } from "@/i18n/locales";
 import { trialDays } from "@/shared/plans";
@@ -13,20 +14,27 @@ import { PhoneApp } from "./phone-app";
 import { Plans } from "./plans";
 import { Questions } from "./questions";
 import { Safety } from "./safety";
-import { SiteFrame } from "./site-frame";
-import { questionNumbers, StructuredData } from "./structured-data";
+import { SiteFrame, useSitePath } from "./site-frame";
+import { Start } from "./start";
+import { StructuredData } from "./structured-data";
 import { heading, wide } from "./style";
+import { TopicLinks } from "./topic-links";
+
+const questionNumbers = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 
 /** The front page. The first thing a shopkeeper sees is a bill that works. */
 export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
   const t = useTranslations("Home");
+  const to = useSitePath();
   return (
     <SiteFrame path="/">
-      <StructuredData />
+      <StructuredData data={[siteData, organizationData(whatsapp), softwareData(t("description"))]} />
       <main>
         <section className={`${wide} grid items-center gap-x-14 gap-y-10 py-12 lg:grid-cols-[1.1fr_1fr] lg:py-20`}>
           <div>
-            <h1 className="text-3xl font-semibold text-balance">{t("headline")}</h1>
+            <h1 className="text-3xl font-semibold text-balance">
+              <span className="mb-3 block text-lg font-medium text-soft">{t("whatItIs")}</span> {t("headline")}
+            </h1>
             <p className="mt-5 max-w-lg text-xl text-soft">{t("text")}</p>
             <Start whatsapp={whatsapp} />
           </div>
@@ -41,6 +49,9 @@ export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
         <Steps />
         <Features />
         <BothLanguages />
+        <div className="border-t border-line">
+          <TopicLinks title={t("topicsTitle")} topics={["kiryana", "garments", "udhaar", "pos"]} />
+        </div>
 
         <Safety />
 
@@ -48,9 +59,12 @@ export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
           <h2 className={heading}>{t("priceTitle")}</h2>
           <p className="mt-2 mb-6 text-lg text-soft">{t("priceText", { days: trialDays })}</p>
           <Plans />
+          <Link href={to("/pricing")} className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+            {t("allPlans")}
+          </Link>
         </section>
 
-        <Questions title={t("questionsTitle")} questions={questionNumbers.map((number) => ({ question: t(`q${number}`), answer: t(`a${number}`) }))} />
+        <Questions title={t("questionsTitle")} questions={questionNumbers.map((number) => [t(`q${number}`), t(`a${number}`, priceWords)])} />
 
         <section className="border-t border-line bg-cream-fade">
           <div className={`${wide} flex flex-wrap items-center justify-between gap-10 py-16`}>
@@ -63,31 +77,6 @@ export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
         </section>
       </main>
     </SiteFrame>
-  );
-}
-
-function Start({ whatsapp, onCream = false }: { whatsapp: string | null; onCream?: boolean }) {
-  const t = useTranslations("Home");
-  return (
-    <>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <LinkButton href="/signup" look={onCream ? "dark" : "main"} className="min-h-14 px-7 text-lg">
-          {t("start")}
-        </LinkButton>
-        {whatsapp && (
-          <LinkButton href={`https://wa.me/${whatsapp}`} className="min-h-14 px-6 text-lg">
-            {t("askWhatsapp")}
-          </LinkButton>
-        )}
-      </div>
-      <p className={`mt-3 ${onCream ? "" : "text-soft"}`}>{t("noCard", { days: trialDays })}</p>
-      {!onCream && (
-        <a href="#safety" className="mt-1 inline-flex min-h-11 items-center gap-2 text-paid underline-offset-4 hover:underline">
-          <ShieldCheckIcon size={22} className="shrink-0" />
-          {t("safeLine")}
-        </a>
-      )}
-    </>
   );
 }
 

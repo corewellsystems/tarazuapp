@@ -8,13 +8,10 @@ import { LinkButton } from "@/components/ui/button";
 import { Money } from "@/components/ui/money";
 import { planNames } from "@/lib/plan-name";
 import { planPrice } from "@/shared/money";
-import { planDetails, plans, type Feature, type Plan } from "@/shared/plans";
+import { notYet, planDetails, plans, type Plan } from "@/shared/plans";
 import { useSitePath } from "./site-frame";
 
 const about = { basic: "planBasicFor", mid: "planMidFor", pro: "planProFor" } as const;
-
-/** Not sold until it works. */
-const notYet: Feature[] = ["ai_data"];
 
 /** Prices and limits come from the same file the system uses, so they can never disagree. */
 export function Plans() {

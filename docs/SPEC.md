@@ -461,13 +461,35 @@ Needed to run the product, for Corewell only:
   7. Questions: internet, phone, printer, data safety, what happens after the trial.
   8. Start free trial, with WhatsApp beside it.
 - Plan prices and limits on this page are read from `plans.ts`, the same file the system uses, so they can never disagree.
-- Search pages such as "kiryana store software" and "udhaar ka hisaab" are added in the marketing phase.
+- Search pages, prices and "About" are pages of their own. See "Being found" below.
 - "Powered by Corewell Systems" with the logo in the footer, linked to `corewellsystems.com`.
 - No invented customer counts or reviews. Real ones are added when we have them.
 - Space is kept for tutorial videos for the later marketing phase.
 - Visits and adverts are counted by Google Analytics, Meta and TikTok, each off until its ID is set (`src/lib/visit-tracking.ts`). They run only on the public pages and on `/ready`, the page after a new shop is made. They are never on a page with a password or shop data, and the security headers refuse them there. No name, email, number or shop name is sent.
 
 **The Android app** has a part on the front page and a page of its own, `/android` and `/ur/android`. The pictures are real screens of the app with the sample shop, in both languages (`public/phone`).
+
+### Being found: search engines and AI answers
+Built on 2026-12-25. What Ammar does outside the code is in [SEO.md](SEO.md).
+
+| Page (Urdu under `/ur`) | Answers |
+|---|---|
+| `/pos-software-pakistan` | What a POS is, what it costs, what to ask any seller, and when to choose something else |
+| `/kiryana-store-software` | Loose goods by the kilo, cartons, udhaar, starting in one evening |
+| `/garments-shop-software` | Sizes and colours, price labels, exchanges |
+| `/udhaar-khata-app` | How udhaar is written, collected and moved from a register |
+| `/pricing` | All plans side by side, and how to pay |
+| `/about` | What Tarazu is, who makes it, and what it does not do yet |
+
+- Their words are in `src/messages/topics`, one file for each page, and all use `topic-page.tsx`. A new page needs a text file, a line in `src/lib/public-pages.ts` and two small `page.tsx` files.
+- A new page is made only when it answers something new. Google counts many pages with the same words as spam.
+- Each page opens with the whole answer in a few plain sentences, because AI answers quote those. It also says what Tarazu cannot do.
+- Prices in these texts are {slots}, filled from `plans.ts`.
+- `src/lib/search-data.ts` tells search engines who we are, the prices and the questions, in schema.org words. No ratings are written there until we have real ones.
+- `src/lib/public-pages.ts` is the one list of public pages. When the words of a page change, change its day there. The site map reads it.
+- AI assistants may read all public pages (`robots.ts`). `/llms.txt` is a short plain guide for those that look for it. Google does not use it.
+- `tarazuapp.vercel.app` sends visitors to `tarazuapp.com`, and the demo shops' stores are kept out of search.
+- `pnpm tell-search` tells Bing and others (indexnow.org) that the public pages changed. Run it after they are live.
 
 ### Demo accounts
 A realistic sample general store with about 3 months of data, reset by one command.

@@ -2,7 +2,7 @@ import type { Texts } from ".";
 
 /** The Android app on the public pages: its part of the front page, and its own page. */
 export const android = {
-  pageTitle: ["Tarazu Android app: run your shop from your phone", "ترازو اینڈرائیڈ ایپ: دکان فون سے چلائیں"],
+  pageTitle: ["POS and khata app for Android, in Urdu and English | Tarazu", "اینڈرائیڈ کے لیے دکان کی ایپ: بل، اسٹاک اور کھاتہ | ترازو"],
   pageDescription: [
     "Make bills, scan with the camera, count stock and see every khata from an Android phone. No computer needed. Free for 14 days.",
     "اینڈرائیڈ فون سے بل بنائیں، کیمرے سے اسکین کریں، اسٹاک گنیں اور ہر کھاتہ دیکھیں۔ کمپیوٹر کی ضرورت نہیں۔ 14 دن مفت۔",

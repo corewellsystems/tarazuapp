@@ -3,7 +3,7 @@
  * does. A lawyer should read them before launch.
  */
 type Section = { title: string; text: string };
-type Document = { title: string; updated: string; sections: Section[] };
+type Document = { title: string; /** For search engines. */ description: string; updated: string; sections: Section[] };
 type Both = { en: Document; ur: Document };
 
 export const legalUpdated = "2026-12-24";
@@ -11,6 +11,7 @@ export const legalUpdated = "2026-12-24";
 export const terms: Both = {
   en: {
     title: "Terms of use",
+    description: "The rules for using Tarazu, in plain words: the free trial, plans and payment, what happens when a plan ends, and who your data belongs to.",
     updated: "Last changed",
     sections: [
       { title: "Who we are", text: "Tarazu is a product of Corewell Systems. These terms are between you, the owner of a shop account, and Corewell Systems." },
@@ -27,6 +28,7 @@ export const terms: Both = {
   },
   ur: {
     title: "استعمال کی شرائط",
+    description: "ترازو استعمال کرنے کے اصول، آسان الفاظ میں: مفت ٹرائل، پلان اور ادائیگی، پلان ختم ہونے پر کیا ہوتا ہے، اور آپ کا ڈیٹا کس کا ہے۔",
     updated: "آخری تبدیلی",
     sections: [
       { title: "ہم کون ہیں", text: "ترازو Corewell Systems کا پروڈکٹ ہے۔ یہ شرائط آپ، یعنی دکان کے اکاؤنٹ کے مالک، اور Corewell Systems کے درمیان ہیں۔" },
@@ -46,6 +48,7 @@ export const terms: Both = {
 export const privacy: Both = {
   en: {
     title: "Privacy policy",
+    description: "What Tarazu keeps about you and your shop, why, who can see it, and how to take it out or have it deleted.",
     updated: "Last changed",
     sections: [
       { title: "What we keep", text: "Your name, email and password (scrambled, so we cannot read it). Your shop’s name, mobile number, city and address. What you enter in the system, such as items, bills, customers and payments. The device and internet address you sign in from, for your safety." },
@@ -64,6 +67,7 @@ export const privacy: Both = {
   },
   ur: {
     title: "پرائیویسی پالیسی",
+    description: "ترازو آپ اور آپ کی دکان کے بارے میں کیا رکھتا ہے، کیوں، کون دیکھ سکتا ہے، اور اسے کیسے نکالا یا حذف کروایا جا سکتا ہے۔",
     updated: "آخری تبدیلی",
     sections: [
       { title: "ہم کیا رکھتے ہیں", text: "آپ کا نام، ای میل اور پاس ورڈ (ایسی شکل میں جسے ہم بھی نہیں پڑھ سکتے)۔ دکان کا نام، موبائل نمبر، شہر اور پتہ۔ جو کچھ آپ سسٹم میں لکھتے ہیں، جیسے اشیاء، بل، گاہک اور ادائیگیاں۔ آپ کی حفاظت کے لیے وہ ڈیوائس اور انٹرنیٹ پتہ جہاں سے آپ لاگ ان کرتے ہیں۔" },

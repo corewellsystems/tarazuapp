@@ -21,7 +21,8 @@
     "db:migrate": "drizzle-kit migrate",
     "demo": "node --env-file=.env.local --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/aliases.mjs scripts/demo/index.ts",
     "admin": "node --env-file=.env.local --experimental-transform-types --disable-warning=ExperimentalWarning --import ./scripts/aliases.mjs scripts/make-admin.ts",
-    "live": "node scripts/live.ts"
+    "live": "node scripts/live.ts",
+    "tell-search": "node --import ./scripts/aliases.mjs scripts/tell-search.ts"
   },
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",

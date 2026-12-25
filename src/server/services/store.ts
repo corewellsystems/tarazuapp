@@ -212,7 +212,7 @@ export type PublicItem = {
 export type PublicStore = Pick<
   typeof stores.$inferSelect,
   "slug" | "name" | "tagline" | "about" | "colour" | "whatsapp" | "deliveryFee" | "freeDeliveryFrom" | "minimumOrder"
-> & { hasLogo: boolean; hasBanner: boolean; /** Bills are rounded to this. */ roundTo: number; items: PublicItem[] };
+> & { hasLogo: boolean; hasBanner: boolean; /** A sample shop, which search engines must not show. */ isDemo: boolean; /** Bills are rounded to this. */ roundTo: number; items: PublicItem[] };
 
 /** Which business a store address belongs to. Null when it is closed, or its plan has no store. */
 export async function findStore(slug: string): Promise<string | null> {
@@ -239,6 +239,7 @@ export async function openStore(slug: string): Promise<PublicStore | null> {
   return withBusiness(businessId, async (tx) => {
     const store = await tx.query.stores.findFirst();
     if (!store) return null;
+    const business = (await tx.query.businesses.findFirst())!;
     return {
       slug: store.slug,
       name: store.name,
@@ -249,7 +250,8 @@ export async function openStore(slug: string): Promise<PublicStore | null> {
       deliveryFee: store.deliveryFee,
       freeDeliveryFrom: store.freeDeliveryFrom,
       minimumOrder: store.minimumOrder,
-      roundTo: (await tx.query.businesses.findFirst())!.roundTo,
+      roundTo: business.roundTo,
+      isDemo: business.isDemo,
       hasLogo: store.logoKey !== null,
       hasBanner: store.bannerKey !== null,
       items: await publicItems(tx, store.branchId),

@@ -2,10 +2,10 @@ import type { Texts } from ".";
 
 /** The public pages. No customer numbers or reviews are written here until we have real ones. */
 export const home = {
-  title: ["Tarazu: shop software for Pakistan, in English and Urdu", "ترازو: پاکستان کی دکانوں کا سافٹ ویئر، اردو اور انگریزی میں"],
+  title: ["Tarazu: billing, stock and khata software for shops in Pakistan", "ترازو: پاکستان کی دکانوں کے لیے بل، اسٹاک اور کھاتے کا سافٹ ویئر"],
   description: [
-    "Make bills, count stock and keep khata in one simple system. Works on a phone or computer, in English and Urdu, and keeps selling without internet. Free for 14 days.",
-    "بل بنائیں، اسٹاک گنیں اور کھاتہ رکھیں، ایک ہی آسان سسٹم میں۔ فون اور کمپیوٹر پر، اردو اور انگریزی میں، اور انٹرنیٹ کے بغیر بھی فروخت جاری۔ 14 دن مفت۔",
+    "POS software for shops in Pakistan. Make bills, count stock and keep udhaar khata on a phone or computer, in Urdu and English. Sells without internet. Free for 14 days.",
+    "پاکستان کی دکانوں کا سافٹ ویئر۔ فون یا کمپیوٹر پر بل بنائیں، اسٹاک گنیں اور ادھار کھاتہ رکھیں، اردو اور انگریزی میں۔ انٹرنیٹ کے بغیر بھی فروخت جاری۔ 14 دن مفت۔",
   ],
   navFeatures: ["Features", "خوبیاں"],
   navPrice: ["Price", "قیمت"],
@@ -17,6 +17,7 @@ export const home = {
   safeLine: ["Encrypted, private to your shop, and yours to take out any time", "انکرپٹڈ، صرف آپ کی دکان کے لیے، اور جب چاہیں نکال لیں"],
   askWhatsapp: ["Ask on WhatsApp", "واٹس ایپ پر پوچھیں"],
 
+  whatItIs: ["Billing, stock and khata software for shops in Pakistan", "پاکستان کی دکانوں کے لیے بل، اسٹاک اور کھاتے کا سافٹ ویئر"],
   headline: ["Your shop’s hisaab, always balanced.", "آپ کی دکان کا حساب، ہمیشہ برابر۔"],
   text: [
     "Make a bill in seconds. Stock, khata and profit stay right by themselves.",
@@ -70,6 +71,9 @@ export const home = {
     "صرف چند لفظ نہیں۔ ہر اسکرین، ہر پیغام اور ہر رسید۔ ہر شخص اپنی زبان چنتا ہے۔",
   ],
 
+  topicsTitle: ["See how it works for your shop", "دیکھیں آپ کی دکان میں کیسے چلے گا"],
+  moreTitle: ["Read next", "آگے پڑھیں"],
+
   priceTitle: ["Clear prices. Nothing hidden.", "صاف قیمت۔ کچھ چھپا ہوا نہیں۔"],
   priceText: ["Every plan starts with {days} free days and everything unlocked.", "ہر پلان {days} مفت دنوں سے شروع ہوتا ہے، سب کچھ کھلا ہوا۔"],
   everyPlanList: [
@@ -79,31 +83,45 @@ export const home = {
   planBasicFor: ["For one person and one shop", "ایک شخص اور ایک دکان کے لیے"],
   planMidFor: ["For a shop with a helper or a second branch", "ایک مددگار یا دوسری برانچ والی دکان کے لیے"],
   planProFor: ["For a growing business", "بڑھتے ہوئے کاروبار کے لیے"],
+  allPlans: ["See every plan side by side", "تمام پلان ساتھ ساتھ دیکھیں"],
+  tablePlan: ["Plan", "پلان"],
+  tableUsers: ["People who can sign in", "کتنے لوگ لاگ ان کر سکتے ہیں"],
+  tableBranches: ["Branches", "برانچیں"],
   seeApp: ["See the app", "ایپ دیکھیں"],
   plus: ["Everything in {plan}, and:", "{plan} کا سب کچھ، اور:"],
 
   questionsTitle: ["Questions shopkeepers ask", "دکاندار یہ پوچھتے ہیں"],
-  q1: ["What if the internet stops?", "انٹرنیٹ بند ہو جائے تو؟"],
+  q1: ["What is Tarazu?", "ترازو کیا ہے؟"],
   a1: [
+    "Tarazu is shop software (POS) for Pakistan. It makes the bill, counts the stock, keeps udhaar khata and shows the real profit, in Urdu and English, on a phone or a computer. It is made by Corewell Systems.",
+    "ترازو پاکستان کی دکانوں کا سافٹ ویئر (POS) ہے۔ یہ بل بناتا ہے، اسٹاک گنتا ہے، ادھار کھاتہ رکھتا ہے اور اصل منافع دکھاتا ہے، اردو اور انگریزی میں، فون یا کمپیوٹر پر۔ اسے Corewell Systems نے بنایا ہے۔",
+  ],
+  q2: ["How much does it cost?", "یہ کتنے کا ہے؟"],
+  a2: [
+    "{basic}, {mid} or {pro} a month, depending on how many people and branches your shop has. The Android app is {app} more, if you want it. The first {days} days are free.",
+    "بیسک {basic}، مڈ {mid} اور پرو {pro} ماہانہ، اس حساب سے کہ دکان میں کتنے لوگ اور برانچیں ہیں۔ اینڈرائیڈ ایپ چاہیں تو {app} مزید۔ پہلے {days} دن مفت ہیں۔",
+  ],
+  q3: ["What if the internet stops?", "انٹرنیٹ بند ہو جائے تو؟"],
+  a3: [
     "Keep selling. Bills are saved on your device and sent by themselves when the internet is back. Open the sale screen once while you are online, so it is ready.",
     "فروخت جاری رکھیں۔ بل آپ کی ڈیوائس پر محفوظ رہتے ہیں اور انٹرنیٹ آتے ہی خود چلے جاتے ہیں۔ ایک بار انٹرنیٹ کے ساتھ فروخت والی اسکرین کھول لیں تاکہ وہ تیار رہے۔",
   ],
-  q2: ["Do I need a computer?", "کیا کمپیوٹر ضروری ہے؟"],
-  a2: ["No. It works in the browser of any phone, tablet or computer, and your data is the same on all of them. For Android phones there is also our own app, for a little extra.", "نہیں۔ یہ کسی بھی فون، ٹیبلٹ یا کمپیوٹر کے براؤزر میں چلتا ہے، اور سب پر آپ کا ڈیٹا ایک ہی رہتا ہے۔ اینڈرائیڈ فون کے لیے ہماری اپنی ایپ بھی ہے، تھوڑی سی اضافی قیمت پر۔"],
-  q3: ["Which printer works?", "کون سا پرنٹر چلے گا؟"],
-  a3: ["Any printer your device can print to: 80 mm or 58 mm thermal, or an ordinary A4 printer.", "کوئی بھی پرنٹر جس پر آپ کی ڈیوائس پرنٹ کر سکے: 80 یا 58 ملی میٹر تھرمل، یا عام اے 4 پرنٹر۔"],
-  q4: ["Is my data safe?", "کیا میرا ڈیٹا محفوظ ہے؟"],
-  a4: [
+  q4: ["Do I need a computer?", "کیا کمپیوٹر ضروری ہے؟"],
+  a4: ["No. It works in the browser of any phone, tablet or computer, and your data is the same on all of them. For Android phones there is also our own app, for a little extra.", "نہیں۔ یہ کسی بھی فون، ٹیبلٹ یا کمپیوٹر کے براؤزر میں چلتا ہے، اور سب پر آپ کا ڈیٹا ایک ہی رہتا ہے۔ اینڈرائیڈ فون کے لیے ہماری اپنی ایپ بھی ہے، تھوڑی سی اضافی قیمت پر۔"],
+  q5: ["Which printer works?", "کون سا پرنٹر چلے گا؟"],
+  a5: ["Any printer your device can print to: 80 mm or 58 mm thermal, or an ordinary A4 printer.", "کوئی بھی پرنٹر جس پر آپ کی ڈیوائس پرنٹ کر سکے: 80 یا 58 ملی میٹر تھرمل، یا عام اے 4 پرنٹر۔"],
+  q6: ["Is my data safe?", "کیا میرا ڈیٹا محفوظ ہے؟"],
+  a6: [
     "Each shop’s data is kept apart by the database itself, so one shop can never open another’s. You decide what each worker can see. You can take everything out in Excel at any time.",
     "ہر دکان کا ڈیٹا ڈیٹابیس خود الگ رکھتا ہے، اس لیے ایک دکان دوسری کا ڈیٹا نہیں کھول سکتی۔ ہر ملازم کیا دیکھے، یہ آپ طے کرتے ہیں۔ آپ کبھی بھی سب کچھ ایکسل میں نکال سکتے ہیں۔",
   ],
-  q5: ["What happens after the free trial?", "مفت ٹرائل کے بعد کیا ہوگا؟"],
-  a5: [
+  q7: ["What happens after the free trial?", "مفت ٹرائل کے بعد کیا ہوگا؟"],
+  a7: [
     "Choose a plan to keep adding bills. If you do not, nothing is deleted. You can still open, print and export everything.",
     "نئے بل بنانے کے لیے پلان چنیں۔ نہ چنیں تو بھی کچھ حذف نہیں ہوتا۔ آپ سب کچھ دیکھ، پرنٹ اور نکال سکتے ہیں۔",
   ],
-  q6: ["How do I pay?", "ادائیگی کیسے کروں؟"],
-  a6: ["By bank transfer, from any bank app, Easypaisa or JazzCash. Upload the screenshot in the app and we turn your plan on after checking it.", "بینک ٹرانسفر سے، چاہے بینک ایپ ہو، ایزی پیسہ یا جاز کیش۔ ایپ میں اسکرین شاٹ لگائیں، ہم دیکھ کر پلان چالو کر دیتے ہیں۔"],
+  q8: ["How do I pay?", "ادائیگی کیسے کروں؟"],
+  a8: ["By bank transfer, from any bank app, Easypaisa or JazzCash. Upload the screenshot in the app and we turn your plan on after checking it.", "بینک ٹرانسفر سے، چاہے بینک ایپ ہو، ایزی پیسہ یا جاز کیش۔ ایپ میں اسکرین شاٹ لگائیں، ہم دیکھ کر پلان چالو کر دیتے ہیں۔"],
 
   lastTitle: ["Put your shop on the scale today.", "آج ہی اپنی دکان کا حساب برابر کریں۔"],
   navSafety: ["Safety", "حفاظت"],

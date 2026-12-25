@@ -6,7 +6,7 @@ import { privacy } from "@/messages/legal";
 // Looked at again every hour in case our WhatsApp number changed.
 export const revalidate = 3600;
 
-export const metadata = siteMetadata("ur", "/privacy", `${privacy.ur.title}, Tarazu`);
+export const metadata = siteMetadata("ur", "/privacy", `${privacy.ur.title}, Tarazu`, privacy.ur.description);
 
 export default function Page() {
   setRequestLocale("ur");

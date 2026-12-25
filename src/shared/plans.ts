@@ -22,6 +22,9 @@ export const features = [
 ] as const;
 export type Feature = (typeof features)[number];
 
+/** Not shown in a price list until it works. */
+export const notYet: readonly Feature[] = ["ai_data"];
+
 const midFeatures: Feature[] = ["staff_roles", "transfers", "price_lists", "all_reports"];
 
 type PlanDetails = {

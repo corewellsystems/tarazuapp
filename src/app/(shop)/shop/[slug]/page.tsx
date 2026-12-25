@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
     metadataBase: new URL(siteUrl),
     title: store.name,
     description,
+    robots: store.isDemo ? { index: false } : undefined,
     alternates: { canonical: `/shop/${slug}` },
     openGraph: { title: store.name, description, images: picture ? [`/api/public/stores/${slug}/pictures/${picture}`] : undefined },
   };

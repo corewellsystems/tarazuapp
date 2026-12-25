@@ -4,17 +4,27 @@ import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
 import { PoweredBy } from "@/components/powered-by";
 import { LinkButton } from "@/components/ui/button";
+import { urduPath } from "@/lib/public-pages";
+import { topicFor, topicKeys } from "@/messages/topics";
 
 /** Public addresses in each language. English is at the root, Urdu under /ur. */
 export function useSitePath() {
   const locale = useLocale();
-  return (path: string) => (locale === "ur" ? `/ur${path === "/" ? "" : path}` : path);
+  return (path: string) => (locale === "ur" ? urduPath(path) : path);
 }
 
 /** The top and bottom of every public page. `path` is this page's English address. */
 export function SiteFrame({ path, children }: { path: string; children: React.ReactNode }) {
   const t = useTranslations("Home");
+  const locale = useLocale();
   const to = useSitePath();
+  const links = [
+    ...topicKeys.map((key) => topicFor(locale, key)).map((topic) => [to(topic.path), topic.name] as const),
+    [to("/android"), t("navApp")] as const,
+    [to("/terms"), t("terms")] as const,
+    [to("/privacy"), t("privacy")] as const,
+    ["/login", t("signIn")] as const,
+  ];
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur">
@@ -33,7 +43,7 @@ export function SiteFrame({ path, children }: { path: string; children: React.Re
             </Link>
           </nav>
           <div className="ms-auto flex items-center gap-2 sm:gap-3">
-            <LanguageSwitch pages={{ en: path, ur: `/ur${path === "/" ? "" : path}` }} />
+            <LanguageSwitch pages={{ en: path, ur: urduPath(path) }} />
             <LinkButton href="/login" look="quiet" size="small" className="max-sm:hidden">
               {t("signIn")}
             </LinkButton>
@@ -42,22 +52,18 @@ export function SiteFrame({ path, children }: { path: string; children: React.Re
       </header>
       {children}
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-8 sm:px-8">
-          <Logo />
-          <nav className="flex flex-wrap gap-x-6">
-            <Link href={to("/android")} className="flex min-h-11 items-center underline-offset-4 hover:underline">
-              {t("navApp")}
-            </Link>
-            {(["terms", "privacy"] as const).map((page) => (
-              <Link key={page} href={to(`/${page}`)} className="flex min-h-11 items-center underline-offset-4 hover:underline">
-                {t(page)}
+        <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-6 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_2.5fr]">
+          <div>
+            <Logo />
+            <PoweredBy />
+          </div>
+          <nav className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            {links.map(([href, name]) => (
+              <Link key={href} href={href} className="flex min-h-11 items-center underline-offset-4 hover:underline">
+                {name}
               </Link>
             ))}
-            <Link href="/login" className="flex min-h-11 items-center underline-offset-4 hover:underline">
-              {t("signIn")}
-            </Link>
           </nav>
-          <PoweredBy />
         </div>
       </footer>
     </>
