@@ -1,6 +1,7 @@
 import type { Topic } from ".";
 
 export const garments: Topic = {
+  kind: "product",
   path: "/garments-shop-software",
   name: ["For clothes and shoe shops", "کپڑے اور جوتے کی دکان کے لیے"],
   short: ["Sizes and colours, price labels, exchanges, and cloth by the metre.", "سائز اور رنگ، قیمت کے لیبل، تبدیلی، اور کپڑا میٹر کے حساب سے۔"],

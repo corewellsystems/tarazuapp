@@ -1,21 +1,13 @@
-import { ImageResponse } from "next/og";
-import { LogoPicture } from "@/components/logo-picture";
-import { logoColors } from "@/lib/logo-shapes";
+import { shareSize, sharePicture } from "@/lib/share-picture";
+import { messagesFor } from "@/messages";
 
-export const alt = "Tarazu: shop software for Pakistan";
-export const size = { width: 1200, height: 630 };
+const { title, headline } = messagesFor("en").Home;
+
+export const alt = title;
+export const size = shareSize;
 export const contentType = "image/png";
 
-/** The picture shown when someone shares the link on WhatsApp or Facebook. */
+/** The main share picture. */
 export default function Image() {
-  return new ImageResponse(
-    (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 90px", background: "linear-gradient(135deg, #ffffff 40%, #fdeaac)", color: logoColors.ink }}>
-        <LogoPicture height={150} withName />
-        <div style={{ fontSize: 56, marginTop: 64, lineHeight: 1.2 }}>Your shop’s hisaab, always balanced.</div>
-        <div style={{ fontSize: 30, marginTop: 28, color: "#57605d" }}>Powered by Corewell Systems</div>
-      </div>
-    ),
-    size,
-  );
+  return sharePicture(headline);
 }

@@ -122,6 +122,7 @@ export const receipt = {
   charges: ["Delivery", "ڈیلیوری"],
   roundOff: ["Round off", "راؤنڈ آف"],
   total: ["Total", "کل رقم"],
+  cash: ["Cash", "نقد"],
   change: ["Change", "واپسی"],
   onKhata: ["On khata", "کھاتے میں"],
   balance: ["Total udhaar now", "اب کل ادھار"],

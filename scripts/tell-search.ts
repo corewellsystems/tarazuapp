@@ -4,13 +4,13 @@
  *
  * Run it after a change to the public pages is live: pnpm tell-search
  */
-import { publicPages, urduPath } from "../src/lib/public-pages.ts";
+import { addressesOf, publicPages } from "../src/lib/public-pages.ts";
 
 const host = "tarazuapp.com";
 /** Not a secret. The same key stands in public/, which proves that the site is ours. */
 const key = "b00ef22ccfad037a671778731a7d36c5";
 
-const urlList = publicPages.flatMap(({ path }) => [path, urduPath(path)]).map((path) => `https://${host}${path}`);
+const urlList = publicPages.flatMap((page) => Object.values(addressesOf(page))).map((path) => `https://${host}${path}`);
 const answer = await fetch("https://api.indexnow.org/indexnow", {
   method: "POST",
   headers: { "Content-Type": "application/json; charset=utf-8" },

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { localeCookie, locales, type Locale } from "@/i18n/locales";
@@ -15,8 +14,9 @@ function remember(locale: Locale) {
 /**
  * English | اردو. Public pages pass `pages`, because each language has its own
  * address there. Inside the app the same page reloads in the new language.
+ * `isNeither` is for a page that is in a third writing.
  */
-export function LanguageSwitch({ pages }: { pages?: Record<Locale, string> }) {
+export function LanguageSwitch({ pages, isNeither = false }: { pages?: Record<Locale, string>; isNeither?: boolean }) {
   const t = useTranslations("Common");
   const current = useLocale();
   const router = useRouter();
@@ -24,7 +24,7 @@ export function LanguageSwitch({ pages }: { pages?: Record<Locale, string> }) {
   return (
     <div role="group" aria-label={t("language")} dir="ltr" className="inline-flex rounded-lg border border-line bg-surface p-1">
       {locales.map((locale) => {
-        const isCurrent = locale === current;
+        const isCurrent = locale === current && !isNeither;
         const props = {
           lang: locale,
           className: [
@@ -35,7 +35,7 @@ export function LanguageSwitch({ pages }: { pages?: Record<Locale, string> }) {
           children: names[locale],
         };
         return pages ? (
-          <Link key={locale} href={pages[locale]} hrefLang={locale} prefetch={false} aria-current={isCurrent || undefined} onClick={() => remember(locale)} {...props} />
+          <a key={locale} href={pages[locale]} hrefLang={locale} aria-current={isCurrent || undefined} onClick={() => remember(locale)} {...props} />
         ) : (
           <button
             key={locale}

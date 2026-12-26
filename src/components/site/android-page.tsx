@@ -7,12 +7,14 @@ import { planPrice } from "@/shared/money";
 import { GetApp } from "./phone-app";
 import { PhoneShot } from "./phone-shot";
 import { Questions } from "./questions";
-import { SiteFrame, useSitePath } from "./site-frame";
+import { SiteFrame } from "./site-frame";
+import { useSitePath } from "./site-path";
 import { StructuredData } from "./structured-data";
 import { heading, wide } from "./style";
 
 const screens = ["today", "sell", "receipt", "offline", "khata", "stock"] as const;
 const numbers = [1, 2, 3, 4, 5, 6] as const;
+const questionNumbers = [7, ...numbers] as const;
 
 /** The Android app's own page. Adverts can lead straight here. */
 export function AndroidPage({ whatsapp }: { whatsapp: string | null }) {
@@ -35,7 +37,9 @@ export function AndroidPage({ whatsapp }: { whatsapp: string | null }) {
         <section className="overflow-hidden border-b border-line bg-cream-fade">
           <div className={`${wide} grid items-center gap-x-10 gap-y-12 pt-12 lg:grid-cols-[1.15fr_1fr] lg:pt-16`}>
             <div className="lg:pb-16">
-              <h1 className="text-3xl font-semibold text-balance">{t("headline")}</h1>
+              <h1 className="text-3xl font-semibold text-balance">
+                <span className="mb-3 block text-lg font-medium">{t("whatItIs")}</span> {t("headline")}
+              </h1>
               <p className="mt-5 max-w-lg text-xl">{t("text")}</p>
               <GetApp whatsapp={whatsapp} />
             </div>
@@ -92,7 +96,7 @@ export function AndroidPage({ whatsapp }: { whatsapp: string | null }) {
 
         <Price />
 
-        <Questions title={tHome("questionsTitle")} questions={numbers.map((number) => [t(`q${number}`), t(`a${number}`)])} />
+        <Questions title={tHome("questionsTitle")} questions={questionNumbers.map((number) => [t(`q${number}`), t(`a${number}`)])} />
 
         <section className="border-t border-line bg-cream-fade">
           <div className={`${wide} py-16`}>

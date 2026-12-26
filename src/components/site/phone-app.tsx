@@ -1,12 +1,11 @@
 import { CheckIcon, WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { LinkButton } from "@/components/ui/button";
 import { whatsappLink } from "@/lib/whatsapp";
 import { formatMoney, planPrice } from "@/shared/money";
 import { trialDays } from "@/shared/plans";
 import { PhoneShot } from "./phone-shot";
-import { useSitePath } from "./site-frame";
+import { useSitePath } from "./site-path";
 import { heading, wide } from "./style";
 
 /** The Android app, on the front page. */
@@ -28,9 +27,9 @@ export function PhoneApp({ whatsapp }: { whatsapp: string | null }) {
             ))}
           </ul>
           <GetApp whatsapp={whatsapp} />
-          <Link href={to("/android")} className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+          <a href={to("/android")} className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
             {t("more")}
-          </Link>
+          </a>
         </div>
         <div className="-mb-16 flex items-start justify-center">
           <PhoneShot screen="today" label={t("today")} className="mt-20 -me-16 w-60 max-sm:-me-28 max-sm:w-52" />

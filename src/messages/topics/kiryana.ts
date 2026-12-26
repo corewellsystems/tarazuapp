@@ -1,6 +1,7 @@
 import type { Topic } from ".";
 
 export const kiryana: Topic = {
+  kind: "product",
   path: "/kiryana-store-software",
   name: ["For kiryana stores", "کریانہ اسٹور کے لیے"],
   short: ["Loose goods by the kilo, cartons and pieces, and the mohalla’s udhaar.", "کھلا مال کلو کے حساب سے، کارٹن اور عدد، اور محلے کا ادھار۔"],

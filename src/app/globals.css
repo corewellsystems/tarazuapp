@@ -108,8 +108,7 @@
   font-size: 106.25%;
 }
 
-:root:lang(ur),
-.receipt:lang(ur) {
+[lang="ur"] {
   --leading-text: 2;
   --leading-title: 1.95;
   --leading-headline: 1.85;

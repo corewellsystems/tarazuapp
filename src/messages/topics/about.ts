@@ -1,6 +1,7 @@
 import type { Topic } from ".";
 
 export const about: Topic = {
+  kind: "company",
   path: "/about",
   name: ["About Tarazu", "ترازو کے بارے میں"],
   short: ["Who makes it, what it is, and what it does not do yet.", "کس نے بنایا، کیا ہے، اور ابھی کیا نہیں کرتا۔"],
@@ -31,6 +32,15 @@ export const about: Topic = {
       ],
     },
     {
+      title: ["What the word tarazu means", "لفظ ترازو کا مطلب"],
+      rows: [
+        [["Tarazu in English", "انگریزی میں"], ["A weighing scale, or a balance: two pans hanging from one beam.", "Weighing scale یا balance، یعنی ایک ڈنڈی سے لٹکے دو پلڑے۔"]],
+        [["Tarazu in Urdu", "اردو میں"], ["ترازو. The word came to Urdu from Persian.", "ترازو۔ یہ لفظ فارسی سے اردو میں آیا۔"]],
+        [["Also written", "انگریزی حروف میں"], ["Taraju or tarazoo", "Tarazu، اور کبھی taraju یا tarazoo"]],
+        [["Why we chose it", "ہم نے یہ نام کیوں رکھا"], ["When both pans are level, nobody has been cheated. A shop’s hisaab should be like that.", "دونوں پلڑے برابر ہوں تو کسی کے ساتھ زیادتی نہیں ہوئی۔ دکان کا حساب بھی ایسا ہی ہونا چاہیے۔"]],
+      ],
+    },
+    {
       title: ["What it does not do yet", "ابھی کیا نہیں کرتا"],
       text: ["We would rather tell you here than after you have paid.", "ہم چاہتے ہیں کہ یہ آپ کو پیسے دینے کے بعد نہیں، یہیں پتہ چل جائے۔"],
       limits: [
@@ -55,6 +65,13 @@ export const about: Topic = {
     [
       ["Is Tarazu a weighing scale?", "کیا یہ تولنے والا ترازو ہے؟"],
       ["No. It is software for bills, stock and khata. We only took the name from the scale.", "نہیں۔ یہ بل، اسٹاک اور کھاتے کا سافٹ ویئر ہے۔ ہم نے صرف نام ترازو سے لیا ہے۔"],
+    ],
+    [
+      ["Other apps have a similar name. Which one is yours?", "ملتے جلتے نام کی اور ایپس بھی ہیں۔ آپ کی کون سی ہے؟"],
+      [
+        "Tarazu is a common word, so other apps, shops and even a film carry it. Ours is the shop software at tarazuapp.com, made by Corewell Systems. When in doubt, look at the address.",
+        "ترازو عام لفظ ہے، اس لیے کئی ایپس، دکانوں اور ایک فلم کا نام بھی یہی ہے۔ ہمارا دکان کا سافٹ ویئر tarazuapp.com پر ہے اور اسے Corewell Systems نے بنایا ہے۔ شک ہو تو ویب سائٹ کا پتہ دیکھ لیں۔",
+      ],
     ],
     [
       ["In which cities can I use it?", "یہ کن شہروں میں چلتا ہے؟"],

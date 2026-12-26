@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { amountText, parseMoney } from "@/shared/money";
+import { amountText, cashTotal, parseMoney } from "@/shared/money";
 
 export const notes = [5000, 1000, 500, 100, 50, 20, 10];
 
@@ -19,8 +19,7 @@ export function useCashCount() {
     setPieces(value: number, typed: string) {
       const next = { ...pieces, [value]: typed.replace(/\D/g, "") };
       setPieces(next);
-      const rupees = notes.reduce((sum, one) => sum + one * Number(next[one] || 0), 0);
-      setText(amountText(rupees * 100));
+      setText(amountText(cashTotal(Object.fromEntries(notes.map((note) => [note, Number(next[note] || 0)])))));
     },
   };
 }

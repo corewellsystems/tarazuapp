@@ -1,0 +1,120 @@
+import type { Texts } from ".";
+
+/** Inside the free tools on the public pages. */
+export const tools = {
+  // The rate and weight calculator
+  rateOf: ["Price of one {unit}", "ایک {unit} کی قیمت"],
+  rateWrong: ["Write the price in numbers, such as 320.", "قیمت نمبروں میں لکھیں، جیسے 320۔"],
+  soldBy: ["Sold by", "کس حساب سے"],
+  byKilo: ["Kilo and gram", "کلو اور گرام"],
+  byLitre: ["Litre and millilitre", "لیٹر اور ملی لیٹر"],
+  kilo: ["kilo", "کلو"],
+  gram: ["grams", "گرام"],
+  litre: ["litre", "لیٹر"],
+  millilitre: ["ml", "ملی لیٹر"],
+  rupees: ["Rupees", "روپے"],
+  weight: ["Weight", "وزن"],
+  weightIn: ["Weight in {unit}", "وزن، {unit} میں"],
+  pao1: ["1 pao", "ایک پاؤ"],
+  half: ["Half", "آدھا کلو"],
+  pao3: ["3 pao", "تین پاؤ"],
+  rateList: ["The whole list at this price", "اس قیمت پر پوری لسٹ"],
+  printList: ["Print for the counter", "کاؤنٹر کے لیے پرنٹ کریں"],
+
+  // The bill maker
+  yourShop: ["Your shop", "آپ کی دکان"],
+  yourDetails: ["Your shop", "آپ کی دکان"],
+  shopName: ["Shop name", "دکان کا نام"],
+  phone: ["Mobile number", "موبائل نمبر"],
+  address: ["Address", "پتہ"],
+  billNumber: ["Bill number", "بل نمبر"],
+  whatSold: ["What you sold", "کیا بیچا"],
+  itemName: ["Item name", "چیز کا نام"],
+  quantity: ["Quantity", "مقدار"],
+  unit: ["Unit", "یونٹ"],
+  price: ["Price", "قیمت"],
+  addLine: ["Add another item", "ایک اور چیز"],
+  removeLine: ["Remove this item", "یہ چیز ہٹائیں"],
+  payment: ["Payment", "ادائیگی"],
+  customer: ["Customer name", "گاہک کا نام"],
+  discount: ["Discount", "رعایت"],
+  discountHint: ["Rupees, or 5%", "روپے، یا 5%"],
+  cashGiven: ["Cash received", "نقد وصول"],
+  cashGivenHint: ["Less than the bill? The rest shows as udhaar.", "بل سے کم ہو تو باقی ادھار لکھا آئے گا۔"],
+  billLanguage: ["Bill in", "بل کی زبان"],
+  paper: ["Paper", "کاغذ"],
+  printPdf: ["Print or save as PDF", "پرنٹ یا PDF"],
+  sendWhatsapp: ["Send on WhatsApp", "واٹس ایپ پر بھیجیں"],
+  newBill: ["New bill", "نیا بل"],
+  staysHere: [
+    "What you write stays on this phone or computer. We do not see it, and old bills are not kept.",
+    "جو آپ لکھتے ہیں وہ اسی فون یا کمپیوٹر میں رہتا ہے۔ ہم اسے نہیں دیکھتے، اور پرانے بل محفوظ نہیں ہوتے۔",
+  ],
+
+  // The cash counter
+  coins: ["Coins, in rupees", "سکے، کل روپے"],
+  total: ["Total cash", "کل نقد"],
+  expected: ["Cash there should be", "گلّے میں کتنا ہونا چاہیے"],
+  expectedHint: ["Morning cash + cash sales − cash paid out", "صبح کا نقد + نقد فروخت − دیا ہوا نقد"],
+  cashRight: ["The cash is right.", "نقد پورا ہے۔"],
+  cashShort: ["Short by", "کم ہے"],
+  cashExtra: ["Extra", "زیادہ ہے"],
+  startAgain: ["Start again", "نئے سرے سے"],
+
+  // The profit calculator
+  paidFor: ["What you paid, in rupees", "کتنے کا خریدا، روپے"],
+  howMany: ["How many came", "کتنے عدد آئے"],
+  freight: ["Freight and loading", "کرایہ اور لوڈنگ"],
+  oneCosts: ["One costs you", "ایک آپ کو پڑا"],
+  sellFor: ["You sell one for", "ایک کتنے کا بیچتے ہیں"],
+  orAdd: ["Or add this much on top of the cost", "یا لاگت پر اتنا منافع رکھیں"],
+  profitOnOne: ["Profit on one", "ایک پر منافع"],
+  lossOnOne: ["Loss on one", "ایک پر نقصان"],
+  profitOnAll: ["On all of them", "سب پر"],
+  markup: ["Of the cost (markup)", "لاگت کا (مارک اپ)"],
+  margin: ["Of the price (margin)", "قیمت کا (مارجن)"],
+
+  // Gaz and metre
+  gaz: ["gaz", "گز"],
+  metre: ["metre", "میٹر"],
+  foot: ["feet", "فٹ"],
+  inch: ["inches", "انچ"],
+  clothRate: ["Price by the metre and by the gaz", "میٹر اور گز کی قیمت"],
+  clothTable: ["Ready list", "تیار لسٹ"],
+
+  // Barcode labels
+  code: ["Barcode", "بارکوڈ"],
+  codeHint: ["Type or scan the one on the packet, or make a new one.", "پیکٹ والا لکھیں یا اسکین کریں، یا نیا بنائیں۔"],
+  codeWrong: ["Use English letters and numbers only.", "صرف انگریزی حروف اور نمبر لکھیں۔"],
+  newCode: ["Make a new barcode", "نیا بارکوڈ بنائیں"],
+  howManyLabels: ["How many labels", "کتنے لیبل"],
+  labelSheet: ["A4 sticker sheet, 40 labels", "اے 4 اسٹیکر شیٹ، 40 لیبل"],
+  labelRoll: ["Label roll, 50 × 25 mm", "لیبل رول، 50 × 25 ملی میٹر"],
+  printLabels: ["Print the labels", "لیبل پرنٹ کریں"],
+
+  // The udhaar poster
+  choosePoster: ["Choose the words", "الفاظ چنیں"],
+  ownWords: ["Or write your own", "یا اپنے الفاظ لکھیں"],
+  printPoster: ["Print the poster", "پوسٹر پرنٹ کریں"],
+
+  // The item list
+  findItem: ["Find an item, in English or Urdu", "چیز تلاش کریں، اردو یا انگریزی میں"],
+  saveExcel: ["Save as Excel", "ایکسل میں لیں"],
+  printItems: ["Print the list", "لسٹ پرنٹ کریں"],
+  openAll: ["Open the whole list", "پوری لسٹ کھولیں"],
+  nothingFound: ["This item is not on the list.", "یہ چیز لسٹ میں نہیں ہے۔"],
+
+  // The reminder messages. A blank stands in a message until its box is filled.
+  write_name: ["Customer’s name", "گاہک کا نام"],
+  write_amount: ["Amount in rupees", "رقم، روپے میں"],
+  write_date: ["Date, such as 5 January", "تاریخ، جیسے 5 جنوری"],
+  write_shop: ["Your shop’s name", "آپ کی دکان کا نام"],
+  write_phone: ["Their mobile number, if you like", "ان کا موبائل نمبر، چاہیں تو"],
+  blank_name: ["name", "نام"],
+  blank_amount: ["amount", "رقم"],
+  blank_date: ["date", "تاریخ"],
+  blank_shop: ["shop", "دکان"],
+  messageLanguage: ["Language of the message", "پیغام کی زبان"],
+  copyText: ["Copy", "کاپی کریں"],
+  copied: ["Copied", "کاپی ہو گیا"],
+} satisfies Texts;

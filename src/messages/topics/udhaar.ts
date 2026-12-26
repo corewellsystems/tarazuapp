@@ -1,6 +1,7 @@
 import type { Topic } from ".";
 
 export const udhaar: Topic = {
+  kind: "product",
   path: "/udhaar-khata-app",
   name: ["Udhaar khata", "ادھار کھاتہ"],
   short: ["Udhaar that is written from the bill, with reminders on WhatsApp.", "ادھار جو بل سے خود لکھا جائے، اور واٹس ایپ پر یاد دہانی۔"],

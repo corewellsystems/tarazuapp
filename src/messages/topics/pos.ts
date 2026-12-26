@@ -1,17 +1,18 @@
 import type { Topic } from ".";
 
 export const pos: Topic = {
+  kind: "product",
   path: "/pos-software-pakistan",
   name: ["POS software", "POS سافٹ ویئر"],
   short: ["What it does, what it costs, and what to ask before you pay.", "کیا کرتا ہے، کتنے کا ہے، اور پیسے دینے سے پہلے کیا پوچھیں۔"],
-  title: ["POS software in Pakistan: price and how to choose | Tarazu", "پاکستان میں POS سافٹ ویئر: قیمت اور انتخاب | ترازو"],
+  title: ["Retail POS software in Pakistan: price, how to choose | Tarazu", "پاکستان میں POS سافٹ ویئر: قیمت اور انتخاب | ترازو"],
   description: [
-    "What POS software does for a shop in Pakistan, what it costs each month, what you need to begin, and eight questions to ask any seller before you pay.",
+    "What POS software does for a retail shop in Pakistan, what it costs each month, what you need to begin, and eight questions to ask any seller before you pay.",
     "POS سافٹ ویئر دکان میں کیا کرتا ہے، ہر مہینے کتنے کا پڑتا ہے، شروع کرنے کے لیے کیا چاہیے، اور پیسے دینے سے پہلے پوچھنے والے آٹھ سوال۔",
   ],
-  headline: ["POS software for shops in Pakistan", "پاکستان کی دکانوں کے لیے POS سافٹ ویئر"],
+  headline: ["POS software for retail shops in Pakistan", "پاکستان کی دکانوں کے لیے POS سافٹ ویئر"],
   answer: [
-    "POS software makes the bill, takes the items out of stock and writes the udhaar in one step. Tarazu does this in Urdu and English, on a phone or a computer. It costs from {basic} a month, and the first {days} days are free.",
+    "POS software makes the bill, takes the items out of stock and writes the udhaar in one step. Tarazu POS does this for retail shops in Pakistan, in Urdu and English, on a phone or a computer. It costs from {basic} a month, and the first {days} days are free.",
     "POS سافٹ ویئر ایک ہی قدم میں بل بناتا ہے، اسٹاک کم کرتا ہے اور ادھار لکھتا ہے۔ ترازو یہ کام اردو اور انگریزی میں کرتا ہے، فون پر بھی اور کمپیوٹر پر بھی۔ قیمت {basic} ماہانہ سے شروع ہوتی ہے، اور پہلے {days} دن مفت ہیں۔",
   ],
   picture: "bill",
@@ -25,6 +26,16 @@ export const pos: Topic = {
         ["Stock goes down with every sale and up with every purchase, and you are told before an item runs out.", "ہر فروخت پر اسٹاک کم اور ہر خریداری پر زیادہ ہوتا ہے، اور چیز ختم ہونے سے پہلے آپ کو بتا دیا جاتا ہے۔"],
         ["At night you see the day’s sales, the real profit after costs, and whether the cash drawer is short.", "رات کو دن بھر کی فروخت، خرچے نکال کر اصل منافع، اور گلّے میں کمی بیشی سامنے ہوتی ہے۔"],
       ],
+    },
+    {
+      title: ["POS software, POS machine, POS terminal", "POS سافٹ ویئر، POS مشین، POS ٹرمینل"],
+      text: ["People say “POS” for three different things.", "لوگ تین الگ چیزوں کو POS کہتے ہیں۔"],
+      rows: [
+        [["POS software", "POS سافٹ ویئر"], ["The program that makes the bill, counts the stock and keeps the khata. Tarazu is this.", "وہ پروگرام جو بل بناتا ہے، اسٹاک گنتا ہے اور کھاتہ رکھتا ہے۔ ترازو یہی ہے۔"]],
+        [["POS machine", "POS مشین"], ["The small card machine that a bank gives you. You take the card on it, and press “Card” on the bill in Tarazu.", "کارڈ والی چھوٹی مشین جو بینک دیتا ہے۔ کارڈ اس پر لیں، اور ترازو کے بل میں “کارڈ” دبائیں۔"]],
+        [["POS terminal", "POS ٹرمینل"], ["A computer with a touch screen, made for counters. You do not need one to begin. If it has a browser, Tarazu opens on it.", "کاؤنٹر کے لیے بنا ٹچ اسکرین والا کمپیوٹر۔ شروع میں اس کی ضرورت نہیں۔ اس میں براؤزر ہو تو ترازو کھل جاتا ہے۔"]],
+      ],
+      next: [["What scanners and printers cost today", "آج اسکینر اور پرنٹر کتنے کے ہیں"], "/guides/barcode-scanner-and-printer"],
     },
     {
       title: ["What it costs", "کتنے کا پڑتا ہے"],

@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import { plainShop } from "@/components/receipt/plain-shop";
 import { Receipt } from "@/components/receipt/receipt";
 import type { ReceiptData } from "@/components/receipt/receipt-data";
 import { BalanceBeam } from "@/components/balance-beam";
@@ -10,17 +10,18 @@ import { messagesFor } from "@/messages";
 import type { Locale } from "@/i18n/locales";
 import { trialDays } from "@/shared/plans";
 import { LiveBill } from "./live-bill";
+import { TopicLinks } from "./page-links";
 import { PhoneApp } from "./phone-app";
 import { Plans } from "./plans";
 import { Questions } from "./questions";
 import { Safety } from "./safety";
-import { SiteFrame, useSitePath } from "./site-frame";
+import { SiteFrame } from "./site-frame";
+import { useSitePath } from "./site-path";
 import { Start } from "./start";
 import { StructuredData } from "./structured-data";
 import { heading, wide } from "./style";
-import { TopicLinks } from "./topic-links";
 
-const questionNumbers = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+const questionNumbers = [1, 9, 2, 3, 4, 5, 6, 7, 8] as const;
 
 /** The front page. The first thing a shopkeeper sees is a bill that works. */
 export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
@@ -49,9 +50,12 @@ export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
         <Steps />
         <Features />
         <BothLanguages />
-        <div className="border-t border-line">
-          <TopicLinks title={t("topicsTitle")} topics={["kiryana", "garments", "udhaar", "pos"]} />
-        </div>
+        <section className="border-t border-line">
+          <div className={`${wide} py-16 lg:py-24`}>
+            <h2 className={`${heading} mb-8`}>{t("topicsTitle")}</h2>
+            <TopicLinks topics={["kiryana", "garments", "udhaar", "inventory", "onlineStore", "pos"]} className="sm:grid-cols-2 lg:grid-cols-3" />
+          </div>
+        </section>
 
         <Safety />
 
@@ -59,9 +63,20 @@ export function LandingPage({ whatsapp }: { whatsapp: string | null }) {
           <h2 className={heading}>{t("priceTitle")}</h2>
           <p className="mt-2 mb-6 text-lg text-soft">{t("priceText", { days: trialDays })}</p>
           <Plans />
-          <Link href={to("/pricing")} className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+          <a href={to("/pricing")} className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
             {t("allPlans")}
-          </Link>
+          </a>
+        </section>
+
+        <section className="border-t border-line bg-cream-fade">
+          <div className={`${wide} py-16 lg:py-24`}>
+            <h2 className={heading}>{t("toolsTitle")}</h2>
+            <p className="mt-2 mb-8 text-lg">{t("toolsText")}</p>
+            <TopicLinks topics={["calculatorTool", "billTool", "cashTool", "profitTool", "itemsGuide", "remindersGuide"]} className="sm:grid-cols-2 lg:grid-cols-3" />
+            <a href={to("/tools")} className="mt-6 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+              {t("allTools")}
+            </a>
+          </div>
         </section>
 
         <Questions title={t("questionsTitle")} questions={questionNumbers.map((number) => [t(`q${number}`), t(`a${number}`, priceWords)])} />
@@ -198,26 +213,14 @@ function SampleReceipt({ locale, isShort = false }: { locale: Locale; isShort?: 
     <div className="rounded-sm bg-white p-4 shadow-raised">
       <Receipt
         data={data}
-        business={{
-          id: "",
-          code: "",
+        business={plainShop({
           name: "Bismillah Store",
           nameUr: "بسم اللہ اسٹور",
-          kind: "general",
           phone: "0300 0000000",
           city: locale === "ur" ? "کراچی" : "Karachi",
-          address: null,
-          taxNumber: null,
-          allowNegativeStock: true,
-          roundTo: 100,
-          grouping: "thousand",
           receiptLanguage: locale,
           receiptSize: isShort ? "58" : "80",
-          receiptNote: null,
-          suspended: false,
-          closedAt: null,
-    isDemo: false,
-        }}
+        })}
       />
     </div>
   );

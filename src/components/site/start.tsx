@@ -2,7 +2,7 @@ import { ShieldCheckIcon } from "@phosphor-icons/react/ssr";
 import { useTranslations } from "next-intl";
 import { LinkButton } from "@/components/ui/button";
 import { trialDays } from "@/shared/plans";
-import { useSitePath } from "./site-frame";
+import { useSitePath } from "./site-path";
 
 /** The two ways to begin: open a shop, or ask us first. */
 export function Start({ whatsapp, onCream = false }: { whatsapp: string | null; onCream?: boolean }) {

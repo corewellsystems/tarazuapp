@@ -2,22 +2,25 @@ import type { Texts } from ".";
 
 /** The public pages. No customer numbers or reviews are written here until we have real ones. */
 export const home = {
-  title: ["Tarazu: billing, stock and khata software for shops in Pakistan", "ترازو: پاکستان کی دکانوں کے لیے بل، اسٹاک اور کھاتے کا سافٹ ویئر"],
+  title: ["Tarazu App: POS, stock and khata software for shops in Pakistan", "ترازو ایپ: پاکستان کی دکانوں کے لیے بل، اسٹاک اور کھاتے کا سافٹ ویئر"],
   description: [
-    "POS software for shops in Pakistan. Make bills, count stock and keep udhaar khata on a phone or computer, in Urdu and English. Sells without internet. Free for 14 days.",
-    "پاکستان کی دکانوں کا سافٹ ویئر۔ فون یا کمپیوٹر پر بل بنائیں، اسٹاک گنیں اور ادھار کھاتہ رکھیں، اردو اور انگریزی میں۔ انٹرنیٹ کے بغیر بھی فروخت جاری۔ 14 دن مفت۔",
+    "Tarazu is POS software for retail shops in Pakistan. Make bills, count stock and keep udhaar khata on a phone or computer, in Urdu and English. Free for 14 days.",
+    "ترازو پاکستان کی دکانوں کا POS سافٹ ویئر ہے۔ فون یا کمپیوٹر پر بل بنائیں، اسٹاک گنیں اور ادھار کھاتہ رکھیں، اردو اور انگریزی میں۔ 14 دن مفت۔",
   ],
+  menu: ["Menu", "مینو"],
   navFeatures: ["Features", "خوبیاں"],
   navPrice: ["Price", "قیمت"],
   navQuestions: ["Questions", "سوالات"],
   navApp: ["Android app", "اینڈرائیڈ ایپ"],
+  forShops: ["Tarazu for shops", "دکان کے لیے ترازو"],
+  aboutUs: ["About us", "ہمارے بارے میں"],
   signIn: ["Sign in", "لاگ ان"],
   start: ["Start free trial", "مفت ٹرائل شروع کریں"],
   noCard: ["{days} days free. No card needed.", "{days} دن مفت۔ کارڈ کی ضرورت نہیں۔"],
   safeLine: ["Encrypted, private to your shop, and yours to take out any time", "انکرپٹڈ، صرف آپ کی دکان کے لیے، اور جب چاہیں نکال لیں"],
   askWhatsapp: ["Ask on WhatsApp", "واٹس ایپ پر پوچھیں"],
 
-  whatItIs: ["Billing, stock and khata software for shops in Pakistan", "پاکستان کی دکانوں کے لیے بل، اسٹاک اور کھاتے کا سافٹ ویئر"],
+  whatItIs: ["Tarazu app: POS, stock and khata software for shops in Pakistan", "ترازو ایپ: پاکستان کی دکانوں کے لیے بل، اسٹاک اور کھاتے کا سافٹ ویئر"],
   headline: ["Your shop’s hisaab, always balanced.", "آپ کی دکان کا حساب، ہمیشہ برابر۔"],
   text: [
     "Make a bill in seconds. Stock, khata and profit stay right by themselves.",
@@ -73,6 +76,11 @@ export const home = {
 
   topicsTitle: ["See how it works for your shop", "دیکھیں آپ کی دکان میں کیسے چلے گا"],
   moreTitle: ["Read next", "آگے پڑھیں"],
+  toolsTitle: ["Free tools for your shop", "آپ کی دکان کے لیے مفت ٹولز"],
+  toolsText: ["Use them now, without a login. They stay free.", "ابھی استعمال کریں، بغیر لاگ ان کے۔ یہ ہمیشہ مفت ہیں۔"],
+  allTools: ["See all free tools", "تمام مفت ٹولز دیکھیں"],
+  updated: ["By Corewell Systems, the makers of Tarazu. Updated {date}.", "تحریر: Corewell Systems، ترازو بنانے والے۔ آخری تبدیلی: {date}۔"],
+  inRoman: ["Read it in Roman Urdu", "رومن اردو میں پڑھیں"],
 
   priceTitle: ["Clear prices. Nothing hidden.", "صاف قیمت۔ کچھ چھپا ہوا نہیں۔"],
   priceText: ["Every plan starts with {days} free days and everything unlocked.", "ہر پلان {days} مفت دنوں سے شروع ہوتا ہے، سب کچھ کھلا ہوا۔"],
@@ -123,7 +131,17 @@ export const home = {
   q8: ["How do I pay?", "ادائیگی کیسے کروں؟"],
   a8: ["By bank transfer, from any bank app, Easypaisa or JazzCash. Upload the screenshot in the app and we turn your plan on after checking it.", "بینک ٹرانسفر سے، چاہے بینک ایپ ہو، ایزی پیسہ یا جاز کیش۔ ایپ میں اسکرین شاٹ لگائیں، ہم دیکھ کر پلان چالو کر دیتے ہیں۔"],
 
+  q9: ["How do I get the Tarazu app?", "ترازو ایپ کیسے ملے گی؟"],
+  a9: [
+    "Open tarazuapp.com in the browser of any phone or computer and start your shop. There is nothing to download. For Android phones we also send an app file on WhatsApp. It is not on the Play Store yet, and apps there with a name like ours are made by others.",
+    "کسی بھی فون یا کمپیوٹر کے براؤزر میں tarazuapp.com کھولیں اور اپنی دکان شروع کریں۔ کچھ ڈاؤن لوڈ نہیں کرنا پڑتا۔ اینڈرائیڈ فون کے لیے ہم ایپ کی فائل بھی واٹس ایپ پر بھیجتے ہیں۔ یہ ابھی پلے اسٹور پر نہیں، اور وہاں ملتے جلتے نام کی ایپس دوسروں کی ہیں۔",
+  ],
+
   lastTitle: ["Put your shop on the scale today.", "آج ہی اپنی دکان کا حساب برابر کریں۔"],
+  lastText: [
+    "Tarazu is our shop software. It makes the bill, counts the stock and writes the udhaar khata by itself, in Urdu and English.",
+    "ترازو ہمارا دکان کا سافٹ ویئر ہے۔ یہ بل بناتا ہے، اسٹاک گنتا ہے اور ادھار کھاتہ خود لکھتا ہے، اردو اور انگریزی میں۔",
+  ],
   navSafety: ["Safety", "حفاظت"],
   terms: ["Terms", "شرائط"],
   privacy: ["Privacy", "پرائیویسی"],

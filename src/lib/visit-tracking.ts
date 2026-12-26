@@ -1,13 +1,13 @@
-import { publicPages, urduPath } from "./public-pages";
+import { addressesOf, publicPages, type Page } from "./public-pages";
 
 /**
  * Counting visits and adverts: Google Analytics, Meta (Facebook, Instagram) and
  * TikTok. Each one is off until its ID is set, and a new ID needs a new build.
  *
- * It runs only on the pages listed here. None of them has a password field or a
- * shop's data, because a script from another company can read the page it is on.
+ * It runs only on the pages listed here. Nobody writes a password, a customer's name or
+ * a shop's data on them, because a script from another company can read the page it is on.
  */
-export const countedPages = [...publicPages.flatMap(({ path }) => [path, urduPath(path)]), "/ready"];
+export const countedPages = [...publicPages.filter((page: Page) => !page.isWrittenIn).flatMap((page) => Object.values(addressesOf(page))), "/ready"];
 
 /** An ID goes into a script, so anything that does not look like one is refused. */
 function idFrom(name: string, shape: RegExp): string | null {

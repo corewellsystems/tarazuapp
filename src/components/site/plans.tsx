@@ -2,14 +2,13 @@
 
 import { CheckIcon, DeviceMobileIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useState } from "react";
 import { LinkButton } from "@/components/ui/button";
 import { Money } from "@/components/ui/money";
 import { planNames } from "@/lib/plan-name";
 import { planPrice } from "@/shared/money";
 import { notYet, planDetails, plans, type Plan } from "@/shared/plans";
-import { useSitePath } from "./site-frame";
+import { useSitePath } from "./site-path";
 
 const about = { basic: "planBasicFor", mid: "planMidFor", pro: "planProFor" } as const;
 
@@ -82,9 +81,9 @@ export function Plans() {
           </h3>
           <p className="text-soft">{tSettings("appText")}</p>
         </div>
-        <Link href={to("/android")} className="flex min-h-11 items-center font-semibold underline underline-offset-4">
+        <a href={to("/android")} className="flex min-h-11 items-center font-semibold underline underline-offset-4">
           {t("seeApp")}
-        </Link>
+        </a>
       </section>
     </>
   );

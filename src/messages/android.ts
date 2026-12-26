@@ -2,10 +2,10 @@ import type { Texts } from ".";
 
 /** The Android app on the public pages: its part of the front page, and its own page. */
 export const android = {
-  pageTitle: ["POS and khata app for Android, in Urdu and English | Tarazu", "اینڈرائیڈ کے لیے دکان کی ایپ: بل، اسٹاک اور کھاتہ | ترازو"],
+  pageTitle: ["Tarazu app download for Android: POS and khata in Urdu", "ترازو ایپ ڈاؤن لوڈ: اینڈرائیڈ پر بل، اسٹاک اور کھاتہ"],
   pageDescription: [
-    "Make bills, scan with the camera, count stock and see every khata from an Android phone. No computer needed. Free for 14 days.",
-    "اینڈرائیڈ فون سے بل بنائیں، کیمرے سے اسکین کریں، اسٹاک گنیں اور ہر کھاتہ دیکھیں۔ کمپیوٹر کی ضرورت نہیں۔ 14 دن مفت۔",
+    "How to get the Tarazu app on your Android phone. Make bills, scan with the camera, count stock and see every khata. No computer needed. Free for 14 days.",
+    "ترازو ایپ اپنے اینڈرائیڈ فون پر کیسے لیں۔ بل بنائیں، کیمرے سے اسکین کریں، اسٹاک گنیں اور ہر کھاتہ دیکھیں۔ کمپیوٹر کی ضرورت نہیں۔ 14 دن مفت۔",
   ],
   name: ["Android app", "اینڈرائیڈ ایپ"],
   get: ["Get the app on WhatsApp", "واٹس ایپ پر ایپ لیں"],
@@ -23,6 +23,7 @@ export const android = {
   home3: ["Sends the receipt on WhatsApp", "رسید واٹس ایپ پر"],
   home4: ["The same shop opens on a computer as well", "یہی دکان کمپیوٹر پر بھی کھلتی ہے"],
 
+  whatItIs: ["Tarazu app for Android", "اینڈرائیڈ کے لیے ترازو ایپ"],
   headline: ["Your whole shop, on your phone.", "پوری دکان، آپ کے فون پر۔"],
   text: [
     "No computer and no barcode scanner. Make bills, check stock and see who owes you, from the Android phone in your pocket.",
@@ -70,8 +71,8 @@ export const android = {
   a1: ["Android 7 or newer. The file is about 70 MB.", "اینڈرائیڈ 7 یا اس سے نیا۔ فائل تقریباً 70 ایم بی کی ہے۔"],
   q2: ["Is it on the Play Store?", "کیا یہ پلے اسٹور پر ہے؟"],
   a2: [
-    "Not yet. We send you the file ourselves on WhatsApp. Take it only from us, never from another website or person.",
-    "ابھی نہیں۔ فائل ہم خود واٹس ایپ پر بھیجتے ہیں۔ ایپ صرف ہم سے لیں، کسی اور ویب سائٹ یا شخص سے نہیں۔",
+    "Not yet. We send you the file ourselves on WhatsApp. Take it only from us, never from another website or person. Apps on the Play Store with a name like ours, such as rate and weight calculators, are made by others.",
+    "ابھی نہیں۔ فائل ہم خود واٹس ایپ پر بھیجتے ہیں۔ ایپ صرف ہم سے لیں، کسی اور ویب سائٹ یا شخص سے نہیں۔ پلے اسٹور پر ملتے جلتے نام کی ایپس، جیسے ریٹ اور وزن کے کیلکولیٹر، دوسروں کی ہیں۔",
   ],
   q3: ["Do I have to take the app?", "کیا ایپ لینا ضروری ہے؟"],
   a3: [
@@ -90,6 +91,12 @@ export const android = {
   ],
   q6: ["What if I stop paying for the app?", "ایپ کی ادائیگی بند کر دوں تو؟"],
   a6: ["Nothing is lost. The app stops opening, and the same shop goes on in the browser.", "کچھ ضائع نہیں ہوتا۔ صرف ایپ بند ہو جاتی ہے، اور وہی دکان براؤزر میں چلتی رہتی ہے۔"],
+
+  q7: ["How do I download the Tarazu app?", "ترازو ایپ ڈاؤن لوڈ کیسے کروں؟"],
+  a7: [
+    "Start the free trial on tarazuapp.com, then press “Get the app on WhatsApp” on this page. We send you the file. Open it, allow it once, and sign in with the same email and password.",
+    "tarazuapp.com پر مفت ٹرائل شروع کریں، پھر اسی صفحے پر “واٹس ایپ پر ایپ لیں” دبائیں۔ ہم فائل بھیج دیں گے۔ اسے کھولیں، ایک بار اجازت دیں، اور اسی ای میل اور پاس ورڈ سے لاگ ان کریں۔",
+  ],
 
   lastTitle: ["Start today, from the phone in your hand.", "آج ہی شروع کریں، ہاتھ میں پکڑے فون سے۔"],
 } satisfies Texts;

@@ -1,23 +1,19 @@
 "use client";
 
 import { BarcodeIcon } from "@phosphor-icons/react";
-import JsBarcode from "jsbarcode";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useShop } from "@/components/app/shop";
+import { Labels, type Label, type LabelPaper } from "@/components/labels";
 import { usePrint } from "@/components/receipt/use-print";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, SelectField } from "@/components/ui/field";
-import { isEan13 } from "@/shared/barcode";
-import { formatMoney } from "@/shared/money";
 
-type Label = { name: string; price: number; code: string };
 type LabelButtonProps = Label & {
   /** A phone's print box knows no label rolls, only sheets. */
   onlySheets: boolean;
 };
-type Paper = "roll" | "sheet";
 
 /** Prints price stickers with a barcode, on a label roll or an A4 sticker sheet. */
 export function LabelButton({ onlySheets, ...label }: LabelButtonProps) {
@@ -27,7 +23,7 @@ export function LabelButton({ onlySheets, ...label }: LabelButtonProps) {
   const { print, area } = usePrint();
   const [open, setOpen] = useState(false);
   const [count, setCount] = useState("10");
-  const [paper, setPaper] = useState<Paper>(onlySheets ? "sheet" : "roll");
+  const [paper, setPaper] = useState<LabelPaper>(onlySheets ? "sheet" : "roll");
   const howMany = /^\d{1,3}$/.test(count) ? Number(count) : 0;
 
   return (
@@ -42,7 +38,7 @@ export function LabelButton({ onlySheets, ...label }: LabelButtonProps) {
           <SelectField
             label={t("labels")}
             value={paper}
-            onChange={(event) => setPaper(event.target.value as Paper)}
+            onChange={(event) => setPaper(event.target.value as LabelPaper)}
             options={[
               ...(onlySheets ? [] : [{ value: "roll", label: t("labelsRoll") }]),
               { value: "sheet", label: t("labelsSheet") },
@@ -55,30 +51,5 @@ export function LabelButton({ onlySheets, ...label }: LabelButtonProps) {
       </Dialog>
       {area}
     </>
-  );
-}
-
-function Labels({ label, count, paper, shopName }: { label: Label; count: number; paper: Paper; shopName: string }) {
-  const isRoll = paper === "roll";
-  return (
-    <div dir="ltr" className={isRoll ? "" : "grid grid-cols-4"}>
-      <style>{isRoll ? "@page { size: 50mm 25mm; margin: 0; }" : "@page { size: A4; margin: 10mm 5mm; }"}</style>
-      {Array.from({ length: count }, (_, index) => (
-        <div
-          key={index}
-          className={`flex flex-col items-center justify-center overflow-hidden bg-white text-center text-ink ${isRoll ? "h-[25mm] w-[50mm] break-after-page" : "h-[27.7mm] w-[50mm]"}`}
-        >
-          <p className="max-w-[46mm] truncate text-[8px] leading-tight">{shopName}</p>
-          <p className="max-w-[46mm] truncate text-[10px] leading-tight font-semibold">{label.name}</p>
-          <svg
-            ref={(svg) => {
-              if (svg) JsBarcode(svg, label.code, { format: isEan13(label.code) ? "EAN13" : "CODE128", height: 34, width: 1.4, fontSize: 11, margin: 0, flat: true });
-            }}
-            className="h-[12mm] max-w-[44mm]"
-          />
-          <p className="text-[12px] leading-tight font-bold">{formatMoney(label.price)}</p>
-        </div>
-      ))}
-    </div>
   );
 }

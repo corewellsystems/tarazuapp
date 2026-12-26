@@ -19,3 +19,8 @@ export function sumBills(bills: ListedBill[]): { count: number; total: Paisa; un
     unpaid: good.reduce((sum, bill) => sum + bill.grandTotal - bill.received, 0),
   };
 }
+
+/** Money counted by its notes. `pieces` says how many there are of each note, and coins are counted together. */
+export function cashTotal(pieces: Record<number, number>, coins: Paisa = 0): Paisa {
+  return Object.entries(pieces).reduce((sum, [note, count]) => sum + Number(note) * 100 * count, coins);
+}

@@ -19,6 +19,7 @@ import { receipt, sale } from "./sale";
 import { settings } from "./settings";
 import { assets, delivery, payroll } from "./staff";
 import { shopfront, store } from "./store";
+import { tools } from "./tools";
 import { trust } from "./trust";
 
 /** Every text has both languages side by side, so neither can be forgotten. */
@@ -55,6 +56,7 @@ const areas = {
   Settings: settings,
   Shopfront: shopfront,
   Store: store,
+  Tools: tools,
   Transfer: transfer,
   Trust: trust,
 } satisfies Record<string, Texts>;

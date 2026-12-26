@@ -1,6 +1,7 @@
 import type { Topic } from ".";
 
 export const pricing: Topic = {
+  kind: "company",
   path: "/pricing",
   name: ["Prices", "قیمت"],
   short: ["Every plan side by side, and how you pay.", "تمام پلان ساتھ ساتھ، اور ادائیگی کا طریقہ۔"],
